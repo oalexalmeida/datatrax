@@ -48,13 +48,30 @@
     }
     .emergency-pulse { animation: pulse-ring 2s infinite ease-in-out; }
 
-    /* Print styles for shop work orders */
+    /* Global Print Styles for All Datatrax Modules */
     @media print {
-      body * { visibility: hidden; }
-      #printableWorkOrderContainer, #printableWorkOrderContainer * { visibility: visible; }
-      #printableWorkOrderContainer { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
-      .no-print { display: none !important; }
+      @page { size: landscape; margin: 10mm; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      header, footer, #dtxActiveUsersBar, #dtxUserJoinToast, #modulesDropdownMenu, #toastContainer, .no-print, button { display: none !important; }
+      main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      .bg-slate-900, .bg-slate-950, .bg-slate-800 { background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #0f172a !important; }
+      body.printing-wo * { visibility: hidden; }
+      body.printing-wo #printableWorkOrderContainer, body.printing-wo #printableWorkOrderContainer * { visibility: visible; }
+      body.printing-wo #printableWorkOrderContainer { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
     }
+    body:not(.light-theme) { background-color: #020617 !important; color: #f8fafc !important; }
+    body:not(.light-theme) #dtxUserModal,
+    body:not(.light-theme) #dtxUserModal label,
+    body:not(.light-theme) #dtxUserModal span,
+    body:not(.light-theme) #dtxUserModal input,
+    body:not(.light-theme) #dtxUserModal select,
+    body:not(.light-theme) #gSyncModal,
+    body:not(.light-theme) #gSyncModal input { color: #f8fafc !important; }
+    body.light-theme #dtxUserModal input,
+    body.light-theme #dtxUserModal select,
+    body.light-theme #dtxUserModal label span,
+    body.light-theme #gSyncModal input { color: #0f172a !important; }
     .pixel-art { image-rendering: pixelated; }
     .gantt-bar-shadow { box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18); }
     .gantt-grid-bg { background-image: linear-gradient(to right, rgba(51, 65, 85, 0.32) 1px, transparent 1px); }
@@ -134,6 +151,10 @@
             <span>🚨 Axalon Safety: <span id="headerOnsiteCount">3</span> Inside</span>
           </button>
 
+          <button id="btnHeaderPrint" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Print current module">
+            <span>🖨️</span>
+            <span>Print</span>
+          </button>
           <button id="btnThemeToggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Switch Light / Dark theme">
             <span id="themeToggleIcon">☀️</span>
             <span id="themeToggleLabel">Light Mode</span>
@@ -779,11 +800,13 @@
         <!-- Shop Radio Player -->
         <div class="flex flex-nowrap items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-xs shrink-0 max-w-full overflow-hidden">
           <span class="font-bold text-cyan-300 whitespace-nowrap shrink-0">📻 Radio:</span>
-          <select id="tvRadioSelect" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-xs max-w-[185px] shrink-0">
-            <option value="Wild 94.5 Medicine Hat">Wild 94.5 — Medicine Hat Country</option>
-            <option value="JACK 102.1 Medicine Hat">JACK 102.1 — Medicine Hat Hits</option>
-            <option value="MY 96 FM Medicine Hat">MY 96 FM — Medicine Hat</option>
-            <option value="ROCK 105.3 Medicine Hat">ROCK 105.3 — Medicine Hat Rock</option>
+          <select id="tvRadioSelect" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-xs max-w-[205px] shrink-0">
+            <option value="CJCY|JACK 102.1">JACK 102.1 (CJCY-FM) — Medicine Hat</option>
+            <option value="CHAT|WILD 94.5">WILD 94.5 (CHAT-FM) — Medicine Hat</option>
+            <option value="CFMY|MY 96">MY 96 FM (CFMY-FM) — Medicine Hat</option>
+            <option value="CKMH|105.3 ROCK">105.3 ROCK (CKMH-FM) — Medicine Hat</option>
+            <option value="CKUA|Alberta">CKUA Radio — Alberta</option>
+            <option value="CBC|Calgary">CBC Radio One — Southern Alberta</option>
             <option value="custom">Custom Stream URL...</option>
           </select>
           <input id="tvRadioCustom" type="url" placeholder="Paste https:// stream URL..." class="hidden px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 w-36 text-xs shrink-0" />
@@ -2875,7 +2898,19 @@
       });
 
       document.getElementById('btnPrintModalDoc').addEventListener('click', () => {
+        document.body.classList.add('printing-wo');
         window.print();
+        setTimeout(() => document.body.classList.remove('printing-wo'), 500);
+      });
+      const hdrPrintBtn = document.getElementById('btnHeaderPrint');
+      if (hdrPrintBtn) hdrPrintBtn.addEventListener('click', () => {
+        const prodSec = document.getElementById('viewProduction');
+        const pf = document.getElementById('prowlEmbedFrame');
+        if (prodSec && !prodSec.classList.contains('hidden') && pf && pf.contentWindow) {
+          pf.contentWindow.postMessage({ type: 'DTX_PRINT_PROWL' }, '*');
+        } else {
+          window.print();
+        }
       });
 
       document.getElementById('btnCloseWorkOrderModal').addEventListener('click', () => {
@@ -5910,7 +5945,7 @@
                   ${b.hasMissingParts ? '<span class="px-2 py-0.5 rounded text-xs font-black bg-amber-950 text-amber-300 border border-amber-500/60"><span class="dtx-blink">⚠</span> MISSING PARTS</span>' : ''}
                   <span class="text-lg font-extrabold text-slate-100 truncate">${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}</span>
                 </div>
-                <div class="text-sm font-bold text-slate-300 font-mono mt-1">Order: ${toDMY(b.orderDate)} → ESD: ${toDMY(b.esd)} (Due: ${toDMY(b.orderDue)}) • Main: ${mainT} | Sub: ${subT}</div>
+                <div class="text-sm font-bold text-slate-300 font-mono mt-1">Start: ${toDMY(b.orderDate)} → Due: ${toDMY(b.orderDue)} (Ship Ref: ${toDMY(b.esd)}) • Main: ${mainT} | Sub: ${subT}</div>
               </div>
               <div class="text-right shrink-0">
                 <div class="font-mono text-3xl font-black text-cyan-300">${prog}%</div>
@@ -6026,17 +6061,34 @@
         }
         radioStatus.textContent = 'Tuning...';
         try {
-          const q = encodeURIComponent(radioSel.value.split(' ')[0]);
-          const res = await fetch(`https://de1.api.radio-browser.info/json/stations/search?name=${q}&countrycode=CA&hidebroken=true&limit=5`);
-          const list = await res.json();
-          const hit = list.find(s => s.url_resolved && s.url_resolved.startsWith('https://')) || list[0];
+          const [callSign, labelHint] = radioSel.value.split('|');
+          const isRegionalMatch = (s) => {
+            const blob = `${s.name || ''} ${s.state || ''} ${s.tags || ''}`.toLowerCase();
+            return blob.includes('medicine hat') || blob.includes('alberta') || blob.includes('calgary') || blob.includes('lethbridge') || blob.includes(callSign.toLowerCase());
+          };
+          let list = [];
+          // Try call sign first, then Medicine Hat, then Alberta state filter
+          const urls = [
+            `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(callSign)}&countrycode=CA&hidebroken=true&limit=10`,
+            `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(labelHint)}&state=Alberta&countrycode=CA&hidebroken=true&limit=10`,
+            `https://de1.api.radio-browser.info/json/stations/search?name=Medicine%20Hat&countrycode=CA&hidebroken=true&limit=15`
+          ];
+          for (const u of urls) {
+            try {
+              const res = await fetch(u);
+              const data = await res.json();
+              const filtered = (Array.isArray(data) ? data : []).filter(s => s.url_resolved && s.url_resolved.startsWith('https://') && isRegionalMatch(s));
+              if (filtered.length) { list = filtered; break; }
+            } catch (e) {}
+          }
+          const hit = list.find(s => (s.name || '').toLowerCase().includes(callSign.toLowerCase()) || (s.name || '').toLowerCase().includes('medicine hat')) || list[0];
           if (hit && hit.url_resolved) {
             audioEl.src = hit.url_resolved;
             await audioEl.play();
             radioPlay.textContent = '⏸ Pause';
             radioStatus.textContent = `Live: ${hit.name.slice(0, 22)}`;
           } else {
-            radioStatus.textContent = 'No HTTPS stream found (try Custom URL)';
+            radioStatus.textContent = 'Not in public dir — use Custom URL';
           }
         } catch (err) {
           radioStatus.textContent = 'Use Custom Stream URL';
@@ -6653,6 +6705,10 @@ function doPost(e) {
         if (icon) icon.textContent = isLight ? '🌙' : '☀️';
         if (lbl) lbl.textContent = isLight ? 'Dark Mode' : 'Light Mode';
         try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+        const pf = document.getElementById('prowlEmbedFrame');
+        if (pf && pf.contentWindow) {
+          try { pf.contentWindow.postMessage({ type: 'DTX_THEME', mode: mode }, '*'); } catch (e) {}
+        }
       }
       let savedTheme = 'light';
       try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
@@ -7240,6 +7296,8 @@ function doPost(e) {
     opacity: 0.78;
     border: 2px dashed #f97316 !important;
   }
+
+
   @media (max-width: 768px) {
     .topbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
     .topbar-left, .topbar-actions { flex-wrap: wrap; gap: 6px; }
@@ -7324,6 +7382,39 @@ function doPost(e) {
     pointer-events: none;
   }
   .gantt-grid-col.weekend { background: rgba(241, 245, 249, 0.7); }
+  .gantt-day-cell.idle-day { background: #fef3c7; color: #92400e; font-weight: 800; box-shadow: inset 0 -2px 0 #f59e0b; }
+  .gantt-day-cell.today.idle-day { background: #fde68a; color: #92400e; box-shadow: inset 0 -2px 0 #d97706; }
+  .gantt-grid-col.idle-day { background: rgba(254, 243, 199, 0.55); }
+  #btnIdleDays.active-idle { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 700; }
+  .advisor-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; margin-left: 4px;
+  }
+  .advisor-badge.zero { background: #10b981; }
+  .advisor-panel {
+    display: none; background: #fffbeb; border-bottom: 1px solid #fde68a;
+    padding: 10px 16px; max-height: 240px; overflow-y: auto;
+  }
+  .advisor-panel.open { display: block; }
+  .advisor-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .advisor-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px;
+  }
+  .advisor-card {
+    background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #3b82f6;
+    border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    font-size: 12px;
+  }
+  .advisor-card.priority { border-left-color: #ef4444; }
+  .advisor-card.tech { border-left-color: #0ea5e9; }
+  .advisor-card.bundle { border-left-color: #8b5cf6; }
+  .advisor-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; }
+  .advisor-card-msg { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+  .advisor-card-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 
   .gantt-today-line {
     position: absolute;
@@ -7630,6 +7721,110 @@ function doPost(e) {
     font-size: 12px;
     font-weight: 600;
   }
+  /* FULL DARK MODE OVERRIDES (PROWL) */
+  body.dark-theme {
+    --bg: #020617;
+    --surface: #0f172a;
+    --surface-alt: #1e293b;
+    --border: #334155;
+    --border-strong: #475569;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-light: #64748b;
+    background: #020617 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-theme .topbar,
+  body.dark-theme .toolbar,
+  body.dark-theme .kpi-strip,
+  body.dark-theme .workspace,
+  body.dark-theme .left-pane,
+  body.dark-theme .right-pane,
+  body.dark-theme .table-scroll,
+  body.dark-theme .gantt-scroll,
+  body.dark-theme .gantt-header,
+  body.dark-theme .gantt-month-row,
+  body.dark-theme .gantt-day-row,
+  body.dark-theme .gantt-canvas,
+  body.dark-theme .gantt-body,
+  body.dark-theme .modal,
+  body.dark-theme .modal-body,
+  body.dark-theme .popover {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  body.dark-theme .splitter { background: #334155 !important; }
+  body.dark-theme .kpi-card,
+  body.dark-theme .input,
+  body.dark-theme .select,
+  body.dark-theme .date-wrap,
+  body.dark-theme .date-text,
+  body.dark-theme .btn,
+  body.dark-theme .stage-select,
+  body.dark-theme .subassy-btn,
+  body.dark-theme .notes-trigger,
+  body.dark-theme .subassy-item,
+  body.dark-theme .subassy-box,
+  body.dark-theme .zoom-box,
+  body.dark-theme .tech-trigger,
+  body.dark-theme .step-btn,
+  body.dark-theme .tech-pill-opt {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-theme .step-btn.active { background: #2563eb !important; color: #ffffff !important; border-color: #3b82f6 !important; }
+  body.dark-theme .subassy-item.done { background: #064e3b !important; border-color: #10b981 !important; color: #d1fae5 !important; }
+  body.dark-theme .subassy-item.done strong { color: #6ee7b7 !important; }
+  body.dark-theme .subassy-item.na { background: #0f172a !important; color: #64748b !important; }
+  body.dark-theme .btn-primary { background: #2563eb !important; color: #ffffff !important; border-color: #3b82f6 !important; }
+  body.dark-theme .btn-dark { background: #334155 !important; color: #f8fafc !important; }
+  body.dark-theme table.build-table thead th,
+  body.dark-theme thead th.sticky-col-0,
+  body.dark-theme thead th.sticky-col-1,
+  body.dark-theme thead th.sticky-col-2 {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+  body.dark-theme table.build-table tbody tr,
+  body.dark-theme table.build-table tbody td,
+  body.dark-theme table.build-table tbody td.sticky-col-0,
+  body.dark-theme table.build-table tbody td.sticky-col-1,
+  body.dark-theme table.build-table tbody td.sticky-col-2 {
+    background: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #e2e8f0 !important;
+  }
+  body.dark-theme table.build-table tbody tr:hover td,
+  body.dark-theme table.build-table tbody tr:hover td.sticky-col-0,
+  body.dark-theme table.build-table tbody tr:hover td.sticky-col-1,
+  body.dark-theme table.build-table tbody tr:hover td.sticky-col-2 {
+    background: #1e293b !important;
+  }
+  body.dark-theme table.build-table tbody tr.missing-parts-row td {
+    background: rgba(120, 53, 15, 0.32) !important;
+  }
+  body.dark-theme .build-id-pill { background: #1e3a8a !important; color: #93c5fd !important; }
+  body.dark-theme .gantt-month-cell { color: #cbd5e1 !important; border-color: #334155 !important; }
+  body.dark-theme .gantt-day-cell { background: #0f172a !important; color: #94a3b8 !important; border-color: #1e293b !important; }
+  body.dark-theme .gantt-day-cell.weekend { background: #1e293b !important; color: #64748b !important; }
+  body.dark-theme .gantt-day-cell.today { background: #1e3a8a !important; color: #93c5fd !important; }
+  body.dark-theme .gantt-grid-col { border-color: #1e293b !important; }
+  body.dark-theme .gantt-grid-col.weekend { background: rgba(30, 41, 59, 0.55) !important; }
+  body.dark-theme .gantt-grid-col.holiday { background: rgba(127, 29, 29, 0.35) !important; }
+  body.dark-theme .gantt-day-cell.idle-day { background: #451a03 !important; color: #fcd34d !important; box-shadow: inset 0 -2px 0 #f59e0b; }
+  body.dark-theme .gantt-day-cell.today.idle-day { background: #78350f !important; color: #fde68a !important; box-shadow: inset 0 -2px 0 #fbbf24; }
+  body.dark-theme .gantt-grid-col.idle-day { background: rgba(245, 158, 11, 0.14) !important; }
+  body.dark-theme #btnIdleDays.active-idle { background: #78350f !important; border-color: #f59e0b !important; color: #fde68a !important; font-weight: 700; }
+  body.dark-theme .advisor-panel { background: #172554 !important; border-color: #1e3a8a !important; }
+  body.dark-theme .advisor-card { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+  body.dark-theme .advisor-card-msg { color: #94a3b8 !important; }
+  body.dark-theme .gantt-row { background: transparent !important; border-color: #1e293b !important; }
+  body.dark-theme .gantt-row.missing-parts-row { background: rgba(120, 53, 15, 0.25) !important; }
+  body.dark-theme .modal-hdr,
+  body.dark-theme .modal-ftr { background: #020617 !important; border-color: #334155 !important; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -7647,6 +7842,9 @@ function doPost(e) {
       &lt;button id=&quot;btnSyncNow&quot; class=&quot;btn btn-dark btn-sm&quot; style=&quot;display:none;&quot; onclick=&quot;syncFromAppsScript()&quot;&gt;↻ Sync Sheet&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openTechModal()&quot;&gt;👷 Techs&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openRatesModal()&quot;&gt;⚡ Product Rates&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openHolidayModal()&quot;&gt;🗓️ Holidays&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-sm&quot; id=&quot;btnAdvisor&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;🧠 Advisor &lt;span id=&quot;advisorCountBadge&quot; class=&quot;advisor-badge zero&quot;&gt;0&lt;/span&gt;&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;printProwlSchedule()&quot;&gt;🖨️ Print Schedule&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;exportCSV()&quot;&gt;⬇ Export CSV&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;document.getElementById(&#x27;csvFileInput&#x27;).click()&quot;&gt;⬆ Import Salesforce / CSV&lt;/button&gt;
       &lt;input type=&quot;file&quot; id=&quot;csvFileInput&quot; accept=&quot;.csv&quot; style=&quot;display:none&quot; onchange=&quot;importCSV(event)&quot; /&gt;
@@ -7657,6 +7855,21 @@ function doPost(e) {
 
   &lt;!-- KPI Summary Strip --&gt;
   &lt;section class=&quot;kpi-bar&quot; id=&quot;kpiBar&quot;&gt;&lt;/section&gt;
+
+  &lt;!-- Smart Advisor Monitoring Panel --&gt;
+  &lt;section class=&quot;advisor-panel&quot; id=&quot;advisorPanel&quot;&gt;
+    &lt;div class=&quot;advisor-hdr&quot;&gt;
+      &lt;div style=&quot;display:flex;align-items:center;gap:8px;flex-wrap:wrap;&quot;&gt;
+        &lt;strong style=&quot;font-size:13px;&quot;&gt;🧠 Smart Schedule Advisor (Live Monitoring)&lt;/strong&gt;
+        &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabAll&quot; onclick=&quot;setAdvisorFilter(&#x27;all&#x27;)&quot;&gt;All&lt;/button&gt;
+        &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabPriority&quot; onclick=&quot;setAdvisorFilter(&#x27;priority&#x27;)&quot;&gt;🔥 Priorities&lt;/button&gt;
+        &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabTech&quot; onclick=&quot;setAdvisorFilter(&#x27;tech&#x27;)&quot;&gt;👷 Techs&lt;/button&gt;
+        &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabBundle&quot; onclick=&quot;setAdvisorFilter(&#x27;bundle&#x27;)&quot;&gt;📦 Bundles&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;Hide ✕&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;advisor-grid&quot; id=&quot;advisorGrid&quot;&gt;&lt;/div&gt;
+  &lt;/section&gt;
 
   &lt;!-- Filter &amp; Timeline Controls --&gt;
   &lt;section class=&quot;toolbar&quot;&gt;
@@ -7706,6 +7919,7 @@ function doPost(e) {
       &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(44)&quot;&gt;Day&lt;/button&gt;
       &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;fitTimeline()&quot;&gt;Fit All&lt;/button&gt;
       &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;scrollToToday()&quot;&gt;Today&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnIdleDays&quot; onclick=&quot;toggleIdleDays()&quot; title=&quot;Highlight working days where one or more techs have no scheduled builds&quot;&gt;⚡ Idle Tech Days&lt;/button&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
@@ -7726,11 +7940,12 @@ function doPost(e) {
               &lt;th&gt;Status&lt;/th&gt;
               &lt;th&gt;Stage&lt;/th&gt;
               &lt;th&gt;Sub-Assy&lt;/th&gt;
+              &lt;th&gt;Assembly&lt;/th&gt;
               &lt;th&gt;Sub-Assy Tech(s)&lt;/th&gt;
               &lt;th&gt;Main Tech(s)&lt;/th&gt;
-              &lt;th&gt;Order Date&lt;/th&gt;
-              &lt;th&gt;Order Due&lt;/th&gt;
-              &lt;th&gt;ESD&lt;/th&gt;
+              &lt;th&gt;Start Date&lt;/th&gt;
+              &lt;th&gt;Due Date (All Stages)&lt;/th&gt;
+              &lt;th&gt;Shipping Date (Ref)&lt;/th&gt;
               &lt;th&gt;Notes / Parts&lt;/th&gt;
               &lt;th&gt;Actions&lt;/th&gt;
             &lt;/tr&gt;
@@ -7772,7 +7987,7 @@ function doPost(e) {
       &lt;div class=&quot;form-grid&quot;&gt;
         &lt;div class=&quot;form-group&quot;&gt;
           &lt;label&gt;Build ID (EI-####)&lt;/label&gt;
-          &lt;input type=&quot;text&quot; id=&quot;fBuildCode&quot; class=&quot;input&quot; placeholder=&quot;EI-4015&quot; onblur=&quot;normalizeBuildCodeInput(this)&quot; /&gt;
+          &lt;input type=&quot;text&quot; id=&quot;fBuildCode&quot; class=&quot;input&quot; placeholder=&quot;Salesforce Build # (e.g. EI-0499)&quot; onblur=&quot;normalizeBuildCodeInput(this)&quot; /&gt;
         &lt;/div&gt;
         &lt;div class=&quot;form-group span-2&quot;&gt;
           &lt;label&gt;Customer Name&lt;/label&gt;
@@ -7803,11 +8018,12 @@ function doPost(e) {
           &lt;input type=&quot;number&quot; id=&quot;fPct&quot; class=&quot;input&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;0&quot; readonly style=&quot;background:#f1f5f9;font-weight:700;&quot; title=&quot;Automatically calculated from completed sub-assemblies and stages&quot; /&gt;
         &lt;/div&gt;
         &lt;div class=&quot;form-group&quot;&gt;
-          &lt;label&gt;Order Date (DD-MM-YYYY)&lt;/label&gt;
+          &lt;label&gt;Start Date (DD-MM-YYYY) &lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; style=&quot;margin-left:4px;&quot; onclick=&quot;suggestModalStartDate()&quot;&gt;Auto&lt;/button&gt;&lt;/label&gt;
           &lt;div class=&quot;date-wrap&quot; style=&quot;width:100%;&quot;&gt;
             &lt;input type=&quot;text&quot; id=&quot;fOrderDateText&quot; class=&quot;date-text&quot; style=&quot;width:100%;&quot; placeholder=&quot;DD-MM-YYYY&quot; onchange=&quot;syncModalDateFromText(&#x27;fOrderDate&#x27;, true)&quot; /&gt;
             &lt;span class=&quot;cal-btn&quot;&gt;📅&lt;input type=&quot;date&quot; id=&quot;fOrderDatePicker&quot; onchange=&quot;syncModalDateFromPicker(&#x27;fOrderDate&#x27;, true)&quot; /&gt;&lt;/span&gt;
           &lt;/div&gt;
+          &lt;div id=&quot;fStartSuggestHint&quot; style=&quot;font-size:10px;color:#2563eb;font-weight:600;margin-top:2px;cursor:pointer;&quot; onclick=&quot;suggestModalStartDate()&quot;&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;div class=&quot;form-group&quot;&gt;
           &lt;label&gt;Order Due (DD-MM-YYYY)&lt;/label&gt;
@@ -7817,7 +8033,7 @@ function doPost(e) {
           &lt;/div&gt;
         &lt;/div&gt;
         &lt;div class=&quot;form-group&quot;&gt;
-          &lt;label&gt;ESD (DD-MM-YYYY) &lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; style=&quot;margin-left:4px;&quot; onclick=&quot;recalcModalESD()&quot;&gt;Auto&lt;/button&gt;&lt;/label&gt;
+          &lt;label&gt;SHIPPING DATE — REF (DD-MM-YYYY)&lt;/label&gt;
           &lt;div class=&quot;date-wrap&quot; style=&quot;width:100%;&quot;&gt;
             &lt;input type=&quot;text&quot; id=&quot;fEsdText&quot; class=&quot;date-text&quot; style=&quot;width:100%;&quot; placeholder=&quot;DD-MM-YYYY&quot; onchange=&quot;syncModalDateFromText(&#x27;fEsd&#x27;, false)&quot; /&gt;
             &lt;span class=&quot;cal-btn&quot;&gt;📅&lt;input type=&quot;date&quot; id=&quot;fEsdPicker&quot; onchange=&quot;syncModalDateFromPicker(&#x27;fEsd&#x27;, false)&quot; /&gt;&lt;/span&gt;
@@ -7931,6 +8147,33 @@ function doPost(e) {
     &lt;div class=&quot;modal-ftr&quot;&gt;
       &lt;button type=&quot;button&quot; class=&quot;btn&quot; onclick=&quot;closeConfirmModal()&quot;&gt;Cancel&lt;/button&gt;
       &lt;button type=&quot;button&quot; id=&quot;confirmModalOk&quot; class=&quot;btn btn-primary&quot;&gt;Confirm&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Shop Holidays Modal --&gt;
+&lt;div id=&quot;holidayModalBackdrop&quot; class=&quot;modal-backdrop&quot;&gt;
+  &lt;div class=&quot;modal&quot; style=&quot;max-width:560px;&quot;&gt;
+    &lt;div class=&quot;modal-hdr&quot;&gt;
+      &lt;h2&gt;🗓️ Shop Holidays &amp;amp; Closures&lt;/h2&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;closeHolidayModal()&quot;&gt;✕&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;modal-body&quot;&gt;
+      &lt;div style=&quot;font-size:12px;color:var(--text-muted);margin-bottom:4px;&quot;&gt;
+        Added holidays are automatically skipped in ESD calculations, Gantt split bars, and Idle Tech Day highlights.
+      &lt;/div&gt;
+      &lt;div style=&quot;display:flex;gap:6px;flex-wrap:wrap;&quot;&gt;
+        &lt;input type=&quot;date&quot; id=&quot;newHolidayDate&quot; class=&quot;input&quot; style=&quot;width:150px;&quot; /&gt;
+        &lt;input type=&quot;text&quot; id=&quot;newHolidayName&quot; class=&quot;input&quot; placeholder=&quot;Holiday / Closure Name (e.g., Shop Maintenance)&quot; style=&quot;flex:1;min-width:180px;&quot; /&gt;
+        &lt;button class=&quot;btn btn-primary btn-sm&quot; onclick=&quot;addCustomHoliday()&quot;&gt;+ Add&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div style=&quot;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-top:8px;&quot;&gt;Custom Added Holidays&lt;/div&gt;
+      &lt;div id=&quot;customHolidaysList&quot; style=&quot;display:flex;flex-direction:column;gap:6px;&quot;&gt;&lt;/div&gt;
+      &lt;div style=&quot;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-top:10px;&quot;&gt;Built-In Statutory &amp;amp; Shop Holidays&lt;/div&gt;
+      &lt;div id=&quot;builtinHolidaysList&quot; style=&quot;display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;modal-ftr&quot;&gt;
+      &lt;button class=&quot;btn btn-primary&quot; style=&quot;margin-left:auto;&quot; onclick=&quot;closeHolidayModal()&quot;&gt;Done&lt;/button&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
@@ -8066,7 +8309,7 @@ function doPost(e) {
       { name: &quot;QC1&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;QC2&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;Packing&quot;, mult: 1, hrs: 1 },
-      { name: &quot;Main Assembly&quot;, mult: 1, hrs: 2 }
+      { name: &quot;Assembly&quot;, mult: 1, hrs: 2 }
     ],
     &quot;RS-12&quot;: [
       { name: &quot;Cabling&quot;, mult: 1, hrs: 2 },
@@ -8075,7 +8318,7 @@ function doPost(e) {
       { name: &quot;QC1&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;QC2&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;Packing&quot;, mult: 1, hrs: 1 },
-      { name: &quot;Main Assembly&quot;, mult: 1, hrs: 4 }
+      { name: &quot;Assembly&quot;, mult: 1, hrs: 4 }
     ],
     &quot;RS-12 Full Matrix&quot;: [
       { name: &quot;Cabling&quot;, mult: 1, hrs: 2 },
@@ -8084,7 +8327,7 @@ function doPost(e) {
       { name: &quot;QC1&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;QC2&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;Packing&quot;, mult: 1, hrs: 1 },
-      { name: &quot;Main Assembly&quot;, mult: 1, hrs: 8 }
+      { name: &quot;Assembly&quot;, mult: 1, hrs: 8 }
     ],
     &quot;Flashing Beacon&quot;: [
       { name: &quot;Cabling&quot;, mult: 1, hrs: 2 },
@@ -8093,7 +8336,7 @@ function doPost(e) {
       { name: &quot;QC1&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;QC2&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;Packing&quot;, mult: 1, hrs: 1 },
-      { name: &quot;Main Assembly&quot;, mult: 1, hrs: 4 }
+      { name: &quot;Assembly&quot;, mult: 1, hrs: 4 }
     ],
     &quot;Flashing Sign&quot;: [
       { name: &quot;Cabling&quot;, mult: 1, hrs: 2 },
@@ -8103,7 +8346,7 @@ function doPost(e) {
       { name: &quot;QC1&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;QC2&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;Packing&quot;, mult: 1, hrs: 1 },
-      { name: &quot;Main Assembly&quot;, mult: 1, hrs: 4 }
+      { name: &quot;Assembly&quot;, mult: 1, hrs: 4 }
     ]
   };
 
@@ -8119,6 +8362,11 @@ function doPost(e) {
   var modalMainTechs = [];
   var modalSubTechs = [];
   var kpiQuickFilter = &quot;all&quot;;
+  var highlightIdleDays = false;
+  var customHolidays = {};
+  var advisorOpen = false;
+  var advisorFilter = &quot;all&quot;;
+  var latestSuggestions = [];
 
   // Date Helpers (Internal ISO YYYY-MM-DD, Display Metric DD-MM-YYYY)
   function todayISO() {
@@ -8178,11 +8426,14 @@ function doPost(e) {
     &quot;2027-11-11&quot;: &quot;Remembrance Day&quot;, &quot;2027-12-24&quot;: &quot;Christmas Eve (Shop Closed)&quot;,
     &quot;2027-12-25&quot;: &quot;Christmas Day&quot;, &quot;2027-12-26&quot;: &quot;Boxing Day (Shop Closed)&quot;, &quot;2027-12-31&quot;: &quot;New Year&#x27;s Eve (Shop Closed)&quot;
   };
+  function getHolidayName(iso) {
+    return (customHolidays &amp;&amp; customHolidays[iso]) || SHOP_HOLIDAYS[iso] || &quot;&quot;;
+  }
   function isNonWorkDay(d) {
     var dow = d.getDay();
     if (dow === 0 || dow === 6) return true;
     var iso = toISODate(d);
-    return Boolean(SHOP_HOLIDAYS[iso]);
+    return Boolean(getHolidayName(iso));
   }
   function addBusinessDaysISO(startISO, workDays) {
     var d = parseISODate(startISO);
@@ -8248,7 +8499,7 @@ function doPost(e) {
       { name: &quot;QC1&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;QC2&quot;, mult: 1, hrs: 0.5 },
       { name: &quot;Packing&quot;, mult: 1, hrs: 1 },
-      { name: &quot;Main Assembly&quot;, mult: 1, hrs: 4 }
+      { name: &quot;Assembly&quot;, mult: 1, hrs: 4 }
     ];
   }
   function buildSubAssyListFor(type, qty, existing) {
@@ -8258,7 +8509,7 @@ function doPost(e) {
       map[item.name.toLowerCase()] = item;
     });
     var result = tmpl.map(function(t) {
-      var prev = map[t.name.toLowerCase()];
+      var prev = map[t.name.toLowerCase()] || (t.name.toLowerCase() === &quot;assembly&quot; ? map[&quot;main assembly&quot;] : null);
       return {
         name: t.name,
         mult: t.mult,
@@ -8426,6 +8677,11 @@ function doPost(e) {
       builds = parsed.map(normalizeBuild);
     } catch (e) { builds = createSampleBuilds().map(normalizeBuild); }
 
+    try {
+      var rawHolidays = safeStorage.get(&quot;prowl_holidays_v1&quot;);
+      customHolidays = rawHolidays ? JSON.parse(rawHolidays) : {};
+    } catch (e) { customHolidays = {}; }
+
     var savedSplit = safeStorage.get(&quot;prowl_split_pct&quot;);
     if (savedSplit) {
       document.getElementById(&quot;leftPane&quot;).style.width = savedSplit + &quot;%&quot;;
@@ -8442,13 +8698,14 @@ function doPost(e) {
     safeStorage.set(&quot;prowl_builds_v1&quot;, JSON.stringify(builds));
     safeStorage.set(&quot;prowl_techs_v1&quot;, JSON.stringify(techs));
     safeStorage.set(&quot;prowl_rates_v1&quot;, JSON.stringify(rates));
+    safeStorage.set(&quot;prowl_holidays_v1&quot;, JSON.stringify(customHolidays));
 
     if (isAppsScript) {
       updateStorageBadge(&quot;syncing&quot;);
       window.google.script.run
         .withSuccessHandler(function() { updateStorageBadge(); })
         .withFailureHandler(function() { updateStorageBadge(); })
-        .saveProwlData({ builds: builds, techs: techs, rates: rates });
+        .saveProwlData({ builds: builds, techs: techs, rates: rates, customHolidays: customHolidays });
     } else {
       updateStorageBadge();
     }
@@ -8462,10 +8719,12 @@ function doPost(e) {
         if (data) {
           if (data.rates) rates = data.rates;
           if (data.techs) techs = data.techs;
+          if (data.customHolidays) customHolidays = data.customHolidays;
           if (Array.isArray(data.builds)) builds = data.builds.map(normalizeBuild);
           safeStorage.set(&quot;prowl_builds_v1&quot;, JSON.stringify(builds));
           safeStorage.set(&quot;prowl_techs_v1&quot;, JSON.stringify(techs));
           safeStorage.set(&quot;prowl_rates_v1&quot;, JSON.stringify(rates));
+          safeStorage.set(&quot;prowl_holidays_v1&quot;, JSON.stringify(customHolidays));
         }
         updateStorageBadge();
         populateFilters();
@@ -8488,7 +8747,7 @@ function doPost(e) {
 
   function isBuildAtRisk(b) {
     if (b.pct &gt;= 100) return false;
-    return b.esd &gt; b.orderDue || todayISO() &gt; b.orderDue;
+    var estEnd = computeBuildESD(b); return (b.orderDue &amp;&amp; todayISO() &gt; b.orderDue) || (b.orderDue &amp;&amp; estEnd &amp;&amp; estEnd &gt; b.orderDue) || (b.orderDue &amp;&amp; b.esd &amp;&amp; b.orderDue &gt; b.esd);
   }
 
   function getFilteredBuilds() {
@@ -8559,7 +8818,7 @@ function doPost(e) {
       { key: &quot;all&quot;, label: &quot;Total Builds&quot;, val: total, cls: &quot;&quot; },
       { key: &quot;inprogress&quot;, label: &quot;In Progress&quot;, val: inProg, cls: &quot;&quot; },
       { key: &quot;completed&quot;, label: &quot;Completed&quot;, val: done, cls: &quot;ok&quot; },
-      { key: &quot;risk&quot;, label: &quot;At Risk (ESD &gt; Due)&quot;, val: risk, cls: risk &gt; 0 ? &quot;danger&quot; : &quot;&quot; },
+      { key: &quot;risk&quot;, label: &quot;At Risk (Past Due / Late)&quot;, val: risk, cls: risk &gt; 0 ? &quot;danger&quot; : &quot;&quot; },
       { key: &quot;missing&quot;, label: &quot;Missing Parts&quot;, val: missing, cls: missing &gt; 0 ? &quot;warn&quot; : &quot;&quot; },
       { key: &quot;avg&quot;, label: &quot;Avg Completion&quot;, val: avgPct + &quot;%&quot;, cls: &quot;&quot; }
     ];
@@ -8590,7 +8849,10 @@ function doPost(e) {
       var estDays = calcEstDays(b.type, b.qty, b.subAssemblies);
       var totHrs = calcBuildTotalHours(b);
       var stg = getStageObj(b.stage);
-      var applicableSubs = b.subAssemblies.filter(function(s) { return !s.na; });
+      var isAssyItem = function(s) { return /^(main\s*)?assembly$/i.test(s.name); };
+      var applicableSubs = b.subAssemblies.filter(function(s) { return !s.na &amp;&amp; !isAssyItem(s); });
+      var assyItem = b.subAssemblies.find(isAssyItem);
+      var assyPct = assyItem ? (assyItem.completedDate ? 100 : (Number(assyItem.progressPct) || 0)) : 0;
       var doneSubs = applicableSubs.filter(function(s) { return Boolean(s.completedDate); });
       var allSubsDone = applicableSubs.length &gt; 0 &amp;&amp; doneSubs.length === applicableSubs.length;
       var risk = isBuildAtRisk(b);
@@ -8635,11 +8897,18 @@ function doPost(e) {
             (allSubsDone ? &#x27;✓ &#x27; : &#x27;⚙ &#x27;) + doneSubs.length + &#x27;/&#x27; + applicableSubs.length +
           &#x27;&lt;/button&gt;&#x27; +
         &#x27;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&#x27; +
+          (assyItem ? (
+            &#x27;&lt;button class=&quot;subassy-btn&#x27; + (assyPct &gt;= 100 ? &#x27; all-done&#x27; : &#x27;&#x27;) + &#x27;&quot; onclick=&quot;openSubAssyPopover(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot; title=&quot;Assembly Progress (starts after subs)&quot;&gt;&#x27; +
+              (assyPct &gt;= 100 ? &#x27;✓ 100%&#x27; : &#x27;🔧 &#x27; + assyPct + &#x27;%&#x27;) +
+            &#x27;&lt;/button&gt;&#x27;
+          ) : &#x27;—&#x27;) +
+        &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderTechTriggerHtml(b.id, &quot;subTechs&quot;, b.subTechs) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderTechTriggerHtml(b.id, &quot;mainTechs&quot;, b.mainTechs) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDate&quot;, b.orderDate, false) + &#x27;&lt;/td&gt;&#x27; +
-        &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDue&quot;, b.orderDue, false) + &#x27;&lt;/td&gt;&#x27; +
-        &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;esd&quot;, b.esd, risk) + &#x27;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDue&quot;, b.orderDue, risk) + &#x27;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;esd&quot;, b.esd, false) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; +
           &#x27;&lt;button class=&quot;notes-trigger&#x27; + (b.hasMissingParts ? &#x27; has-missing&#x27; : &#x27;&#x27;) + &#x27;&quot; onclick=&quot;openNotesPopover(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot;&gt;&#x27; +
             (b.hasMissingParts ? &#x27;&lt;span class=&quot;blink-attn&quot;&gt;⚠&lt;/span&gt; PARTS&#x27; : (b.notes ? &#x27;📝 &#x27; + escapeHtml(b.notes) : &#x27;+ Note&#x27;)) +
@@ -8758,6 +9027,9 @@ function doPost(e) {
     var dayHtml = &quot;&quot;;
     var gridHtml = &quot;&quot;;
 
+    var fTechVal = document.getElementById(&quot;filterTech&quot;) ? document.getElementById(&quot;filterTech&quot;).value : &quot;&quot;;
+    var checkTechNames = fTechVal ? [fTechVal] : techs.map(function(t) { return t.name; });
+
     var curMonthKey = &quot;&quot;;
     var monthStartIdx = 0;
 
@@ -8774,8 +9046,10 @@ function doPost(e) {
       }
 
       var dow = d.getDay();
-      var isHoliday = Boolean(SHOP_HOLIDAYS[iso]);
-      var isWeekend = (dow === 0 || dow === 6) || isHoliday;
+      var isSatSun = (dow === 0 || dow === 6);
+      var holidayName = getHolidayName(iso);
+      var isHoliday = Boolean(holidayName);
+      var isWeekend = isSatSun || isHoliday;
       var isToday = (iso === tISO);
       var left = i * pxPerDay;
 
@@ -8788,9 +9062,26 @@ function doPost(e) {
         dayLabel = String(d.getDate()).padStart(2, &quot;0&quot;);
       }
 
-      dayHtml += &#x27;&lt;div class=&quot;gantt-day-cell&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + (isToday ? &#x27; today&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&#x27; + (isHoliday ? &#x27;background:#fee2e2;color:#b91c1c;font-weight:800;&#x27; : &#x27;&#x27;) + &#x27;&quot; title=&quot;&#x27; + (SHOP_HOLIDAYS[iso] || &#x27;&#x27;) + &#x27;&quot;&gt;&#x27; + dayLabel + &#x27;&lt;/div&gt;&#x27;;
-      if (isWeekend || pxPerDay &gt;= 14) {
-        gridHtml += &#x27;&lt;div class=&quot;gantt-grid-col&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&quot;&gt;&lt;/div&gt;&#x27;;
+      var idleTechs = [];
+      var isIdleDay = false;
+      if (highlightIdleDays &amp;&amp; !isSatSun &amp;&amp; !isHoliday &amp;&amp; checkTechNames.length) {
+        var busyMap = {};
+        builds.forEach(function(b) {
+          var bEnd = b.orderDue || b.esd || b.orderDate;
+          if (b.archived || !b.orderDate || !bEnd) return;
+          if (b.orderDate &lt;= iso &amp;&amp; iso &lt;= bEnd) {
+            (b.mainTechs || []).forEach(function(tn) { busyMap[tn] = true; });
+            (b.subTechs || []).forEach(function(tn) { busyMap[tn] = true; });
+          }
+        });
+        idleTechs = checkTechNames.filter(function(tn) { return !busyMap[tn]; });
+        isIdleDay = idleTechs.length &gt; 0;
+      }
+      var cellTitle = holidayName || (isIdleDay ? &quot;Idle Tech(s): &quot; + idleTechs.join(&quot;, &quot;) : &quot;&quot;);
+
+      dayHtml += &#x27;&lt;div class=&quot;gantt-day-cell&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + (isToday ? &#x27; today&#x27; : &#x27;&#x27;) + (isIdleDay ? &#x27; idle-day&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&#x27; + (isHoliday ? &#x27;background:#fee2e2;color:#b91c1c;font-weight:800;&#x27; : &#x27;&#x27;) + &#x27;&quot; title=&quot;&#x27; + escapeHtml(cellTitle) + &#x27;&quot;&gt;&#x27; + dayLabel + &#x27;&lt;/div&gt;&#x27;;
+      if (isWeekend || isHoliday || isIdleDay || pxPerDay &gt;= 14) {
+        gridHtml += &#x27;&lt;div class=&quot;gantt-grid-col&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + (isHoliday ? &#x27; holiday&#x27; : &#x27;&#x27;) + (isIdleDay ? &#x27; idle-day&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&quot;&gt;&lt;/div&gt;&#x27;;
       }
     }
     if (curMonthKey) {
@@ -8809,7 +9100,8 @@ function doPost(e) {
 
     var rowsHtml = visibleBuilds.map(function(b) {
       var startIdx = diffDaysISO(timelineStart, b.orderDate);
-      var endIdx = Math.max(startIdx, diffDaysISO(timelineStart, b.esd));
+      var barEndISO = b.orderDue || b.esd || computeBuildESD(b);
+      var endIdx = Math.max(startIdx, diffDaysISO(timelineStart, barEndISO));
 
       // Split bar into contiguous working-day segments (skipping weekends & shop holidays)
       var segments = [];
@@ -8833,9 +9125,10 @@ function doPost(e) {
         if ((seg.end - seg.start) > (segments[widestIdx].end - segments[widestIdx].start)) widestIdx = si;
       });
 
-      var dueIdx = diffDaysISO(timelineStart, b.orderDue);
+      var shipISO = b.esd || b.orderDue;
+      var dueIdx = shipISO ? diffDaysISO(timelineStart, shipISO) : -999;
       var dueLeft = dueIdx * pxPerDay + (pxPerDay / 2);
-      var isLate = b.esd &gt; b.orderDue;
+      var isLate = isAtRisk(b);
 
       var stg = getStageObj(b.stage);
       var stagePips = STAGES.map(function(s) {
@@ -8875,7 +9168,7 @@ function doPost(e) {
 
       return &#x27;&lt;div class=&quot;gantt-row&#x27; + (b.hasMissingParts ? &#x27; missing-parts-row&#x27; : &#x27;&#x27;) + &#x27;&quot; data-id=&quot;&#x27; + b.id + &#x27;&quot;&gt;&#x27; +
         bridgeHtml + segsHtml +
-        &#x27;&lt;div class=&quot;due-marker&#x27; + (isLate ? &#x27; late&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + dueLeft + &#x27;px;&quot; title=&quot;Order Due: &#x27; + isoToMetric(b.orderDue) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+        (b.esd ? &#x27;&lt;div class=&quot;due-marker&#x27; + (isLate ? &#x27; late&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + dueLeft + &#x27;px;&quot; title=&quot;Shipping Date (Ref): &#x27; + isoToMetric(b.esd) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
       &#x27;&lt;/div&gt;&#x27;;
     }).join(&quot;&quot;);
 
@@ -8888,6 +9181,7 @@ function doPost(e) {
   function renderAll() {
     var visible = getFilteredBuilds();
     renderKPIs();
+    renderAdvisor();
     renderTable(visible);
     renderGantt(visible);
   }
@@ -8904,7 +9198,7 @@ function doPost(e) {
     var startX = e.clientX;
     var startY = e.clientY;
     var origStart = b.orderDate;
-    var origEsd = b.esd;
+    var origDue = b.orderDue || b.esd || computeBuildESD(b);
     var moved = false;
     var hud = document.getElementById(&quot;dragHud&quot;);
 
@@ -8917,7 +9211,7 @@ function doPost(e) {
       var deltaDays = Math.round(dx / pxPerDay);
       if (mode === &quot;move&quot;) {
         b.orderDate = addDaysISO(origStart, deltaDays);
-        b.esd = addDaysISO(origEsd, deltaDays);
+        b.orderDue = addDaysISO(origDue, deltaDays);
 
         // Vertical row reordering while dragging bar
         var rowDelta = Math.round(dy / 54);
@@ -8932,16 +9226,16 @@ function doPost(e) {
         }
       } else if (mode === &quot;resize-left&quot;) {
         var candStart = addDaysISO(origStart, deltaDays);
-        if (candStart &lt;= b.esd) b.orderDate = candStart;
+        if (candStart &lt;= (b.orderDue || origDue)) b.orderDate = candStart;
       } else if (mode === &quot;resize-right&quot;) {
-        var candEsd = addDaysISO(origEsd, deltaDays);
-        if (candEsd &gt;= b.orderDate) b.esd = candEsd;
+        var candDue = addDaysISO(origDue, deltaDays);
+        if (candDue &gt;= b.orderDate) b.orderDue = candDue;
       }
 
       hud.style.display = &quot;block&quot;;
       hud.style.left = (ev.clientX + 14) + &quot;px&quot;;
       hud.style.top = (ev.clientY + 14) + &quot;px&quot;;
-      hud.textContent = b.buildCode + &quot; | Start: &quot; + isoToMetric(b.orderDate) + &quot; → ESD: &quot; + isoToMetric(b.esd);
+      hud.textContent = b.buildCode + &quot; | Start: &quot; + isoToMetric(b.orderDate) + &quot; → Due: &quot; + isoToMetric(b.orderDue || origDue);
       renderAll();
     }
 
@@ -9002,7 +9296,7 @@ function doPost(e) {
       &#x27;&lt;div&gt;&lt;strong&gt;Stage:&lt;/strong&gt; &#x27; + escapeHtml(stg.name) + &#x27;&lt;/div&gt;&#x27; +
       &#x27;&lt;div&gt;&lt;strong&gt;Sub-Assy Progress:&lt;/strong&gt; &#x27; + doneSubs.length + &#x27; / &#x27; + appSubs.length + &#x27; (&#x27; + (b.subTechs.join(&quot;, &quot;) || &quot;Unassigned&quot;) + &#x27;)&lt;/div&gt;&#x27; +
       &#x27;&lt;div&gt;&lt;strong&gt;Main Tech(s):&lt;/strong&gt; &#x27; + (b.mainTechs.join(&quot;, &quot;) || &quot;Unassigned&quot;) + &#x27;&lt;/div&gt;&#x27; +
-      &#x27;&lt;div&gt;&lt;strong&gt;Schedule:&lt;/strong&gt; &#x27; + isoToMetric(b.orderDate) + &#x27; → ESD &#x27; + isoToMetric(b.esd) + &#x27; (Due &#x27; + isoToMetric(b.orderDue) + &#x27;)&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;strong&gt;Schedule:&lt;/strong&gt; &#x27; + isoToMetric(b.orderDate) + &#x27; → Due &#x27; + isoToMetric(b.orderDue) + (b.esd ? &#x27; | Ship Ref: &#x27; + isoToMetric(b.esd) : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
       &#x27;&lt;div&gt;&lt;strong&gt;Completion:&lt;/strong&gt; &#x27; + b.pct + &#x27;%&lt;/div&gt;&#x27; +
       (b.hasMissingParts ? &#x27;&lt;div style=&quot;color:#fbbf24;font-weight:700;margin-top:4px;&quot;&gt;⚠ MISSING PARTS: &#x27; + escapeHtml(b.missingPartsDetail || &quot;Yes&quot;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
       (b.notes ? &#x27;&lt;div style=&quot;color:#cbd5e1;margin-top:3px;&quot;&gt;📝 &#x27; + escapeHtml(b.notes) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;);
@@ -9102,10 +9396,11 @@ function doPost(e) {
           var totalQty = b.qty * (s.mult || 1);
           var metric = isoToMetric(s.completedDate);
           var pctShare = (!s.na &amp;&amp; activeUnitHrs &gt; 0 &amp;&amp; s.hrs) ? Math.round((s.hrs / activeUnitHrs) * 100) : 0;
-          var isMainItem = /main assembly/i.test(s.name);
+          var isMainItem = /^(main\s*)?assembly$/i.test(s.name);
+          var assyDivider = isMainItem ? &#x27;&lt;div style=&quot;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:#1e40af;margin-top:6px;padding-top:6px;border-top:2px solid #bfdbfe;&quot;&gt;Final Build Assembly (After Subs)&lt;/div&gt;&#x27; : &#x27;&#x27;;
           var curMaPct = s.completedDate ? 100 : (Number(s.progressPct) || 0);
           var isDoneSub = Boolean(!s.na &amp;&amp; s.completedDate);
-          return &#x27;&lt;div class=&quot;subassy-item&#x27; + (s.na ? &#x27; na&#x27; : (isDoneSub ? &#x27; done&#x27; : &#x27;&#x27;)) + &#x27;&quot; style=&quot;flex-wrap:wrap;&quot;&gt;&#x27; +
+          return assyDivider + &#x27;&lt;div class=&quot;subassy-item&#x27; + (s.na ? &#x27; na&#x27; : (isDoneSub ? &#x27; done&#x27; : &#x27;&#x27;)) + &#x27;&quot; style=&quot;flex-wrap:wrap;&quot;&gt;&#x27; +
             &#x27;&lt;div style=&quot;display:inline-flex;flex-direction:column;gap:1px;&quot;&gt;&#x27; +
               &#x27;&lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; style=&quot;padding:0 4px;font-size:9px;line-height:12px;&quot; title=&quot;Move Up&quot; onclick=&quot;moveSubAssyOrder(\&#x27;&#x27; + buildId + &#x27;\&#x27;, &#x27; + idx + &#x27;, -1)&quot;&gt;▲&lt;/button&gt;&#x27; +
               &#x27;&lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; style=&quot;padding:0 4px;font-size:9px;line-height:12px;&quot; title=&quot;Move Down&quot; onclick=&quot;moveSubAssyOrder(\&#x27;&#x27; + buildId + &#x27;\&#x27;, &#x27; + idx + &#x27;, 1)&quot;&gt;▼&lt;/button&gt;&#x27; +
@@ -9123,7 +9418,7 @@ function doPost(e) {
             ) : &#x27;&lt;span style=&quot;font-size:11px;color:var(--text-muted);width:106px;text-align:center;&quot;&gt;Not Applicable&lt;/span&gt;&#x27;) +
             (isMainItem &amp;&amp; !s.na ? (
               &#x27;&lt;div style=&quot;width:100%;display:flex;align-items:center;gap:8px;padding-top:4px;margin-top:4px;border-top:1px dashed #cbd5e1;font-size:11px;&quot;&gt;&#x27; +
-                &#x27;&lt;span style=&quot;color:#1e40af;font-weight:700;&quot;&gt;Main Assy Progress:&lt;/span&gt;&#x27; +
+                &#x27;&lt;span style=&quot;color:#1e40af;font-weight:700;&quot;&gt;Assembly Progress:&lt;/span&gt;&#x27; +
                 &#x27;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;10&quot; value=&quot;&#x27; + curMaPct + &#x27;&quot; style=&quot;flex:1;accent-color:#2563eb;&quot; oninput=&quot;this.nextElementSibling.textContent=this.value+\&#x27;%\&#x27;&quot; onchange=&quot;setSubAssyProgressPct(\&#x27;&#x27; + buildId + &#x27;\&#x27;, &#x27; + idx + &#x27;, Number(this.value))&quot; /&gt;&#x27; +
                 &#x27;&lt;span style=&quot;font-family:monospace;font-weight:800;min-width:34px;text-align:right;color:#1e40af;&quot;&gt;&#x27; + curMaPct + &#x27;%&lt;/span&gt;&#x27; +
               &#x27;&lt;/div&gt;&#x27;
@@ -9244,20 +9539,24 @@ function doPost(e) {
     }
     document.getElementById(&quot;editBuildId&quot;).value = isEdit ? b.id : &quot;&quot;;
 
-    var nextNum = 4012 + builds.length;
-    document.getElementById(&quot;fBuildCode&quot;).value = isEdit ? b.buildCode : (&quot;EI-&quot; + nextNum);
+    document.getElementById(&quot;fBuildCode&quot;).value = isEdit ? b.buildCode : &quot;&quot;;
     document.getElementById(&quot;fCustomer&quot;).value = isEdit ? b.customer : &quot;&quot;;
     document.getElementById(&quot;fType&quot;).value = isEdit ? b.type : Object.keys(rates)[0];
     document.getElementById(&quot;fQty&quot;).value = isEdit ? b.qty : 2;
     document.getElementById(&quot;fPct&quot;).value = isEdit ? b.pct : 0;
 
-    var oDate = isEdit ? b.orderDate : todayISO();
-    var oDue = isEdit ? b.orderDue : addDaysISO(todayISO(), 7);
-    var oEsd = isEdit ? b.esd : addBusinessDaysISO(oDate, calcEstDays(document.getElementById(&quot;fType&quot;).value, 2));
+    var oDate = isEdit ? b.orderDate : &quot;&quot;;
+    var oDue = isEdit ? b.orderDue : &quot;&quot;;
+    var oEsd = isEdit ? b.esd : &quot;&quot;;
 
     setModalDateFields(&quot;fOrderDate&quot;, oDate);
     setModalDateFields(&quot;fOrderDue&quot;, oDue);
     setModalDateFields(&quot;fEsd&quot;, oEsd);
+    var hintEl = document.getElementById(&quot;fStartSuggestHint&quot;);
+    if (hintEl) {
+      var nextSug = getNextAvailableStartISO();
+      hintEl.textContent = !isEdit ? (&quot;Next available: &quot; + isoToMetric(nextSug) + &quot; (click Auto)&quot;) : &quot;&quot;;
+    }
 
     modalSelectedStage = isEdit ? b.stage : 1;
     modalSubTechs = isEdit ? b.subTechs.slice() : [];
@@ -9265,7 +9564,7 @@ function doPost(e) {
     modalSubAssys = isEdit ? JSON.parse(JSON.stringify(b.subAssemblies)) : buildSubAssyListFor(document.getElementById(&quot;fType&quot;).value, 2, []);
 
     var bsEl = document.getElementById(&quot;fBuildStatus&quot;);
-    if (bsEl) bsEl.value = isEdit ? (b.buildStatus || &quot;In Progress&quot;) : &quot;In Progress&quot;;
+    if (bsEl) bsEl.value = isEdit ? (b.buildStatus === &quot;In Progress&quot; ? &quot;MA in progress&quot; : (b.buildStatus || &quot;Queued&quot;)) : &quot;Queued&quot;;
     var prEl = document.getElementById(&quot;fIsPriority&quot;);
     if (prEl) prEl.checked = isEdit ? Boolean(b.isPriority) : false;
     var inEl = document.getElementById(&quot;fIncludesInstall&quot;);
@@ -9310,6 +9609,20 @@ function doPost(e) {
     if (!iso) return;
     document.getElementById(prefix + &quot;Text&quot;).value = isoToMetric(iso);
     if (triggerRecalc) recalcModalESD();
+  };
+
+  function getNextAvailableStartISO() {
+    var activeEsds = builds.filter(function(x) { return !x.archived &amp;&amp; x.esd; }).map(function(x) { return x.esd; }).sort();
+    var base = activeEsds.length ? addDaysISO(activeEsds[activeEsds.length - 1], 1) : todayISO();
+    if (base &lt; todayISO()) base = todayISO();
+    var d = parseISODate(base);
+    while (isNonWorkDay(d)) d.setDate(d.getDate() + 1);
+    return toISODate(d);
+  }
+  window.suggestModalStartDate = function() {
+    var sug = getNextAvailableStartISO();
+    setModalDateFields(&quot;fOrderDate&quot;, sug);
+    recalcModalESD();
   };
 
   window.recalcModalESD = function() {
@@ -9418,9 +9731,9 @@ function doPost(e) {
           &#x27;&lt;/div&gt;&#x27;
         ) : &#x27;&lt;span style=&quot;font-size:11px;color:var(--text-muted);width:106px;text-align:center;&quot;&gt;Not Applicable&lt;/span&gt;&#x27;) +
         (s.custom ? &#x27;&lt;button type=&quot;button&quot; class=&quot;btn btn-xs btn-danger&quot; onclick=&quot;removeModalSub(&#x27; + idx + &#x27;)&quot;&gt;✕&lt;/button&gt;&#x27; : &#x27;&#x27;) +
-        (/main assembly/i.test(s.name) &amp;&amp; !s.na ? (
+        (/^(main\s*)?assembly$/i.test(s.name) &amp;&amp; !s.na ? (
           &#x27;&lt;div style=&quot;width:100%;display:flex;align-items:center;gap:8px;padding-top:4px;margin-top:4px;border-top:1px dashed #cbd5e1;font-size:11px;&quot;&gt;&#x27; +
-            &#x27;&lt;span style=&quot;color:#1e40af;font-weight:700;&quot;&gt;Main Assy Progress:&lt;/span&gt;&#x27; +
+            &#x27;&lt;span style=&quot;color:#1e40af;font-weight:700;&quot;&gt;Assembly Progress:&lt;/span&gt;&#x27; +
             &#x27;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;10&quot; value=&quot;&#x27; + (s.completedDate ? 100 : (Number(s.progressPct) || 0)) + &#x27;&quot; style=&quot;flex:1;accent-color:#2563eb;&quot; oninput=&quot;this.nextElementSibling.textContent=this.value+\&#x27;%\&#x27;&quot; onchange=&quot;setModalMainAssyPct(&#x27; + idx + &#x27;, Number(this.value))&quot; /&gt;&#x27; +
             &#x27;&lt;span style=&quot;font-family:monospace;font-weight:800;min-width:34px;text-align:right;color:#1e40af;&quot;&gt;&#x27; + (s.completedDate ? 100 : (Number(s.progressPct) || 0)) + &#x27;%&lt;/span&gt;&#x27; +
           &#x27;&lt;/div&gt;&#x27;
@@ -9438,7 +9751,7 @@ function doPost(e) {
     var iso = val.trim() === &quot;&quot; ? &quot;&quot; : metricToISO(val);
     if (val.trim() !== &quot;&quot; &amp;&amp; !iso) return;
     modalSubAssys[idx].completedDate = iso;
-    if (/main assembly/i.test(modalSubAssys[idx].name)) {
+    if (/^(main\s*)?assembly$/i.test(modalSubAssys[idx].name)) {
       modalSubAssys[idx].progressPct = iso ? 100 : 0;
     }
     var fPctEl = document.getElementById(&quot;fPct&quot;);
@@ -9463,8 +9776,8 @@ function doPost(e) {
     var codeEl = document.getElementById(&quot;fBuildCode&quot;);
     normalizeBuildCodeInput(codeEl);
     var code = codeEl.value.trim();
-    if (!/^EI-\d{4}$/.test(code)) {
-      var eb = document.getElementById(&quot;errorBanner&quot;); if (eb) { eb.style.display = &quot;block&quot;; eb.textContent = &quot;Build ID must follow the exact format EI-#### (e.g., EI-4015).&quot;; }
+    if (!code) {
+      var eb = document.getElementById(&quot;errorBanner&quot;); if (eb) { eb.style.display = &quot;block&quot;; eb.textContent = &quot;Please enter the Salesforce Build # (e.g., EI-0499 or EI-42398).&quot;; }
       codeEl.focus();
       return;
     }
@@ -9473,7 +9786,7 @@ function doPost(e) {
     var oDue = metricToISO(document.getElementById(&quot;fOrderDueText&quot;).value) || document.getElementById(&quot;fOrderDuePicker&quot;).value;
     var oEsd = metricToISO(document.getElementById(&quot;fEsdText&quot;).value) || document.getElementById(&quot;fEsdPicker&quot;).value;
     if (!oDate || !oDue || !oEsd) {
-      var eb = document.getElementById(&quot;errorBanner&quot;); if (eb) { eb.style.display = &quot;block&quot;; eb.textContent = &quot;Please enter valid DD-MM-YYYY dates for Order Date, Order Due, and ESD.&quot;; }
+      var eb = document.getElementById(&quot;errorBanner&quot;); if (eb) { eb.style.display = &quot;block&quot;; eb.textContent = &quot;Please enter valid DD-MM-YYYY dates for Start Date, Order Due, and ESD.&quot;; }
       return;
     }
 
@@ -9641,6 +9954,295 @@ function doPost(e) {
     }
   };
 
+  // Shop Holidays Modal
+  window.openHolidayModal = function() {
+    renderHolidaysList();
+    document.getElementById(&quot;holidayModalBackdrop&quot;).classList.add(&quot;open&quot;);
+  };
+  window.closeHolidayModal = function() {
+    document.getElementById(&quot;holidayModalBackdrop&quot;).classList.remove(&quot;open&quot;);
+    renderAll();
+  };
+  function renderHolidaysList() {
+    var keys = Object.keys(customHolidays || {}).sort();
+    var customEl = document.getElementById(&quot;customHolidaysList&quot;);
+    if (!keys.length) {
+      customEl.innerHTML = &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);padding:6px 0;&quot;&gt;No custom holidays added yet.&lt;/div&gt;&#x27;;
+    } else {
+      customEl.innerHTML = keys.map(function(iso) {
+        return &#x27;&lt;div class=&quot;subassy-item&quot;&gt;&#x27; +
+          &#x27;&lt;div&gt;&lt;strong&gt;&#x27; + isoToMetric(iso) + &#x27;&lt;/strong&gt; — &#x27; + escapeHtml(customHolidays[iso]) + &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;button class=&quot;btn btn-xs btn-danger&quot; onclick=&quot;removeCustomHoliday(\&#x27;&#x27; + iso + &#x27;\&#x27;)&quot;&gt;Remove&lt;/button&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27;;
+      }).join(&quot;&quot;);
+    }
+    var bKeys = Object.keys(SHOP_HOLIDAYS).sort();
+    document.getElementById(&quot;builtinHolidaysList&quot;).innerHTML = bKeys.map(function(iso) {
+      return &#x27;&lt;span style=&quot;font-size:11px;padding:3px 7px;border-radius:4px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;&quot;&gt;&#x27; +
+        isoToMetric(iso) + &#x27;: &#x27; + escapeHtml(SHOP_HOLIDAYS[iso]) + &#x27;&lt;/span&gt;&#x27;;
+    }).join(&quot;&quot;);
+  }
+  window.addCustomHoliday = function() {
+    var iso = document.getElementById(&quot;newHolidayDate&quot;).value;
+    var name = document.getElementById(&quot;newHolidayName&quot;).value.trim() || &quot;Shop Holiday&quot;;
+    if (!iso) return;
+    customHolidays[iso] = name;
+    document.getElementById(&quot;newHolidayDate&quot;).value = &quot;&quot;;
+    document.getElementById(&quot;newHolidayName&quot;).value = &quot;&quot;;
+    persistState();
+    renderHolidaysList();
+    renderAll();
+  };
+  window.removeCustomHoliday = function(iso) {
+    delete customHolidays[iso];
+    persistState();
+    renderHolidaysList();
+    renderAll();
+  };
+
+  // Smart Schedule Advisor (Constant Monitoring: Priorities, Techs, Bundles)
+  function countTechLoadInWindow(techName, startISO, endISO, excludeId) {
+    if (!startISO || !endISO) return 0;
+    var count = 0;
+    builds.forEach(function(x) {
+      if (x.archived || x.status === &quot;Complete&quot; || x.id === excludeId) return;
+      var xEnd = x.orderDue || x.esd || x.orderDate;
+      if (!x.orderDate || !xEnd) return;
+      if (x.orderDate &lt;= endISO &amp;&amp; xEnd &gt;= startISO) {
+        if ((x.mainTechs &amp;&amp; x.mainTechs.indexOf(techName) &gt; -1) || (x.subTechs &amp;&amp; x.subTechs.indexOf(techName) &gt; -1)) {
+          count++;
+        }
+      }
+    });
+    return count;
+  }
+
+  function computeAdvisorSuggestions() {
+    var list = [];
+    var active = builds.filter(function(b) { return !b.archived &amp;&amp; b.status !== &quot;Complete&quot;; });
+    var mainPool = techs.map(function(t) { return t.name; }).filter(function(n) { return n !== &quot;Sub-Shop&quot;; });
+    if (!mainPool.length) mainPool = techs.map(function(t) { return t.name; });
+    var allPool = techs.map(function(t) { return t.name; });
+
+    // 1. Priority Escalation / De-escalation based on Due Date (All Stages Complete) &amp; Shipping Date (Ref)
+    active.forEach(function(b) {
+      var estEnd = b.orderDate ? computeBuildESD(b) : &quot;&quot;;
+      var winEnd = b.orderDue || b.esd || estEnd;
+
+      if (b.orderDue) {
+        var daysToDue = diffDaysISO(todayISO(), b.orderDue);
+        var estSlack = estEnd ? diffDaysISO(estEnd, b.orderDue) : daysToDue;
+        var shipConflict = Boolean(b.esd &amp;&amp; b.orderDue &gt; b.esd);
+
+        if ((daysToDue &lt; 0 || estSlack &lt; 0) &amp;&amp; !b.priority) {
+          list.push({
+            cat: &quot;priority&quot;,
+            title: &quot;🔥 Set Priority: &quot; + b.buildCode,
+            msg: (daysToDue &lt; 0
+              ? &quot;Past Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) with stages incomplete.&quot;
+              : &quot;Est. completion (&quot; + isoToMetric(estEnd) + &quot;) exceeds Due Date (&quot; + isoToMetric(b.orderDue) + &quot;).&quot;),
+            btnLabel: &quot;Apply Priority&quot;,
+            action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, true)&quot;,
+            buildId: b.id
+          });
+        } else if (shipConflict &amp;&amp; !b.priority) {
+          list.push({
+            cat: &quot;priority&quot;,
+            title: &quot;🔥 Set Priority: &quot; + b.buildCode,
+            msg: &quot;Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) is after Shipping Date ref (&quot; + isoToMetric(b.esd) + &quot;).&quot;,
+            btnLabel: &quot;Apply Priority&quot;,
+            action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, true)&quot;,
+            buildId: b.id
+          });
+        } else if (daysToDue &gt;= 0 &amp;&amp; daysToDue &lt;= 2 &amp;&amp; (b.pct || 0) &lt; 80 &amp;&amp; !b.priority) {
+          list.push({
+            cat: &quot;priority&quot;,
+            title: &quot;🔥 Tight Deadline: &quot; + b.buildCode,
+            msg: &quot;Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) is within &quot; + daysToDue + &quot;d at &quot; + (b.pct || 0) + &quot;% complete.&quot;,
+            btnLabel: &quot;Set Priority&quot;,
+            action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, true)&quot;,
+            buildId: b.id
+          });
+        } else if (b.priority &amp;&amp; estSlack &gt;= 7 &amp;&amp; daysToDue &gt;= 7 &amp;&amp; !shipConflict) {
+          list.push({
+            cat: &quot;priority&quot;,
+            title: &quot;↓ Lower Priority: &quot; + b.buildCode,
+            msg: &quot;Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) has &quot; + estSlack + &quot;d buffer; priority can be cleared.&quot;,
+            btnLabel: &quot;Clear Priority&quot;,
+            action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, false)&quot;,
+            buildId: b.id
+          });
+        }
+      }
+
+      // 2. Tech Assignment &amp; Load Rebalancing
+      if (b.orderDate &amp;&amp; winEnd) {
+        if ((!b.mainTechs || !b.mainTechs.length) &amp;&amp; mainPool.length) {
+          var bestMain = mainPool[0];
+          var bestLoad = countTechLoadInWindow(bestMain, b.orderDate, winEnd, b.id);
+          mainPool.forEach(function(tn) {
+            var ld = countTechLoadInWindow(tn, b.orderDate, winEnd, b.id);
+            if (ld &lt; bestLoad) { bestLoad = ld; bestMain = tn; }
+          });
+          list.push({
+            cat: &quot;tech&quot;,
+            title: &quot;👷 Assign Main Tech: &quot; + b.buildCode,
+            msg: &quot;No Main Tech assigned (&quot; + isoToMetric(b.orderDate) + &quot; → &quot; + isoToMetric(winEnd) + &quot;). &quot; + bestMain + &quot; has &quot; + bestLoad + &quot; overlapping build(s).&quot;,
+            btnLabel: &quot;Assign &quot; + bestMain,
+            action: &quot;applyAdvisorTech(&#x27;&quot; + b.id + &quot;&#x27;, &#x27;mainTechs&#x27;, &#x27;&quot; + escapeHtml(bestMain) + &quot;&#x27;)&quot;,
+            buildId: b.id
+          });
+        } else if (b.mainTechs &amp;&amp; b.mainTechs.length === 1 &amp;&amp; mainPool.length &gt; 1) {
+          var curTech = b.mainTechs[0];
+          var curLoad = countTechLoadInWindow(curTech, b.orderDate, winEnd, b.id);
+          if (curLoad &gt;= 2) {
+            var idleCandidate = null;
+            mainPool.forEach(function(tn) {
+              if (tn !== curTech &amp;&amp; countTechLoadInWindow(tn, b.orderDate, winEnd, b.id) === 0 &amp;&amp; !idleCandidate) {
+                idleCandidate = tn;
+              }
+            });
+            if (idleCandidate) {
+              list.push({
+                cat: &quot;tech&quot;,
+                title: &quot;⚖️ Rebalance Tech: &quot; + b.buildCode,
+                msg: curTech + &quot; has &quot; + curLoad + &quot; other overlapping builds while &quot; + idleCandidate + &quot; is free (&quot; + isoToMetric(b.orderDate) + &quot; → &quot; + isoToMetric(winEnd) + &quot;).&quot;,
+                btnLabel: &quot;Swap to &quot; + idleCandidate,
+                action: &quot;applyAdvisorSwapTech(&#x27;&quot; + b.id + &quot;&#x27;, &#x27;&quot; + escapeHtml(curTech) + &quot;&#x27;, &#x27;&quot; + escapeHtml(idleCandidate) + &quot;&#x27;)&quot;,
+                buildId: b.id
+              });
+            }
+          }
+        }
+
+        var needsSub = (b.subAssemblies || []).some(function(s) { return !s.na &amp;&amp; !s.done &amp;&amp; s.name !== &quot;Assembly&quot;; });
+        if (needsSub &amp;&amp; (!b.subTechs || !b.subTechs.length) &amp;&amp; allPool.length) {
+          var bestSub = allPool[0];
+          var bestSubLoad = countTechLoadInWindow(bestSub, b.orderDate, winEnd, b.id);
+          allPool.forEach(function(tn) {
+            var ld = countTechLoadInWindow(tn, b.orderDate, winEnd, b.id);
+            if (ld &lt; bestSubLoad) { bestSubLoad = ld; bestSub = tn; }
+          });
+          list.push({
+            cat: &quot;tech&quot;,
+            title: &quot;🔧 Assign Sub-Assy Tech: &quot; + b.buildCode,
+            msg: &quot;Sub-assemblies pending with no Sub-Assy Tech. &quot; + bestSub + &quot; has &quot; + bestSubLoad + &quot; overlapping build(s).&quot;,
+            btnLabel: &quot;Assign &quot; + bestSub,
+            action: &quot;applyAdvisorTech(&#x27;&quot; + b.id + &quot;&#x27;, &#x27;subTechs&#x27;, &#x27;&quot; + escapeHtml(bestSub) + &quot;&#x27;)&quot;,
+            buildId: b.id
+          });
+        }
+      }
+    });
+
+    // 3. Bundle Builds Suggestions (same Product Type within 7 calendar days)
+    var byType = {};
+    active.forEach(function(b) {
+      if (!b.orderDate) return;
+      if (!byType[b.type]) byType[b.type] = [];
+      byType[b.type].push(b);
+    });
+    Object.keys(byType).forEach(function(tp) {
+      var arr = byType[tp].slice().sort(function(a, b) { return a.orderDate.localeCompare(b.orderDate); });
+      for (var i = 0; i &lt; arr.length - 1; i++) {
+        var b1 = arr[i], b2 = arr[i + 1];
+        var gap = Math.abs(diffDaysISO(b1.orderDate, b2.orderDate));
+        var sameStart = (b1.orderDate === b2.orderDate);
+        var sameTech = (b1.mainTechs || []).join(&quot;,&quot;) === (b2.mainTechs || []).join(&quot;,&quot;) &amp;&amp; (b1.mainTechs || []).length &gt; 0;
+        if (gap &lt;= 7 &amp;&amp; !(sameStart &amp;&amp; sameTech)) {
+          list.push({
+            cat: &quot;bundle&quot;,
+            title: &quot;📦 Bundle &quot; + b1.buildCode + &quot; + &quot; + b2.buildCode,
+            msg: &quot;Both are &quot; + tp + &quot; starting within &quot; + gap + &quot;d (&quot; + isoToMetric(b1.orderDate) + &quot; &amp; &quot; + isoToMetric(b2.orderDate) + &quot;). Align start date &amp; techs to batch sub-assemblies.&quot;,
+            btnLabel: &quot;Align &amp; Bundle&quot;,
+            action: &quot;applyAdvisorBundle(&#x27;&quot; + b1.id + &quot;&#x27;, &#x27;&quot; + b2.id + &quot;&#x27;)&quot;,
+            buildId: b1.id
+          });
+        }
+      }
+    });
+
+    return list;
+  }
+
+  function renderAdvisor() {
+    latestSuggestions = computeAdvisorSuggestions();
+    var badge = document.getElementById(&quot;advisorCountBadge&quot;);
+    if (badge) {
+      badge.textContent = String(latestSuggestions.length);
+      badge.classList.toggle(&quot;zero&quot;, latestSuggestions.length === 0);
+    }
+    var panel = document.getElementById(&quot;advisorPanel&quot;);
+    if (!panel || !advisorOpen) return;
+
+    var shown = latestSuggestions.filter(function(s) {
+      return advisorFilter === &quot;all&quot; || s.cat === advisorFilter;
+    });
+    var grid = document.getElementById(&quot;advisorGrid&quot;);
+    if (!shown.length) {
+      grid.innerHTML = &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);padding:4px 0;&quot;&gt;✅ No suggestions in this category — schedule looks balanced.&lt;/div&gt;&#x27;;
+      return;
+    }
+    grid.innerHTML = shown.map(function(s) {
+      return &#x27;&lt;div class=&quot;advisor-card &#x27; + s.cat + &#x27;&quot;&gt;&#x27; +
+        &#x27;&lt;div class=&quot;advisor-card-top&quot;&gt;&lt;span&gt;&#x27; + escapeHtml(s.title) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; +
+        &#x27;&lt;div class=&quot;advisor-card-msg&quot;&gt;&#x27; + escapeHtml(s.msg) + &#x27;&lt;/div&gt;&#x27; +
+        &#x27;&lt;div class=&quot;advisor-card-actions&quot;&gt;&#x27; +
+          &#x27;&lt;button class=&quot;btn btn-xs btn-primary&quot; onclick=&quot;&#x27; + s.action + &#x27;&quot;&gt;&#x27; + escapeHtml(s.btnLabel) + &#x27;&lt;/button&gt;&#x27; +
+          &#x27;&lt;button class=&quot;btn btn-xs&quot; onclick=&quot;openBuildModal(\&#x27;&#x27; + s.buildId + &#x27;\&#x27;)&quot;&gt;Inspect&lt;/button&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;/div&gt;&#x27;;
+    }).join(&quot;&quot;);
+  }
+
+  window.toggleAdvisorDrawer = function() {
+    advisorOpen = !advisorOpen;
+    var panel = document.getElementById(&quot;advisorPanel&quot;);
+    if (panel) panel.classList.toggle(&quot;open&quot;, advisorOpen);
+    renderAdvisor();
+  };
+  window.setAdvisorFilter = function(cat) {
+    advisorFilter = cat || &quot;all&quot;;
+    renderAdvisor();
+  };
+  window.applyAdvisorPriority = function(buildId, val) {
+    var b = builds.find(function(x) { return x.id === buildId; });
+    if (!b) return;
+    b.priority = Boolean(val);
+    persistState();
+    renderAll();
+  };
+  window.applyAdvisorTech = function(buildId, field, techName) {
+    var b = builds.find(function(x) { return x.id === buildId; });
+    if (!b) return;
+    if (!Array.isArray(b[field])) b[field] = [];
+    if (b[field].indexOf(techName) === -1) b[field].push(techName);
+    persistState();
+    renderAll();
+  };
+  window.applyAdvisorSwapTech = function(buildId, oldTech, newTech) {
+    var b = builds.find(function(x) { return x.id === buildId; });
+    if (!b) return;
+    b.mainTechs = (b.mainTechs || []).map(function(t) { return t === oldTech ? newTech : t; });
+    persistState();
+    renderAll();
+  };
+  window.applyAdvisorBundle = function(id1, id2) {
+    var b1 = builds.find(function(x) { return x.id === id1; });
+    var b2 = builds.find(function(x) { return x.id === id2; });
+    if (!b1 || !b2) return;
+    b2.orderDate = b1.orderDate;
+    b2.esd = computeBuildESD(b2);
+    if ((!b2.mainTechs || !b2.mainTechs.length) &amp;&amp; b1.mainTechs &amp;&amp; b1.mainTechs.length) {
+      b2.mainTechs = b1.mainTechs.slice();
+    }
+    if ((!b2.subTechs || !b2.subTechs.length) &amp;&amp; b1.subTechs &amp;&amp; b1.subTechs.length) {
+      b2.subTechs = b1.subTechs.slice();
+    }
+    persistState();
+    renderAll();
+  };
+
   // Zoom, Scroll Sync &amp; Split Divider
   window.setZoom = function(val) {
     pxPerDay = Math.min(64, Math.max(6, val));
@@ -9657,6 +10259,13 @@ function doPost(e) {
     var paneW = document.getElementById(&quot;rightPane&quot;).clientWidth || 600;
     setZoom(Math.floor(paneW / Math.max(14, timelineDays)));
   };
+  window.toggleIdleDays = function() {
+    highlightIdleDays = !highlightIdleDays;
+    var btn = document.getElementById(&quot;btnIdleDays&quot;);
+    if (btn) btn.classList.toggle(&quot;active-idle&quot;, highlightIdleDays);
+    renderGantt(getFilteredBuilds());
+  };
+
   window.scrollToToday = function() {
     if (!timelineStart) return;
     var offset = diffDaysISO(timelineStart, todayISO()) * pxPerDay;
@@ -9725,6 +10334,43 @@ function doPost(e) {
     if (/[&quot;,\r\n]/.test(s)) return &#x27;&quot;&#x27; + s.replace(/&quot;/g, &#x27;&quot;&quot;&#x27;) + &#x27;&quot;&#x27;;
     return s;
   }
+
+  window.printProwlSchedule = function() {
+    var visible = getFilteredBuilds();
+    var w = window.open('', '_blank', 'width=1200,height=800');
+    if (!w) { window.print(); return; }
+    var rows = visible.map(function(b) {
+      var stg = getStageObj(b.stage);
+      var isAssy = function(s) { return /^(main\s*)?assembly$/i.test(s.name); };
+      var appSubs = b.subAssemblies.filter(function(s) { return !s.na &amp;&amp; !isAssy(s); });
+      var doneSubs = appSubs.filter(function(s) { return Boolean(s.completedDate); });
+      var assy = b.subAssemblies.find(isAssy);
+      var assyPct = assy ? (assy.completedDate ? 100 : (Number(assy.progressPct) || 0)) : 0;
+      var flags = [];
+      if (b.isPriority) flags.push('PRIORITY');
+      if (b.includesInstall) flags.push('INSTALL');
+      if (b.hasMissingParts) flags.push('MISSING PARTS');
+      return '&lt;tr&gt;' +
+        '&lt;td&gt;&lt;strong&gt;' + escapeHtml(b.buildCode) + '&lt;/strong&gt;' + (flags.length ? '&lt;br&gt;&lt;small&gt;' + flags.join(' • ') + '&lt;/small&gt;' : '') + '&lt;/td&gt;' +
+        '&lt;td&gt;&lt;strong&gt;' + b.pct + '%&lt;/strong&gt;&lt;/td&gt;' +
+        '&lt;td&gt;' + escapeHtml(b.customer || '—') + '&lt;/td&gt;' +
+        '&lt;td&gt;' + escapeHtml(b.type) + '&lt;/td&gt;' +
+        '&lt;td&gt;' + b.qty + ' (' + calcBuildTotalHours(b) + 'h)&lt;/td&gt;' +
+        '&lt;td&gt;' + escapeHtml(b.buildStatus || 'Queued') + '&lt;/td&gt;' +
+        '&lt;td&gt;' + stg.short + '&lt;/td&gt;' +
+        '&lt;td&gt;' + doneSubs.length + '/' + appSubs.length + '&lt;/td&gt;' +
+        '&lt;td&gt;' + assyPct + '%&lt;/td&gt;' +
+        '&lt;td&gt;' + escapeHtml((b.subTechs || []).join(', ') || '—') + '&lt;/td&gt;' +
+        '&lt;td&gt;' + escapeHtml((b.mainTechs || []).join(', ') || '—') + '&lt;/td&gt;' +
+        '&lt;td&gt;' + isoToMetric(b.orderDate) + '&lt;/td&gt;' +
+        '&lt;td&gt;' + isoToMetric(b.orderDue) + '&lt;/td&gt;' +
+        '&lt;td&gt;' + isoToMetric(b.esd) + '&lt;/td&gt;' +
+        '&lt;td&gt;' + escapeHtml(b.hasMissingParts ? ('MISSING: ' + b.missingPartsDetail) : (b.notes || '')) + '&lt;/td&gt;' +
+      '&lt;/tr&gt;';
+    }).join('');
+    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Sub Techs&lt;/th&gt;&lt;th&gt;Main Techs&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
+    w.document.close();
+  };
 
   window.exportCSV = function() {
     openConfirmModal(&quot;Export Schedule CSV&quot;, &quot;Download all &quot; + builds.length + &quot; builds to a CSV file?&quot;, &quot;Export CSV&quot;, &quot;btn-primary&quot;, function() {
@@ -9829,7 +10475,7 @@ function doPost(e) {
         var rawType = getCol(&quot;product type&quot;, &quot;type&quot;, &quot;product name&quot;, &quot;product&quot;, &quot;model&quot;) || &quot;RRFB&quot;;
         var type = /full\s*matrix/i.test(rawType) ? &quot;RS-12 Full Matrix&quot; : (/rs-?12/i.test(rawType) ? &quot;RS-12&quot; : (/beacon/i.test(rawType) ? &quot;Flashing Beacon&quot; : (/sign/i.test(rawType) ? &quot;Flashing Sign&quot; : (/rrfb/i.test(rawType) ? &quot;RRFB&quot; : rawType))));
         var qty = Math.max(1, Number(getCol(&quot;qty&quot;, &quot;quantity&quot;)) || 1);
-        var oDate = parseFlexDate(getCol(&quot;order date&quot;, &quot;created date&quot;, &quot;start date&quot;)) || todayISO();
+        var oDate = parseFlexDate(getCol(&quot;starting date&quot;, &quot;order date&quot;, &quot;created date&quot;, &quot;start date&quot;)) || todayISO();
         var oDue = parseFlexDate(getCol(&quot;order due&quot;, &quot;due date&quot;, &quot;ship date&quot;, &quot;close date&quot;, &quot;requested delivery date&quot;)) || addDaysISO(oDate, 7);
         var oEsd = parseFlexDate(getCol(&quot;esd&quot;)) || addBusinessDaysISO(oDate, calcEstDays(type, qty));
 
@@ -9895,9 +10541,24 @@ function doPost(e) {
     setTimeout(scrollToToday, 60);
   }
 
+  function syncProwlTheme(mode) {
+    if (document.body) document.body.classList.toggle('dark-theme', mode === 'dark');
+  }
+  window.addEventListener('message', function(ev) {
+    if (ev && ev.data && ev.data.type === 'DTX_THEME') {
+      syncProwlTheme(ev.data.mode);
+    }
+    if (ev && ev.data && ev.data.type === 'DTX_PRINT_PROWL') {
+      if (typeof printProwlSchedule === 'function') printProwlSchedule();
+    }
+  });
   if (document.readyState === &quot;loading&quot;) {
-    document.addEventListener(&quot;DOMContentLoaded&quot;, init);
+    document.addEventListener(&quot;DOMContentLoaded&quot;, function() {
+      if (window.__DTX_THEME__ === 'dark') syncProwlTheme('dark');
+      init();
+    });
   } else {
+    if (window.__DTX_THEME__ === 'dark') syncProwlTheme('dark');
     init();
   }
 })();
@@ -9948,7 +10609,12 @@ function doPost(e) {
       const srcEl = document.getElementById('prowlHtmlSource');
       const frame = document.getElementById('prowlEmbedFrame');
       if (srcEl && frame && (forceReload || !frame.getAttribute('data-loaded'))) {
-        const initScript = '<script>window.__DTX_PROWL_INIT__=' + JSON.stringify(window.dtxProwlStore).replace(/<\//g, '<\\/') + ';<\/script>';
+        const curTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+        const initScript = '<script>window.__DTX_THEME__=' + JSON.stringify(curTheme) + ';window.__DTX_PROWL_INIT__=' + JSON.stringify(window.dtxProwlStore).replace(/<\//g, '<\\/') + ';<\/script>';
+        frame.onload = function () {
+          const m = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+          try { frame.contentWindow.postMessage({ type: 'DTX_THEME', mode: m }, '*'); } catch (e) {}
+        };
         frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript);
         frame.setAttribute('data-loaded', '1');
       }
