@@ -8475,6 +8475,10 @@ function doPost(e) {
     if (unitHrs &gt; 0) return Number((unitHrs * Math.max(1, Number(b.qty) || 1)).toFixed(2));
     return Number((calcEstDays(b.type, b.qty) * 8).toFixed(2));
   }
+  function computeBuildESD(b) {
+    if (!b || !b.orderDate) return &quot;&quot;;
+    return addBusinessDaysISO(b.orderDate, calcEstDays(b.type, b.qty, b.subAssemblies));
+  }
   function calcEstDays(type, qty, subAssys) {
     if (subAssys && subAssys.length) {
       var unitHrs = calcBuildUnitHours(subAssys, type);
@@ -10232,7 +10236,7 @@ function doPost(e) {
     var b2 = builds.find(function(x) { return x.id === id2; });
     if (!b1 || !b2) return;
     b2.orderDate = b1.orderDate;
-    b2.esd = computeBuildESD(b2);
+    if (!b2.esd) b2.esd = computeBuildESD(b2);
     if ((!b2.mainTechs || !b2.mainTechs.length) &amp;&amp; b1.mainTechs &amp;&amp; b1.mainTechs.length) {
       b2.mainTechs = b1.mainTechs.slice();
     }
