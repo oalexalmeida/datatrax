@@ -9132,7 +9132,7 @@ function doPost(e) {
       var shipISO = b.esd || b.orderDue;
       var dueIdx = shipISO ? diffDaysISO(timelineStart, shipISO) : -999;
       var dueLeft = dueIdx * pxPerDay + (pxPerDay / 2);
-      var isLate = isAtRisk(b);
+      var isLate = isBuildAtRisk(b);
 
       var stg = getStageObj(b.stage);
       var stagePips = STAGES.map(function(s) {
