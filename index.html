@@ -790,7 +790,7 @@
           <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-xs">
             <button data-tv-slide="0" class="tv-slide-btn px-2.5 py-1 rounded bg-blue-600 text-white font-semibold">Overview</button>
             <button data-tv-slide="1" class="tv-slide-btn px-2.5 py-1 rounded text-slate-300 hover:text-white">Gantt</button>
-            <button data-tv-slide="2" class="tv-slide-btn px-2.5 py-1 rounded text-slate-300 hover:text-white">Gas Calendar &amp; Techs</button>
+            <button data-tv-slide="2" class="tv-slide-btn px-2.5 py-1 rounded text-slate-300 hover:text-white">External Services Calendar &amp; Techs</button>
           </div>
           <button id="tvAutoRotateBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60">▶ Auto-Rotate: ON (25s)</button>
           <button id="tvZoomBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-600/60" title="Scale Shop TV text size">🔍 TV Size: 125%</button>
@@ -800,20 +800,15 @@
         <!-- Shop Radio Player -->
         <div class="flex flex-nowrap items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-xs shrink-0 max-w-full overflow-hidden">
           <span class="font-bold text-cyan-300 whitespace-nowrap shrink-0">📻 Radio:</span>
-          <select id="tvRadioSelect" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-xs max-w-[205px] shrink-0">
-            <option value="CJCY|JACK 102.1">JACK 102.1 (CJCY-FM) — Medicine Hat</option>
-            <option value="CHAT|WILD 94.5">WILD 94.5 (CHAT-FM) — Medicine Hat</option>
-            <option value="CFMY|MY 96">MY 96 FM (CFMY-FM) — Medicine Hat</option>
-            <option value="CKMH|105.3 ROCK">105.3 ROCK (CKMH-FM) — Medicine Hat</option>
-            <option value="CKUA|Alberta">CKUA Radio — Alberta</option>
-            <option value="CBC|Calgary">CBC Radio One — Southern Alberta</option>
+          <select id="tvRadioSelect" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-xs max-w-[230px] shrink-0">
+            <option value="">Loading Alberta stations...</option>
             <option value="custom">Custom Stream URL...</option>
           </select>
           <input id="tvRadioCustom" type="url" placeholder="Paste https:// stream URL..." class="hidden px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 w-36 text-xs shrink-0" />
           <button id="tvRadioPlayBtn" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold whitespace-nowrap shrink-0">▶ Play</button>
           <input id="tvRadioVol" type="range" min="0" max="1" step="0.05" value="0.7" class="w-14 accent-cyan-400 shrink-0" title="Volume" />
-          <span id="tvRadioStatus" class="text-[11px] text-slate-400 font-mono w-28 truncate shrink-0" title="Radio status">Ready</span>
-          <audio id="tvAudioEl" crossorigin="anonymous"></audio>
+          <span id="tvRadioStatus" class="text-[11px] text-slate-400 font-mono w-32 truncate shrink-0" title="Radio status">Loading AB...</span>
+          <audio id="tvAudioEl"></audio>
         </div>
       </div>
 
@@ -861,7 +856,7 @@
           <!-- Gas Jobs & Techs Summary -->
           <div class="bg-slate-900 border border-orange-500/40 rounded-2xl p-4 space-y-2">
             <div class="flex items-center justify-between">
-              <h3 class="text-base font-extrabold text-orange-300 uppercase tracking-wider">⛽ Gas Jobs &amp; Techs</h3>
+              <h3 class="text-base font-extrabold text-orange-300 uppercase tracking-wider">🔧 External Services &amp; Techs</h3>
               <button id="tvConfigGcalBtn" class="text-[11px] text-cyan-400 hover:underline">⚙️ Gmail Calendar</button>
             </div>
             <div id="tvGasSummaryList" class="space-y-1.5 text-xs"></div>
@@ -888,7 +883,7 @@
       <div id="tvSlide2" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white uppercase tracking-wider">📅 Gmail Gas Service Calendar</h3>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">📅 External Services Calendar</h3>
             <button id="tvConfigGcalBtn2" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs">Configure URL</button>
           </div>
           <div id="tvGcalContainer" class="rounded-xl overflow-hidden border border-slate-800 bg-white h-[520px] relative"></div>
@@ -4488,7 +4483,7 @@
       </div>
       <form id="gAddStageForm" class="p-5 space-y-3">
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Stage</label><select id="gasCode" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"><option value="SP">Solar Panel</option><option value="LB">Lightbar</option><option value="ENC">Enclosure Prep</option><option value="CA">Cable Kit</option><option value="PD">Post Drilling</option><option value="MA">Main Assembly</option><option value="PW">Post Wiring</option><option value="PA">Packaging &amp; Shipping</option><option value="DIAG">Diagnostic / Repair</option><option value="QC">Quality Control</option><option value="GAS">Gas Service / Calibration</option></select></div>
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Stage</label><select id="gasCode" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"><option value="SP">Solar Panel</option><option value="LB">Lightbar</option><option value="ENC">Enclosure Prep</option><option value="CA">Cable Kit</option><option value="PD">Post Drilling</option><option value="MA">Main Assembly</option><option value="PW">Post Wiring</option><option value="PA">Packaging &amp; Shipping</option><option value="DIAG">Diagnostic / Repair</option><option value="QC">Quality Control</option><option value="GAS">External Services / Calibration</option></select></div>
           <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Status</label><select id="gasStatus" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"><option value="Queued">Queued</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select></div>
         </div>
         <div id="gSopEstimateBanner" class="hidden px-2.5 py-1.5 rounded-lg bg-blue-950/60 border border-blue-700/50 text-[11px] text-cyan-300 font-mono"></div>
@@ -4514,7 +4509,7 @@
             <span>🕒 Hour-by-Hour Dispatch</span>
             <span id="gDhDateLabel" class="font-mono text-cyan-300 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800/60"></span>
           </h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Select an active Build/Stage or Gas Service below, then click any tech hour slot to assign or clear.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Select an active Build/Stage or External Services below, then click any tech hour slot to assign or clear.</p>
         </div>
         <button id="gCloseDayHour" class="px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
       </div>
@@ -4533,13 +4528,13 @@
             <option value="PW">Post Wiring</option>
             <option value="PA">Packaging &amp; Shipping</option>
             <option value="QC">Quality Control</option>
-            <option value="GAS">Fixed / Mobile Gas Service</option>
+            <option value="GAS">Fixed / Mobile External Services</option>
             <option value="CLEAR">🧹 Clear Hour Slot</option>
           </select>
         </div>
         <div class="flex items-center gap-3 ml-auto text-[11px]">
           <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-600 inline-block"></span>Production</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-orange-500 inline-block"></span>Gas Service</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-orange-500 inline-block"></span>External Services</span>
         </div>
       </div>
 
@@ -4579,7 +4574,7 @@
       <form id="qnForm" class="p-5 space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Build / Order</label><select id="qnBuild" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"></select></div>
-          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Stage</label><select id="qnStage" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"><option value="SP">Solar Panel</option><option value="LB">Lightbar</option><option value="ENC">Enclosure Prep</option><option value="CA">Cable Kit</option><option value="PD">Post Drilling</option><option value="MA">Main Assembly</option><option value="PW">Post Wiring</option><option value="QC">Quality Control</option><option value="PA">Packaging &amp; Shipping</option><option value="GAS">Gas Service</option></select></div>
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Stage</label><select id="qnStage" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"><option value="SP">Solar Panel</option><option value="LB">Lightbar</option><option value="ENC">Enclosure Prep</option><option value="CA">Cable Kit</option><option value="PD">Post Drilling</option><option value="MA">Main Assembly</option><option value="PW">Post Wiring</option><option value="QC">Quality Control</option><option value="PA">Packaging &amp; Shipping</option><option value="GAS">External Services</option></select></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Category</label><select id="qnCat" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"><option value="Rework">Rework</option><option value="Damaged Part">Damaged Part</option><option value="QC1 / QC2 Failure">QC1 / QC2 Failure</option><option value="Supplier Defect">Supplier Defect</option><option value="Missing / Wrong Part">Missing / Wrong Part</option><option value="Shipping Damage">Shipping Damage</option></select></div>
@@ -4607,14 +4602,14 @@
   <div id="tvConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden text-xs">
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-        <h3 class="font-bold text-white">Shop TV Settings — Safety Topic &amp; Gmail Gas Calendar</h3>
+        <h3 class="font-bold text-white">Shop TV Settings — Safety Topic &amp; External Services Calendar</h3>
         <button id="tvCfgClose" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <form id="tvCfgForm" class="p-5 space-y-3">
         <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Weekly Safety Topic Title</label><input id="tvCfgSafetyTitle" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100" /></div>
         <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Safety Topic Details</label><textarea id="tvCfgSafetyBody" rows="3" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"></textarea></div>
         <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Gmail Gas Jobs Google Calendar Embed URL</label>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">External Services Google Calendar Embed URL</label>
           <input id="tvCfgGcalUrl" type="url" placeholder="https://calendar.google.com/calendar/embed?src=..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 font-mono" />
           <p class="text-[10px] text-slate-500 mt-1">In Google Calendar → Settings → Integrate calendar → copy the Embed URL.</p>
         </div>
@@ -4685,20 +4680,17 @@
       <form id="dtxLoginForm" action="javascript:void(0)" method="post" autocomplete="on" class="p-6 space-y-4">
         <div>
           <label for="dtxLoginUser" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Username</label>
-          <input id="dtxLoginUser" name="username" type="text" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. alex, lead, shop" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500" />
+          <input id="dtxLoginUser" name="username" type="text" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter username..." class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500" />
         </div>
         <div>
           <label for="dtxLoginPass" class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Password</label>
-          <input id="dtxLoginPass" name="password" type="password" required autocomplete="current-password" placeholder="Enter password..." class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500" />
+          <div class="relative">
+            <input id="dtxLoginPass" name="password" type="password" required autocomplete="current-password" placeholder="Enter password..." class="w-full px-3 py-2.5 pr-10 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500" />
+            <button type="button" onclick="const i=document.getElementById('dtxLoginPass');const s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'🙈':'👁️';" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm" title="Show/Hide Password">👁️</button>
+          </div>
         </div>
         <div id="dtxLoginError" class="hidden p-2.5 rounded-lg bg-rose-950/70 border border-rose-700 text-rose-200 text-[11px]"></div>
         <button type="submit" class="w-full py-2.5 rounded-lg font-bold bg-blue-600 hover:bg-blue-500 text-white text-xs transition">Sign In to Datatrax</button>
-        <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 text-[10px] text-slate-400 space-y-1">
-          <div class="font-bold text-slate-300">Starter Accounts (Change in 🔐 Users after login):</div>
-          <div>• <span class="font-mono text-cyan-300">alex</span> / <span class="font-mono">FoxAdmin2026!</span> (Admin — Total Control)</div>
-          <div>• <span class="font-mono text-cyan-300">lead</span> / <span class="font-mono">FoxLead2026!</span> (Lead — Create Tasks)</div>
-          <div>• <span class="font-mono text-cyan-300">shop</span> / <span class="font-mono">FoxShop2026!</span> (Viewer — View &amp; Notes Only)</div>
-        </div>
       </form>
     </div>
   </div>
@@ -4715,21 +4707,32 @@
       </div>
       <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
         <form id="dtxAddUserForm" class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
-          <div class="font-bold text-cyan-300">Add / Update User</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input id="duName" required placeholder="Username (e.g. gavin)" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
-            <input id="duPass" type="password" required placeholder="Password" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
+          <div class="flex items-center justify-between">
+            <div id="duFormTitle" class="font-bold text-cyan-300">Add / Update User</div>
+            <button type="button" id="duClearBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]">Clear Form</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="duName" required placeholder="Username (e.g. gavin)" autocomplete="off" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
             <select id="duRole" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100">
               <option value="admin">Admin (Total Control)</option>
               <option value="lead">Lead (Create Tasks &amp; Edit)</option>
               <option value="viewer">Viewer (View &amp; Add Notes Only)</option>
             </select>
+            <div class="relative">
+              <input id="duPass" type="password" placeholder="Password (leave blank to keep existing)" autocomplete="new-password" class="w-full px-2.5 py-1.5 pr-9 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
+              <button type="button" onclick="const i=document.getElementById('duPass');const s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'🙈':'👁️';" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm" title="Show/Hide Password">👁️</button>
+            </div>
+            <div class="relative">
+              <input id="duPassConfirm" type="password" placeholder="Confirm Password" autocomplete="new-password" class="w-full px-2.5 py-1.5 pr-9 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
+              <button type="button" onclick="const i=document.getElementById('duPassConfirm');const s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'🙈':'👁️';" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm" title="Show/Hide Confirm Password">👁️</button>
+            </div>
           </div>
+          <div id="duFormError" class="hidden p-2 rounded-lg bg-rose-950/70 border border-rose-700 text-rose-200 text-[11px]"></div>
           <div>
             <div class="text-[10px] uppercase text-slate-400 mb-1.5 font-semibold">Block Specific Modules for This User:</div>
             <div id="duBlockChecks" class="flex flex-wrap gap-2 text-[11px]"></div>
           </div>
-          <div class="flex justify-end">
+          <div class="flex justify-end gap-2">
             <button type="submit" class="px-4 py-1.5 rounded-lg font-semibold bg-blue-600 hover:bg-blue-500 text-white">Save User</button>
           </div>
         </form>
@@ -4959,7 +4962,7 @@
       function gParseDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); }
       function gAddDays(s, n) { const dt = gParseDate(s); dt.setUTCDate(dt.getUTCDate() + n); return dt.toISOString().slice(0, 10); }
       function gDiffDays(a, b) { return Math.round((gParseDate(b) - gParseDate(a)) / 86400000); }
-      const STAGE_FULL = { SP: 'Solar Panel', LB: 'Lightbar', ENC: 'Enclosure Prep', CA: 'Cable Kit', PD: 'Post Drilling', MA: 'Main Assembly', PW: 'Post Wiring', PA: 'Packaging & Shipping', DIAG: 'Diagnostic / Repair', GAS: 'Gas Service / Calibration', QC: 'Quality Control' };
+      const STAGE_FULL = { SP: 'Solar Panel', LB: 'Lightbar', ENC: 'Enclosure Prep', CA: 'Cable Kit', PD: 'Post Drilling', MA: 'Main Assembly', PW: 'Post Wiring', PA: 'Packaging & Shipping', DIAG: 'Diagnostic / Repair', GAS: 'External Services / Calibration', QC: 'Quality Control' };
       function gShort(s) { if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return s || ''; const [y,m,d] = s.split('-'); return `${d}-${m}-${y}`; }
       function toDMY(iso) { return iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('-') : ''; }
       function toISO(dmy) {
@@ -5196,7 +5199,7 @@
         let pQty = b && b.qty ? b.qty : 1;
         const pm = pName.match(/^(\d+)x\s+(.+)$/i);
         if (pm && (!b || !b.qty)) { pQty = parseInt(pm[1], 10) || 1; pName = pm[2]; }
-        const KNOWN_PRODUCTS = ['RRFB Dual', 'RRFB Single', 'RRFB-Pro+ Dual', 'RRFB-C Solar & Controller', 'Radar Sign', 'Radar Sign FM', 'Flashing Beacon', 'Solar Street Light', 'Traffic Counter', 'Traffic Rental', 'Fixed Gas Service', 'Mobile Gas Service'];
+        const KNOWN_PRODUCTS = ['RRFB Dual', 'RRFB Single', 'RRFB-Pro+ Dual', 'RRFB-C Solar & Controller', 'Radar Sign', 'Radar Sign FM', 'Flashing Beacon', 'Solar Street Light', 'Traffic Counter', 'Traffic Rental', 'Fixed External Services', 'Mobile External Services'];
         const pList = [...KNOWN_PRODUCTS];
         if (pName && !pList.includes(pName)) pList.unshift(pName);
         const prodSel = document.getElementById('gbProduct');
@@ -5529,8 +5532,8 @@
         document.getElementById('gDhDateLabel').textContent = toDMY(gActiveDay);
         const bSel = document.getElementById('gDhBrushBuild');
         const opts = gBuilds.map(b => `<option value="${b.id}">${b.id} — ${b.client} (${b.product})</option>`);
-        opts.push('<option value="FIXED-GAS">FIXED-GAS — Fixed Gas Service</option>');
-        opts.push('<option value="MOBILE-GAS">MOBILE-GAS — Mobile Gas Service</option>');
+        opts.push('<option value="FIXED-GAS">FIXED-GAS — Fixed External Services</option>');
+        opts.push('<option value="MOBILE-GAS">MOBILE-GAS — Mobile External Services</option>');
         bSel.innerHTML = opts.join('');
         renderDayHourGrid();
         document.getElementById('gDayHourModal').classList.replace('hidden', 'flex');
@@ -5565,7 +5568,7 @@
 
         const wrap = document.getElementById('gDhGridWrap');
         wrap.innerHTML = html;
-        document.getElementById('gDhSummary').textContent = `Total Scheduled: ${prodHrs}h Production • ${gasHrs}h Gas Service (${prodHrs + gasHrs}h total)`;
+        document.getElementById('gDhSummary').textContent = `Total Scheduled: ${prodHrs}h Production • ${gasHrs}h External Services (${prodHrs + gasHrs}h total)`;
 
         wrap.querySelectorAll('[data-dh-cell]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -5766,7 +5769,7 @@
       let tvCfg = {
         safetyTitle: 'SOP-1828: Drill Press & Post-Drilling Safety',
         safetyBody: 'Wear CSA footwear, safety glasses, and hearing protection. Support opposite post end with an adjustable pipe stand, unplug drill press before changing hole saw/7/32" bits, and deburr all openings.',
-        gcalUrl: 'https://calendar.google.com/calendar/embed?src=ei.department.calendar%40gmail.com&ctz=America%2FEdmonton&mode=WEEK'
+        gcalUrl: 'https://calendar.google.com/calendar/embed?src=ei.department.calendar%40gmail.com&ctz=America%2FEdmonton&mode=AGENDA'
       };
       try { const rc = localStorage.getItem(TV_CFG_KEY); if (rc) tvCfg = { ...tvCfg, ...JSON.parse(rc) }; } catch (e) {}
       function saveTvCfg() { try { localStorage.setItem(TV_CFG_KEY, JSON.stringify(tvCfg)); } catch (e) {} }
@@ -5975,7 +5978,7 @@
               <div class="w-52 shrink-0 font-mono font-bold text-white truncate">${b.buildCode} <span class="font-sans font-normal text-slate-400">${b.customer || ''}</span></div>
               <div class="flex-1 h-6 bg-slate-800 rounded overflow-hidden relative">
                 <div style="width:${Math.max(8, prog)}%" class="h-full ${b.hasMissingParts ? 'bg-amber-500' : 'bg-blue-600'}"></div>
-                <span class="absolute inset-0 px-2 flex items-center justify-between text-[11px] font-mono text-white"><span>${toDMY(b.orderDate)} → ESD ${toDMY(b.esd)}</span><span>${stageNames[b.stage] || 'S1'} • ${prog}%</span></span>
+                <span class="absolute inset-0 px-2 flex items-center justify-between text-[11px] font-mono text-white"><span>${toDMY(b.orderDate)} → Due ${toDMY(b.orderDue)}</span><span>${stageNames[b.stage] || 'S1'} • ${prog}%</span></span>
               </div>
             </div>
           `;
@@ -5984,11 +5987,11 @@
         // Slide 2: Google Calendar Embed + Prowl Tech Workload
         const gcalBox = document.getElementById('tvGcalContainer');
         if (tvCfg.gcalUrl) {
-          let calSrc = tvCfg.gcalUrl;
-          if (!calSrc.includes('mode=')) calSrc += (calSrc.includes('?') ? '&' : '?') + 'mode=WEEK';
-          gcalBox.innerHTML = `<div style="width:118%;height:610px;transform:scale(0.847);transform-origin:top left;"><iframe src="${calSrc}" style="border:0;width:100%;height:100%;" frameborder="0" scrolling="no"></iframe></div>`;
+          let calSrc = tvCfg.gcalUrl.replace(/mode=WEEK/i, 'mode=AGENDA').replace(/mode=MONTH/i, 'mode=AGENDA');
+          if (!calSrc.includes('mode=')) calSrc += (calSrc.includes('?') ? '&' : '?') + 'mode=AGENDA';
+          gcalBox.innerHTML = `<div style="width:118%;height:610px;transform:scale(0.847);transform-origin:top left;"><iframe src="${calSrc}" style="border:0;width:100%;height:100%;" frameborder="0" scrolling="yes"></iframe></div>`;
         } else {
-          gcalBox.innerHTML = '<div><p class="mb-2 text-slate-300 font-semibold">No Gmail Gas Calendar URL configured yet.</p><p class="text-slate-500">Click <strong>Configure URL</strong> above and paste your Google Calendar Embed link to display live gas service bookings.</p></div>';
+          gcalBox.innerHTML = '<div><p class="mb-2 text-slate-300 font-semibold">No External Services Calendar URL configured yet.</p><p class="text-slate-500">Click <strong>Configure URL</strong> above and paste your Google Calendar Embed link to display live external service bookings.</p></div>';
         }
         document.getElementById('tvTechDispatchList').innerHTML = pTechs.map(tObj => {
           const tName = typeof tObj === 'string' ? tObj : tObj.name;
@@ -6031,7 +6034,7 @@
         renderShopTv();
       });
 
-      // Online Shop Radio Player (Radio-Browser public HTTPS API + Custom URL)
+      // Online Shop Radio Player (Strict Alberta, Canada Directory + Custom URL)
       const radioSel = document.getElementById('tvRadioSelect');
       const radioCustom = document.getElementById('tvRadioCustom');
       const radioPlay = document.getElementById('tvRadioPlayBtn');
@@ -6040,59 +6043,88 @@
       const audioEl = document.getElementById('tvAudioEl');
       audioEl.volume = 0.7;
 
+      async function loadAlbertaRadios() {
+        const mirrors = [
+          'https://de1.api.radio-browser.info/json/stations/search?countrycode=CA&state=Alberta&hidebroken=true&order=votes&reverse=true&limit=250',
+          'https://at1.api.radio-browser.info/json/stations/search?countrycode=CA&state=Alberta&hidebroken=true&order=votes&reverse=true&limit=250',
+          'https://nl1.api.radio-browser.info/json/stations/search?countrycode=CA&state=Alberta&hidebroken=true&order=votes&reverse=true&limit=250'
+        ];
+        let stations = [];
+        for (const url of mirrors) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (Array.isArray(data) && data.length) { stations = data; break; }
+          } catch (e) {}
+        }
+        const seen = new Set();
+        const ab = stations.filter(s => {
+          if (!s || (s.countrycode || '').toUpperCase() !== 'CA') return false;
+          if (!(s.state || '').toLowerCase().includes('alberta')) return false;
+          if (!s.url_resolved || !s.url_resolved.startsWith('https://')) return false;
+          if (seen.has(s.url_resolved)) return false;
+          seen.add(s.url_resolved);
+          return true;
+        });
+
+        const rank = (s) => {
+          const b = `${s.name || ''} ${s.tags || ''}`.toLowerCase();
+          if (b.includes('medicine hat') || b.includes('cjcy') || b.includes('chat') || b.includes('cfmy') || b.includes('ckmh')) return 0;
+          if (b.includes('lethbridge') || b.includes('calgary') || b.includes('ckua')) return 1;
+          return 2;
+        };
+        ab.sort((a, b) => (rank(a) - rank(b)) || (a.name || '').localeCompare(b.name || ''));
+
+        const savedUrl = (() => { try { return localStorage.getItem('dtx_tv_radio_url') || ''; } catch (e) { return ''; } })();
+        if (ab.length) {
+          radioSel.innerHTML = ab.map(s => {
+            const cleanName = (s.name || 'Alberta Station').trim();
+            return `<option value="${s.url_resolved.replace(/"/g, '&quot;')}">${cleanName} (AB)</option>`;
+          }).join('') + '<option value="custom">Custom Stream URL...</option>';
+          if (savedUrl && ab.some(s => s.url_resolved === savedUrl)) radioSel.value = savedUrl;
+          radioStatus.textContent = `${ab.length} AB stations ready`;
+        } else {
+          radioSel.innerHTML = '<option value="custom">Custom Stream URL...</option>';
+          radioCustom.classList.remove('hidden');
+          radioStatus.textContent = 'Use Custom URL';
+        }
+      }
+      loadAlbertaRadios();
+
+      async function playSelectedRadio() {
+        const val = radioSel.value;
+        if (!val) return;
+        const streamUrl = (val === 'custom') ? radioCustom.value.trim() : val;
+        if (!streamUrl) { radioStatus.textContent = 'Enter stream URL'; return; }
+        try { localStorage.setItem('dtx_tv_radio_url', streamUrl); } catch (e) {}
+        radioStatus.textContent = 'Connecting...';
+        audioEl.src = streamUrl;
+        try {
+          await audioEl.play();
+          radioPlay.textContent = '⏸ Pause';
+          const lbl = val === 'custom' ? 'Custom Stream' : (radioSel.options[radioSel.selectedIndex]?.textContent || 'Alberta Radio');
+          radioStatus.textContent = `Live: ${lbl.slice(0, 24)}`;
+        } catch (err) {
+          radioPlay.textContent = '▶ Play';
+          radioStatus.textContent = 'Stream unavailable — try next';
+        }
+      }
+
       radioSel.addEventListener('change', () => {
         radioCustom.classList.toggle('hidden', radioSel.value !== 'custom');
+        if (!audioEl.paused && radioSel.value !== 'custom') playSelectedRadio();
       });
       radioVol.addEventListener('input', () => { audioEl.volume = Number(radioVol.value); });
 
-      radioPlay.addEventListener('click', async () => {
+      radioPlay.addEventListener('click', () => {
         if (!audioEl.paused) {
           audioEl.pause();
           radioPlay.textContent = '▶ Play';
           radioStatus.textContent = 'Paused';
           return;
         }
-        if (radioSel.value === 'custom') {
-          const u = radioCustom.value.trim();
-          if (!u) { radioStatus.textContent = 'Enter stream URL'; return; }
-          audioEl.src = u;
-          audioEl.play().then(() => { radioPlay.textContent = '⏸ Pause'; radioStatus.textContent = 'Playing Custom'; }).catch(() => { radioStatus.textContent = 'Stream blocked/unavailable'; });
-          return;
-        }
-        radioStatus.textContent = 'Tuning...';
-        try {
-          const [callSign, labelHint] = radioSel.value.split('|');
-          const isRegionalMatch = (s) => {
-            const blob = `${s.name || ''} ${s.state || ''} ${s.tags || ''}`.toLowerCase();
-            return blob.includes('medicine hat') || blob.includes('alberta') || blob.includes('calgary') || blob.includes('lethbridge') || blob.includes(callSign.toLowerCase());
-          };
-          let list = [];
-          // Try call sign first, then Medicine Hat, then Alberta state filter
-          const urls = [
-            `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(callSign)}&countrycode=CA&hidebroken=true&limit=10`,
-            `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(labelHint)}&state=Alberta&countrycode=CA&hidebroken=true&limit=10`,
-            `https://de1.api.radio-browser.info/json/stations/search?name=Medicine%20Hat&countrycode=CA&hidebroken=true&limit=15`
-          ];
-          for (const u of urls) {
-            try {
-              const res = await fetch(u);
-              const data = await res.json();
-              const filtered = (Array.isArray(data) ? data : []).filter(s => s.url_resolved && s.url_resolved.startsWith('https://') && isRegionalMatch(s));
-              if (filtered.length) { list = filtered; break; }
-            } catch (e) {}
-          }
-          const hit = list.find(s => (s.name || '').toLowerCase().includes(callSign.toLowerCase()) || (s.name || '').toLowerCase().includes('medicine hat')) || list[0];
-          if (hit && hit.url_resolved) {
-            audioEl.src = hit.url_resolved;
-            await audioEl.play();
-            radioPlay.textContent = '⏸ Pause';
-            radioStatus.textContent = `Live: ${hit.name.slice(0, 22)}`;
-          } else {
-            radioStatus.textContent = 'Not in public dir — use Custom URL';
-          }
-        } catch (err) {
-          radioStatus.textContent = 'Use Custom Stream URL';
-        }
+        playSelectedRadio();
       });
 
       // Unified Persistence Layer (localStorage + window.name + Embedded Baked State + Cloud Sync)
@@ -6182,7 +6214,6 @@
               prowlStore: window.dtxProwlStore || {},
               users: (typeof dtxUsers !== 'undefined' ? dtxUsers : []),
               activeUsers: (typeof dtxActiveUsers !== 'undefined' ? dtxActiveUsers : []),
-              lastSession: window.__dtxSessionRec || null,
               siteDisabled: Boolean(window.__dtxSiteDisabled)
             })
           });
@@ -6212,19 +6243,8 @@
           if (data && Array.isArray(data.ncrs)) qIssues = data.ncrs;
           if (data && data.tvCfg) tvCfg = { ...tvCfg, ...data.tvCfg };
           if (data && data.prowlStore && !isBackgroundPoll) { window.dtxProwlStore = data.prowlStore; Object.keys(data.prowlStore).forEach(k => { try { localStorage.setItem(k, data.prowlStore[k]); } catch (e) {} }); if (typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true); }
-          if (data && Array.isArray(data.users) && typeof dtxUsers !== 'undefined') { dtxUsers = data.users; saveDtxUsers(); }
+          if (data && Array.isArray(data.users) && typeof dtxUsers !== 'undefined') { dtxUsers = data.users; saveDtxUsers(true); }
           if (data && Array.isArray(data.activeUsers)) { dtxActiveUsers = data.activeUsers; renderActiveUsersBar(); }
-          if (data && data.lastSession && data.lastSession.username && (!data.lastSession.expiresAt || data.lastSession.expiresAt > Date.now()) && !window.dtxCurrentUser && typeof dtxUsers !== 'undefined') {
-            const hit = dtxUsers.find(x => x.username === data.lastSession.username);
-            if (hit) {
-              window.__dtxSessionRec = data.lastSession;
-              window.dtxCurrentUser = hit;
-              const ov = document.getElementById('dtxLoginOverlay');
-              if (ov) ov.classList.add('hidden');
-              if (typeof applyRoleRestrictions === 'function') applyRoleRestrictions();
-              if (typeof registerLoggedUser === 'function') registerLoggedUser(hit, false, true);
-            }
-          }
           try {
             localStorage.setItem(G_KEY, JSON.stringify(gBuilds));
             localStorage.setItem(G_TECH_KEY, JSON.stringify(gTechs));
@@ -6480,10 +6500,13 @@ function doPost(e) {
             delete u.defaultPass;
           }
         }
-        saveDtxUsers();
+        saveDtxUsers(true);
       }
-      function saveDtxUsers() {
+      function saveDtxUsers(skipCloud) {
         try { localStorage.setItem(USERS_KEY, JSON.stringify(dtxUsers)); } catch (e) {}
+        if (!skipCloud && typeof window.dtxTriggerCloudPush === 'function') {
+          window.dtxTriggerCloudPush(true);
+        }
       }
 
       const ACTIVE_USERS_KEY = 'datatrax_active_users_v1';
@@ -6614,9 +6637,26 @@ function doPost(e) {
               <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${u.role==='admin'?'bg-amber-950 text-amber-300':u.role==='lead'?'bg-blue-950 text-cyan-300':'bg-slate-800 text-slate-300'}">${u.role}</span>
               <div class="text-[10px] text-slate-400 mt-1">Blocked: ${u.blocked && u.blocked.length ? u.blocked.map(v => (MODULES_FOR_ACL.find(m=>m.view===v)||{}).label || v).join(', ') : 'None (Full Access)'}</div>
             </div>
-            ${u.username !== 'alex' ? `<button data-del-user="${u.username}" class="px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 text-[11px]">Remove</button>` : '<span class="text-[10px] text-slate-500">Primary Admin</span>'}
+            <div class="flex items-center gap-2">
+              <button type="button" data-edit-user="${u.username}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px]">Edit</button>
+              ${u.username !== 'alex' ? `<button type="button" data-del-user="${u.username}" class="px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 text-[11px]">Remove</button>` : '<span class="text-[10px] text-slate-500">Primary Admin</span>'}
+            </div>
           </div>
         `).join('');
+        list.querySelectorAll('[data-edit-user]').forEach(btn => btn.addEventListener('click', () => {
+          const un = btn.getAttribute('data-edit-user');
+          const u = dtxUsers.find(x => x.username === un);
+          if (!u) return;
+          document.getElementById('duFormTitle').textContent = 'Editing User: ' + u.username;
+          document.getElementById('duName').value = u.username;
+          document.getElementById('duRole').value = u.role || 'viewer';
+          document.getElementById('duPass').value = '';
+          document.getElementById('duPassConfirm').value = '';
+          document.getElementById('duFormError').classList.add('hidden');
+          document.querySelectorAll('input[name="duBlockMod"]').forEach(c => {
+            c.checked = Array.isArray(u.blocked) && u.blocked.includes(c.value);
+          });
+        }));
         list.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', () => {
           const un = btn.getAttribute('data-del-user');
           dtxUsers = dtxUsers.filter(x => x.username !== un);
@@ -6624,6 +6664,12 @@ function doPost(e) {
           renderUserAdmin();
         }));
       }
+
+      document.getElementById('duClearBtn').addEventListener('click', () => {
+        document.getElementById('dtxAddUserForm').reset();
+        document.getElementById('duFormTitle').textContent = 'Add / Update User';
+        document.getElementById('duFormError').classList.add('hidden');
+      });
 
       document.getElementById('btnHeaderUsers').addEventListener('click', () => {
         renderUserAdmin();
@@ -6644,17 +6690,40 @@ function doPost(e) {
 
       document.getElementById('dtxAddUserForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const errEl = document.getElementById('duFormError');
+        errEl.classList.add('hidden');
         const username = document.getElementById('duName').value.trim().toLowerCase();
         const pass = document.getElementById('duPass').value;
+        const passConfirm = document.getElementById('duPassConfirm').value;
         const role = document.getElementById('duRole').value;
         const blocked = Array.from(document.querySelectorAll('input[name="duBlockMod"]:checked')).map(c => c.value);
-        const salt = 'fxc_' + Math.random().toString(36).slice(2, 7);
-        const hash = await sha256Hex(salt + ':' + pass);
+        if (!username) {
+          errEl.textContent = 'Username is required.';
+          errEl.classList.remove('hidden');
+          return;
+        }
         const idx = dtxUsers.findIndex(x => x.username === username);
+        if (idx < 0 && !pass) {
+          errEl.textContent = 'Password is required for a new user.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if ((pass || passConfirm) && pass !== passConfirm) {
+          errEl.textContent = 'Passwords do not match. Please re-enter and confirm.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        let salt = idx >= 0 ? dtxUsers[idx].salt : ('fxc_' + Math.random().toString(36).slice(2, 7));
+        let hash = idx >= 0 ? dtxUsers[idx].hash : '';
+        if (pass) {
+          salt = 'fxc_' + Math.random().toString(36).slice(2, 7);
+          hash = await sha256Hex(salt + ':' + pass);
+        }
         if (idx >= 0) dtxUsers[idx] = { username, role, salt, hash, blocked };
         else dtxUsers.push({ username, role, salt, hash, blocked });
         saveDtxUsers();
         e.target.reset();
+        document.getElementById('duFormTitle').textContent = 'Add / Update User';
         renderUserAdmin();
       });
 
@@ -8750,8 +8819,9 @@ function doPost(e) {
   }
 
   function isBuildAtRisk(b) {
-    if (b.pct &gt;= 100) return false;
-    var estEnd = computeBuildESD(b); return (b.orderDue &amp;&amp; todayISO() &gt; b.orderDue) || (b.orderDue &amp;&amp; estEnd &amp;&amp; estEnd &gt; b.orderDue) || (b.orderDue &amp;&amp; b.esd &amp;&amp; b.orderDue &gt; b.esd);
+    if (b.pct &gt;= 100 || b.buildStatus === &quot;Complete&quot; || b.archived) return false;
+    var estEnd = b.orderDate ? computeBuildESD(b) : &quot;&quot;;
+    return Boolean((b.orderDue &amp;&amp; todayISO() &gt; b.orderDue) || (b.orderDue &amp;&amp; estEnd &amp;&amp; estEnd &gt; b.orderDue));
   }
 
   function getFilteredBuilds() {
@@ -9071,8 +9141,8 @@ function doPost(e) {
       if (highlightIdleDays &amp;&amp; !isSatSun &amp;&amp; !isHoliday &amp;&amp; checkTechNames.length) {
         var busyMap = {};
         builds.forEach(function(b) {
-          var bEnd = b.orderDue || b.esd || b.orderDate;
-          if (b.archived || !b.orderDate || !bEnd) return;
+          var bEnd = (b.orderDate ? computeBuildESD(b) : &quot;&quot;) || b.orderDue || b.orderDate;
+          if (b.archived || b.buildStatus === &quot;Complete&quot; || !b.orderDate || !bEnd) return;
           if (b.orderDate &lt;= iso &amp;&amp; iso &lt;= bEnd) {
             (b.mainTechs || []).forEach(function(tn) { busyMap[tn] = true; });
             (b.subTechs || []).forEach(function(tn) { busyMap[tn] = true; });
@@ -9104,7 +9174,7 @@ function doPost(e) {
 
     var rowsHtml = visibleBuilds.map(function(b) {
       var startIdx = diffDaysISO(timelineStart, b.orderDate);
-      var barEndISO = b.orderDue || b.esd || computeBuildESD(b);
+      var barEndISO = computeBuildESD(b) || b.orderDue || b.orderDate;
       var endIdx = Math.max(startIdx, diffDaysISO(timelineStart, barEndISO));
 
       // Split bar into contiguous working-day segments (skipping weekends & shop holidays)
@@ -9129,8 +9199,7 @@ function doPost(e) {
         if ((seg.end - seg.start) > (segments[widestIdx].end - segments[widestIdx].start)) widestIdx = si;
       });
 
-      var shipISO = b.esd || b.orderDue;
-      var dueIdx = shipISO ? diffDaysISO(timelineStart, shipISO) : -999;
+      var dueIdx = b.orderDue ? diffDaysISO(timelineStart, b.orderDue) : -999;
       var dueLeft = dueIdx * pxPerDay + (pxPerDay / 2);
       var isLate = isBuildAtRisk(b);
 
@@ -9172,7 +9241,7 @@ function doPost(e) {
 
       return &#x27;&lt;div class=&quot;gantt-row&#x27; + (b.hasMissingParts ? &#x27; missing-parts-row&#x27; : &#x27;&#x27;) + &#x27;&quot; data-id=&quot;&#x27; + b.id + &#x27;&quot;&gt;&#x27; +
         bridgeHtml + segsHtml +
-        (b.esd ? &#x27;&lt;div class=&quot;due-marker&#x27; + (isLate ? &#x27; late&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + dueLeft + &#x27;px;&quot; title=&quot;Shipping Date (Ref): &#x27; + isoToMetric(b.esd) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+        (b.orderDue ? &#x27;&lt;div class=&quot;due-marker&#x27; + (isLate ? &#x27; late&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + dueLeft + &#x27;px;&quot; title=&quot;Due Date (All Stages): &#x27; + isoToMetric(b.orderDue) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
       &#x27;&lt;/div&gt;&#x27;;
     }).join(&quot;&quot;);
 
@@ -9193,6 +9262,7 @@ function doPost(e) {
   // Interactive Gantt Bar Drag (Move Left/Right, Extend/Reduce, Move Up/Down)
   window.startBarDrag = function(e, buildId, mode) {
     if (e.button !== 0) return;
+    e.preventDefault();
     e.stopPropagation();
     hideBarTooltip();
 
@@ -9201,8 +9271,8 @@ function doPost(e) {
 
     var startX = e.clientX;
     var startY = e.clientY;
-    var origStart = b.orderDate;
-    var origDue = b.orderDue || b.esd || computeBuildESD(b);
+    var origStart = b.orderDate || todayISO();
+    var origEstEnd = computeBuildESD(b) || origStart;
     var moved = false;
     var hud = document.getElementById(&quot;dragHud&quot;);
 
@@ -9215,7 +9285,6 @@ function doPost(e) {
       var deltaDays = Math.round(dx / pxPerDay);
       if (mode === &quot;move&quot;) {
         b.orderDate = addDaysISO(origStart, deltaDays);
-        b.orderDue = addDaysISO(origDue, deltaDays);
 
         // Vertical row reordering while dragging bar
         var rowDelta = Math.round(dy / 54);
@@ -9230,16 +9299,17 @@ function doPost(e) {
         }
       } else if (mode === &quot;resize-left&quot;) {
         var candStart = addDaysISO(origStart, deltaDays);
-        if (candStart &lt;= (b.orderDue || origDue)) b.orderDate = candStart;
+        if (candStart &lt;= origEstEnd) b.orderDate = candStart;
       } else if (mode === &quot;resize-right&quot;) {
-        var candDue = addDaysISO(origDue, deltaDays);
+        var candDue = addDaysISO(b.orderDue || origEstEnd, deltaDays);
         if (candDue &gt;= b.orderDate) b.orderDue = candDue;
       }
 
+      var curEst = computeBuildESD(b) || b.orderDate;
       hud.style.display = &quot;block&quot;;
       hud.style.left = (ev.clientX + 14) + &quot;px&quot;;
       hud.style.top = (ev.clientY + 14) + &quot;px&quot;;
-      hud.textContent = b.buildCode + &quot; | Start: &quot; + isoToMetric(b.orderDate) + &quot; → Due: &quot; + isoToMetric(b.orderDue || origDue);
+      hud.textContent = b.buildCode + &quot; | Start: &quot; + isoToMetric(b.orderDate) + &quot; → Est: &quot; + isoToMetric(curEst) + (b.orderDue ? &quot; (Due: &quot; + isoToMetric(b.orderDue) + &quot;)&quot; : &quot;&quot;);
       renderAll();
     }
 
@@ -10009,7 +10079,7 @@ function doPost(e) {
     if (!startISO || !endISO) return 0;
     var count = 0;
     builds.forEach(function(x) {
-      if (x.archived || x.status === &quot;Complete&quot; || x.id === excludeId) return;
+      if (x.archived || x.buildStatus === &quot;Complete&quot; || x.id === excludeId) return;
       var xEnd = x.orderDue || x.esd || x.orderDate;
       if (!x.orderDate || !xEnd) return;
       if (x.orderDate &lt;= endISO &amp;&amp; xEnd &gt;= startISO) {
@@ -10023,7 +10093,7 @@ function doPost(e) {
 
   function computeAdvisorSuggestions() {
     var list = [];
-    var active = builds.filter(function(b) { return !b.archived &amp;&amp; b.status !== &quot;Complete&quot;; });
+    var active = builds.filter(function(b) { return !b.archived &amp;&amp; b.buildStatus !== &quot;Complete&quot;; });
     var mainPool = techs.map(function(t) { return t.name; }).filter(function(n) { return n !== &quot;Sub-Shop&quot;; });
     if (!mainPool.length) mainPool = techs.map(function(t) { return t.name; });
     var allPool = techs.map(function(t) { return t.name; });
@@ -10036,8 +10106,6 @@ function doPost(e) {
       if (b.orderDue) {
         var daysToDue = diffDaysISO(todayISO(), b.orderDue);
         var estSlack = estEnd ? diffDaysISO(estEnd, b.orderDue) : daysToDue;
-        var shipConflict = Boolean(b.esd &amp;&amp; b.orderDue &gt; b.esd);
-
         if ((daysToDue &lt; 0 || estSlack &lt; 0) &amp;&amp; !b.priority) {
           list.push({
             cat: &quot;priority&quot;,
@@ -10045,15 +10113,6 @@ function doPost(e) {
             msg: (daysToDue &lt; 0
               ? &quot;Past Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) with stages incomplete.&quot;
               : &quot;Est. completion (&quot; + isoToMetric(estEnd) + &quot;) exceeds Due Date (&quot; + isoToMetric(b.orderDue) + &quot;).&quot;),
-            btnLabel: &quot;Apply Priority&quot;,
-            action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, true)&quot;,
-            buildId: b.id
-          });
-        } else if (shipConflict &amp;&amp; !b.priority) {
-          list.push({
-            cat: &quot;priority&quot;,
-            title: &quot;🔥 Set Priority: &quot; + b.buildCode,
-            msg: &quot;Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) is after Shipping Date ref (&quot; + isoToMetric(b.esd) + &quot;).&quot;,
             btnLabel: &quot;Apply Priority&quot;,
             action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, true)&quot;,
             buildId: b.id
@@ -10067,7 +10126,7 @@ function doPost(e) {
             action: &quot;applyAdvisorPriority(&#x27;&quot; + b.id + &quot;&#x27;, true)&quot;,
             buildId: b.id
           });
-        } else if (b.priority &amp;&amp; estSlack &gt;= 7 &amp;&amp; daysToDue &gt;= 7 &amp;&amp; !shipConflict) {
+        } else if (b.priority &amp;&amp; estSlack &gt;= 7 &amp;&amp; daysToDue &gt;= 7) {
           list.push({
             cat: &quot;priority&quot;,
             title: &quot;↓ Lower Priority: &quot; + b.buildCode,
