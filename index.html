@@ -1265,6 +1265,49 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         </div>
       </div>
 
+      <!-- Sales & Engineering VIN Part Number Builder (from BOM Headers) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold uppercase tracking-wider">Sales &amp; Engineering VIN Configurator</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-1">Build Final Product Variation Code (XXX-ABCD)</h3>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900 text-white text-right">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Generated Fox P/N</div>
+            <div id="plmVinResultCode" class="text-xl font-mono font-black text-cyan-400">100-2111</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Product (XXX)</label>
+            <select id="vinFam" onchange="updatePlmVinBuilder(true)" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="100">100 — RRFB</option>
+              <option value="101">101 — RS-12 / FM</option>
+              <option value="102">102 — Flashing Beacon</option>
+              <option value="103">103 — Flashing Sign</option>
+              <option value="104">104 — Solar Pathway</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Digit A (Config)</label>
+            <select id="vinA" onchange="updatePlmVinBuilder(false)" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Digit B (Color)</label>
+            <select id="vinB" onchange="updatePlmVinBuilder(false)" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Digit C (Ind / Ctrl)</label>
+            <select id="vinC" onchange="updatePlmVinBuilder(false)" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Digit D (Battery)</label>
+            <select id="vinD" onchange="updatePlmVinBuilder(false)" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+        </div>
+        <div id="plmVinDecodedText" class="text-xs font-semibold text-cyan-800 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2"></div>
+      </div>
+
       <!-- 4 Core Product Family Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
@@ -2825,7 +2868,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       if (viewId === 'viewQuality' && typeof renderQualityModule === 'function') renderQualityModule();
       if (viewId === 'viewShopTv' && typeof renderShopTv === 'function') renderShopTv();
       if (viewId === 'viewWorkOrders') renderWorkOrderEngine();
-      if (viewId === 'viewPlm') renderBomExplorer();
+      if (viewId === 'viewPlm') { renderBomExplorer(); if (typeof updatePlmVinBuilder === 'function') updatePlmVinBuilder(true); }
       if (viewId === 'viewParts') renderPartsCatalog();
       if (viewId === 'viewWhereUsed') populateWhereUsedDropdown();
       if (viewId === 'viewSafety') renderSafetyHeadcount();
@@ -3701,6 +3744,103 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         });
       }
     })();
+
+    window.__dtxDecodePartNumber = function (pn) {
+      const m = String(pn || '').trim().match(/^(\d{3})-(\d{4})$/);
+      if (!m) return String(pn || '');
+      const pfx = m[1], sfx = m[2];
+      const pfxMap = {
+        '100': 'RRFB', '101': 'RS-12 / FM', '102': 'Flashing Beacon', '103': 'Flashing Sign', '104': 'Solar Pathway Light',
+        '200': 'Sub-Assy: Lightbar', '201': 'Sub-Assy: Enclosure', '202': 'Sub-Assy: Pushbutton', '203': 'Sub-Assy: Display/Cable',
+        '300': 'Internal Fab: Sheet Metal', '301': 'Internal Fab: CNC', '302': 'Internal Fab: Brackets/Adapters',
+        '400': 'Purchased: Controller/PCB', '401': 'Purchased: LED/Radar/SD', '402': 'Purchased: Solar Panel', '403': 'Purchased: Battery',
+        '500': 'Purchased: Sign/Plaque', '501': 'Purchased: Post/Pole', '502': 'Purchased: Base/Anchor',
+        '600': 'Purchased: Wire/Connector', '601': 'Purchased: Fastener', '700': 'Packaging/Consumable', '900': 'Shop Tool/Jig'
+      };
+      const catTxt = pfxMap[pfx] || ('Category ' + pfx);
+      const [A, B, C, D] = [sfx[0], sfx[1], sfx[2], sfx[3]];
+      if (pfx === '100') {
+        const aMap = { '1': 'Single Lightbar', '2': 'Dual Lightbars', '3': 'Dual + POX Light', '4': 'RRFB Pro Single (+SD)', '5': 'RRFB Pro Dual (+SD)', '6': 'RRFB Pro + POX' };
+        const bMap = { '1': 'Yellow', '2': 'Black', '3': 'Green/FYG' };
+        const cMap = { '1': 'Single Indicator (BlueSolar)', '2': 'Ontario Dual Indicator (BlueSolar)', '3': 'Single Indicator (SmartSolar)', '4': 'Ontario Dual Indicator (SmartSolar)' };
+        const dMap = { '1': '18Ah Std AGM (50W)', '2': '24Ah Heavy Duty (50W)', '3': '50Ah/100Ah (REV3.5)', '4': 'AC/Grid' };
+        return `RRFB | ${aMap[A] || 'Cfg '+A} • ${bMap[B] || 'Col '+B} • ${cMap[C] || 'Ind '+C} • ${dMap[D] || 'Bat '+D}`;
+      }
+      if (pfx === '101') {
+        const aMap = { '1': 'RS-12 (12" Digits)', '2': 'RS-12 Full Matrix (60x90)' };
+        const bMap = { '1': 'Yellow', '2': 'Black', '3': 'Aluminum' };
+        const cMap = { '1': 'BlueSolar + SD', '2': 'SmartSolar + SD', '3': 'Morningstar 4A' };
+        const dMap = { '1': '18Ah AGM', '2': '24Ah AGM', '3': '50Ah/Portable' };
+        return `RS-12 | ${aMap[A] || A} • ${bMap[B] || B} • ${cMap[C] || C} • ${dMap[D] || D}`;
+      }
+      if (pfx === '102') {
+        const aMap = { '1': 'Single Beacon', '2': 'Dual Beacon' };
+        const bMap = { '1': 'Yellow', '2': 'Black', '3': 'Green' };
+        const cMap = { '1': '8" Yellow LED', '2': '12" Yellow LED', '3': 'Red LED' };
+        const dMap = { '1': '18Ah AGM', '2': '24Ah AGM', '3': '50Ah/100Ah' };
+        return `Beacon | ${aMap[A] || A} • ${bMap[B] || B} • ${cMap[C] || C} • ${dMap[D] || D}`;
+      }
+      if (pfx === '103') {
+        const aMap = { '1': 'RA1-24S Standard', '2': 'RA1-24S + 365-Day Timer' };
+        const bMap = { '1': 'Yellow', '2': 'Black', '3': 'Red' };
+        const cMap = { '1': '3/4" Clear LED', '2': 'Perimeter LED' };
+        const dMap = { '1': '18Ah AGM', '2': '24Ah AGM', '3': '50Ah' };
+        return `Flashing Sign | ${aMap[A] || A} • ${bMap[B] || B} • ${cMap[C] || C} • ${dMap[D] || D}`;
+      }
+      if (pfx === '104') {
+        return `Solar Pathway | ALT1 Luminaire (${A==='1'?'PIR':'Continuous'}) • ${B==='1'?'Black 16ft':'Silver'} • 150W • 100Ah LiFePO4`;
+      }
+      return `${catTxt} | Spec #${sfx}`;
+    };
+
+    const VIN_SPECS = {
+      '100': {
+        A: [['2','2: Dual Lightbars (Std)'],['1','1: Single Lightbar'],['3','3: Dual + POX Light'],['4','4: RRFB Pro Single (+SD)'],['5','5: RRFB Pro Dual (+SD)'],['6','6: RRFB Pro + POX']],
+        B: [['1','1: Yellow (Std)'],['2','2: Black'],['3','3: Green / FYG']],
+        C: [['1','1: Single Indicator + BlueSolar'],['2','2: Ontario Dual Indicator + BlueSolar'],['3','3: Single Indicator + SmartSolar'],['4','4: Ontario Dual Indicator + SmartSolar']],
+        D: [['1','1: 18Ah Std AGM (50W)'],['2','2: 24Ah Heavy Duty (D12240D)'],['3','3: 50Ah/100Ah (REV3.5)'],['4','4: AC / Grid']]
+      },
+      '101': {
+        A: [['1','1: RS-12 (12" Digits)'],['2','2: RS-12 Full Matrix (60x90)']],
+        B: [['1','1: Yellow'],['2','2: Black'],['3','3: Aluminum']],
+        C: [['1','1: BlueSolar + Micro-SD'],['2','2: SmartSolar + Micro-SD'],['3','3: Morningstar 4A']],
+        D: [['1','1: 18Ah AGM'],['2','2: 24Ah AGM'],['3','3: 50Ah / Portable']]
+      },
+      '102': {
+        A: [['1','1: Single Beacon'],['2','2: Dual Beacon']],
+        B: [['1','1: Yellow'],['2','2: Black'],['3','3: Green']],
+        C: [['1','1: 8" Yellow LED + AFDC2-56'],['2','2: 12" Yellow LED + AFDC2-56'],['3','3: Red LED']],
+        D: [['1','1: 18Ah AGM'],['2','2: 24Ah AGM'],['3','3: 50Ah / 100Ah']]
+      },
+      '103': {
+        A: [['1','1: RA1-24S Std (No Timer)'],['2','2: RA1-24S + 365-Day Timer']],
+        B: [['1','1: Yellow'],['2','2: Black'],['3','3: Red']],
+        C: [['1','1: 3/4" Clear LED + TST 2-Pin'],['2','2: Perimeter LED']],
+        D: [['1','1: 18Ah AGM'],['2','2: 24Ah AGM'],['3','3: 50Ah']]
+      },
+      '104': {
+        A: [['1','1: ALT1 Luminaire + PIR'],['2','2: ALT1 Continuous']],
+        B: [['1','1: Black 16ft Aluminum Pole'],['2','2: Silver / Mill Finish']],
+        C: [['1','1: 150W + SmartSolar 75/10'],['2','2: 150W + BlueSolar']],
+        D: [['1','1: 100Ah DuoHeat LiFePO4']]
+      }
+    };
+    window.updatePlmVinBuilder = function (resetOpts) {
+      const fam = document.getElementById('vinFam')?.value || '100';
+      const spec = VIN_SPECS[fam] || VIN_SPECS['100'];
+      if (resetOpts) {
+        ['A','B','C','D'].forEach(k => {
+          const sel = document.getElementById('vin' + k);
+          if (sel) sel.innerHTML = spec[k].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+        });
+      }
+      const code = `${fam}-${document.getElementById('vinA').value}${document.getElementById('vinB').value}${document.getElementById('vinC').value}${document.getElementById('vinD').value}`;
+      const rEl = document.getElementById('plmVinResultCode');
+      const dEl = document.getElementById('plmVinDecodedText');
+      if (rEl) rEl.textContent = code;
+      if (dEl && typeof window.__dtxDecodePartNumber === 'function') dEl.textContent = window.__dtxDecodePartNumber(code);
+    };
+
     function renderPartsCatalog() {
       const tbody = document.getElementById('partsCatalogTableBody');
       if (!tbody) return;
