@@ -59,6 +59,9 @@
       body.printing-wo * { visibility: hidden; }
       body.printing-wo #printableWorkOrderContainer, body.printing-wo #printableWorkOrderContainer * { visibility: visible; }
       body.printing-wo #printableWorkOrderContainer { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
+      body.printing-tv-doc * { visibility: hidden !important; }
+      body.printing-tv-doc #tvPrintDocArea, body.printing-tv-doc #tvPrintDocArea * { visibility: visible !important; color: #0f172a !important; background: #ffffff !important; border-color: #cbd5e1 !important; }
+      body.printing-tv-doc #tvPrintDocArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14px; font-family: system-ui, sans-serif; }
     }
     body:not(.light-theme) { background-color: #020617 !important; color: #f8fafc !important; }
     body:not(.light-theme) #dtxUserModal,
@@ -128,10 +131,6 @@
           <button id="btnHeaderHome" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition flex items-center gap-1.5">
             <span>🏠</span>
             <span>Home</span>
-          </button>
-          <button id="btnHeaderTv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition flex items-center gap-1.5">
-            <span>📺</span>
-            <span>Shop TV</span>
           </button>
 
           <button id="btnHeaderCloudStatus" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/60 transition flex items-center gap-1.5" title="Connect Google Sheet Database for permanent multi-user persistence">
@@ -778,7 +777,7 @@
     <!-- VIEW 4.5: PROWL PRODUCTION CONTROL & PROJECT MANAGER -->
     <!-- ========================================== -->
     <section id="viewProduction" class="hidden">
-      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 110px); min-height: 520px;"></iframe>
+      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 96px); min-height: 680px;"></iframe>
     </section>
 
     <!-- VIEW: BLASTER SHOP TV & RADIO DISPLAY -->
@@ -787,18 +786,12 @@
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <span class="px-2.5 py-1 rounded-md bg-orange-950 text-orange-300 border border-orange-700/60 text-xs font-mono font-bold">📺 SHOP TV</span>
-          <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-xs">
-            <button data-tv-slide="0" class="tv-slide-btn px-2.5 py-1 rounded bg-blue-600 text-white font-semibold">Overview</button>
-            <button data-tv-slide="1" class="tv-slide-btn px-2.5 py-1 rounded text-slate-300 hover:text-white">Gantt</button>
-            <button data-tv-slide="2" class="tv-slide-btn px-2.5 py-1 rounded text-slate-300 hover:text-white">External Services Calendar &amp; Techs</button>
-          </div>
-          <button id="tvAutoRotateBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60">▶ Auto-Rotate: ON (25s)</button>
-          <button id="tvZoomBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-600/60" title="Scale Shop TV text size">🔍 TV Size: 125%</button>
+          <button id="tvZoomBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-600/60" title="Scale Shop TV text size">🔍 TV Size: 100%</button>
           <button id="tvFullscreenBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">⛶ Fullscreen</button>
         </div>
 
         <!-- Shop Radio Player -->
-        <div class="flex flex-nowrap items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-xs shrink-0 max-w-full overflow-hidden">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-xs w-full sm:w-auto sm:shrink-0 max-w-full overflow-hidden">
           <span class="font-bold text-cyan-300 whitespace-nowrap shrink-0">📻 Radio:</span>
           <select id="tvRadioSelect" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-xs max-w-[230px] shrink-0">
             <option value="">Loading Alberta stations...</option>
@@ -819,6 +812,7 @@
             <h3 class="text-lg font-extrabold text-white uppercase tracking-wider">🔨 This Week's Builds &amp; Active Work Orders</h3>
             <button id="tvJumpProwlBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">🎯 Edit in PROWL</button>
           </div>
+          <div id="tvTechFilterBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
           <div id="tvWeekBuildsList" class="space-y-2"></div>
         </div>
 
@@ -841,7 +835,7 @@
           </div>
 
           <!-- Shop Capacity & Priority Pulse -->
-          <div id="tvShopPulseWidget" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 grid grid-cols-5 gap-2 text-center text-[11px]"></div>
+          <div id="tvShopPulseWidget" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[11px]"></div>
 
           <!-- Weekly Safety Topic -->
           <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2">
@@ -870,27 +864,97 @@
         </div>
       </div>
 
-      <!-- SLIDE 1: LIVE TV GANTT SNAPSHOT -->
-      <div id="tvSlide1" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white uppercase tracking-wider">📊 Live Shop Gantt Timeline (Click any build to edit in PROWL)</h3>
-          <span id="tvLiveTodayBadge" class="text-xs font-mono text-cyan-300">Today</span>
-        </div>
-        <div id="tvGanttSnapshot" class="space-y-2 overflow-x-auto"></div>
-      </div>
+<div id="tvPrintDocArea" class="hidden"></div>
 
-      <!-- SLIDE 2: GMAIL GAS CALENDAR & TECH HOUR DISPATCH -->
-      <div id="tvSlide2" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white uppercase tracking-wider">📅 External Services Calendar</h3>
-            <button id="tvConfigGcalBtn2" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs">Configure URL</button>
+            <!-- BLASTER TECH TASK UPDATE & ACTIVITY LOG MODAL -->
+      <div id="tvBuildTaskModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden text-xs">
+          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
+            <div>
+              <h3 id="tvTmTitle" class="font-extrabold text-white text-base">Build Tasks</h3>
+              <p id="tvTmSubtitle" class="text-[11px] text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="tvTmPrintTabBtn" type="button" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">🖨️ Print Tab</button>
+              <button id="tvTmPrintAllBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-[11px]">🖨️ Print All Docs</button>
+              <button id="tvTmClose" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">✕</button>
+            </div>
           </div>
-          <div id="tvGcalContainer" class="rounded-xl overflow-hidden border border-slate-800 bg-white h-[520px] relative"></div>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-white uppercase tracking-wider">👷 Today's Tech Dispatch &amp; Work Orders</h3>
-          <div id="tvTechDispatchList" class="space-y-2 text-xs"></div>
+          <div class="px-5 pt-3 border-b border-slate-800 flex flex-wrap gap-1.5 bg-slate-950/50">
+            <button type="button" data-tv-tab="tasks" class="tv-tm-tab px-3 py-1.5 rounded-t-lg font-bold bg-blue-600 text-white">✓ Tasks &amp; Log</button>
+            <button type="button" data-tv-tab="wo" class="tv-tm-tab px-3 py-1.5 rounded-t-lg font-bold bg-slate-800 text-slate-300 hover:text-white">📋 Work Orders</button>
+            <button type="button" data-tv-tab="bom" class="tv-tm-tab px-3 py-1.5 rounded-t-lg font-bold bg-slate-800 text-slate-300 hover:text-white">📦 BOM</button>
+            <button type="button" data-tv-tab="quote" class="tv-tm-tab px-3 py-1.5 rounded-t-lg font-bold bg-slate-800 text-slate-300 hover:text-white">📄 Quote</button>
+          </div>
+          <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+            <div id="tvTmTabTasks" class="space-y-4">
+              <div id="tvTmPinBar" class="hidden p-3 rounded-xl bg-amber-950/50 border border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-amber-200">🔒 Enter your Tech PIN to update tasks, status, or notes:</div>
+                <div class="flex items-center gap-2">
+                  <input id="tvTmPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN..." class="w-28 px-2.5 py-1.5 bg-slate-950 border border-slate-600 rounded-lg text-white font-mono text-center" />
+                  <button id="tvTmPinUnlockBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">Unlock</button>
+                </div>
+                <div id="tvTmPinErr" class="hidden w-full text-[11px] text-rose-300 font-semibold">Invalid PIN — try again.</div>
+              </div>
+              <div id="tvTmTechBadge" class="hidden px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-600/60 text-emerald-200 text-xs font-bold flex items-center justify-between">
+                <span id="tvTmTechBadgeText">✓ Updating as Tech</span>
+                <button id="tvTmLockPinBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px]">Switch Tech</button>
+              </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Build Status</label>
+                <select id="tvTmStatus" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 font-semibold">
+                  <option value="Queued">Queued</option>
+                  <option value="Sub in progress">Sub in progress</option>
+                  <option value="Ready for MA">Ready for MA</option>
+                  <option value="MA in progress">MA in progress</option>
+                  <option value="Waiting">Waiting</option>
+                  <option value="On Hold">On Hold</option>
+                  <option value="Complete">Complete</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Next Task</label>
+                <div id="tvTmNextTask" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg font-extrabold text-amber-300">—</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-400 mb-2">Tap to Mark Tasks Completed</div>
+              <div id="tvTmTasksList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+              <div>
+                <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Unit Serial #(s)</label>
+                <input id="tvTmSerial" type="text" placeholder="e.g. SN-2026-041" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 font-mono" />
+              </div>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer font-bold text-slate-200 self-end">
+                <input id="tvTmQc1" type="checkbox" class="w-4 h-4 accent-cyan-500" />
+                <span>✓ QC1 Passed</span>
+              </label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer font-bold text-slate-200 self-end">
+                <input id="tvTmQc2" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+                <span>✓ QC2 Passed</span>
+              </label>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Shop Note</label>
+              <div class="flex gap-2">
+                <input id="tvTmNote" type="text" placeholder="Add a quick note (e.g. missing bolt, ready for QC)..." class="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100" />
+                <button id="tvTmSaveNoteBtn" type="button" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">Save Note</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-400 mb-1.5">📜 Build Activity Log</div>
+              <div id="tvTmLogList" class="space-y-1 max-h-40 overflow-y-auto bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-[11px]"></div>
+            </div>
+            </div>
+            <div id="tvTmTabWo" class="hidden space-y-2.5"></div>
+            <div id="tvTmTabBom" class="hidden space-y-2"></div>
+            <div id="tvTmTabQuote" class="hidden space-y-2"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -4739,6 +4803,22 @@
 
         <div id="dtxUserList" class="space-y-2"></div>
 
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-cyan-800/60 space-y-3">
+          <div>
+            <div class="font-bold text-cyan-300">🔢 Shop Floor Tech PINs (For Shared Shop Computer)</div>
+            <div class="text-[10px] text-slate-400">When using one shared shop login in Blaster, each tech enters their PIN when updating a build so the Activity Log records who made the change.</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="tpName" type="text" placeholder="Tech Name (e.g. Wes)" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
+            <div class="relative">
+              <input id="tpPin" type="password" inputmode="numeric" maxlength="8" placeholder="4-6 Digit PIN" class="w-full px-2.5 py-1.5 pr-9 bg-slate-900 border border-slate-700 rounded-lg text-slate-100" />
+              <button type="button" onclick="const i=document.getElementById('tpPin');const s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'🙈':'👁️';" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm" title="Show/Hide PIN">👁️</button>
+            </div>
+            <button id="tpAddBtn" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-cyan-700 hover:bg-cyan-600 text-white">Save Tech PIN</button>
+          </div>
+          <div id="tpList" class="flex flex-wrap gap-2"></div>
+        </div>
+
         <div class="p-3.5 rounded-xl bg-rose-950/30 border border-rose-700/60 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -4806,7 +4886,7 @@
         { bot: 'AXALON', title: 'Safety Roll Call', view: 'viewSafety', disabled: true, primary: '#f43f5e', visor: '#fecdd3', accent: '#ffffff', desc: 'Disabled for now — emergency muster roll call.' },
         { bot: 'TELETRAAN', title: 'Semi-Monthly Timesheets', view: 'viewEmployee', disabled: true, primary: '#8b5cf6', visor: '#ddd6fe', accent: '#f8fafc', desc: 'Disabled for now — semi-monthly timesheets.' },
         { bot: 'JAZZ', title: 'Supervisor Audit', view: 'viewSupervisor', primary: '#eab308', visor: '#38bdf8', accent: '#f8fafc', desc: 'Reviews employee timecards, approves semi-monthly submissions, and flags floor exceptions.' },
-        { bot: 'BLASTER', title: 'Shop TV & Radio Display', view: 'viewShopTv', primary: '#f97316', visor: '#38bdf8', accent: '#fef08a', desc: 'Shop-floor TV board displaying active builds, live Gantt, gas calendar, weather, safety topic, and shop radio.' },
+        { bot: 'BLASTER', title: 'Shop TV & Radio Display', view: 'viewShopTv', primary: '#f97316', visor: '#38bdf8', accent: '#fef08a', desc: 'Shop-floor TV board showing active builds, next tasks, task check-offs with activity log, external services calendar, weather, safety, and Alberta radio.' },
         { bot: 'RATCHET', title: 'Quality, Rework & NCR', view: 'viewQuality', primary: '#e11d48', visor: '#38bdf8', accent: '#ffffff', desc: 'Logs non-conformance reports (NCRs), rework hours, damaged parts, and QC1/QC2 inspection sign-offs.' },
         { bot: 'IACON', title: 'HR Payroll Hub', view: 'viewHr', primary: '#14b8a6', visor: '#99f6e4', accent: '#f8fafc', desc: 'Exports verified semi-monthly payroll summaries and employee compliance records.' }
       ];
@@ -4829,6 +4909,76 @@
           </svg>
         `;
       }
+
+      window.__dtxGetBuildDocs = function (buildCode, productType, quoteHint) {
+        const code = String(buildCode || '').trim().toUpperCase();
+        let allJobs = [];
+        try { allJobs = JSON.parse(localStorage.getItem('fox_ei_jobs_v1') || 'null') || DEFAULT_JOBS; } catch (e) { allJobs = DEFAULT_JOBS; }
+        let allParts = [];
+        try { allParts = JSON.parse(localStorage.getItem('fox_ei_parts_v1') || 'null') || DEFAULT_PARTS; } catch (e) { allParts = DEFAULT_PARTS; }
+        let allBoms = {};
+        try { allBoms = JSON.parse(localStorage.getItem('fox_ei_boms_v1') || 'null') || DEFAULT_BOMS; } catch (e) { allBoms = DEFAULT_BOMS; }
+
+        const job = allJobs.find(j => String(j.id || '').toUpperCase() === code) || null;
+        const gb = (typeof gBuilds !== 'undefined' ? gBuilds : []).find(x => String(x.id || '').toUpperCase() === code) || null;
+        const pList = (typeof getLiveProwlBuilds === 'function' ? getLiveProwlBuilds() : []);
+        const pb = pList.find(x => String(x.buildCode || x.id || '').toUpperCase() === code) || null;
+
+        const pType = String(productType || (pb && pb.type) || (gb && gb.product) || (job && job.modelName) || '');
+        let bomKey = job && job.model && allBoms[job.model] ? job.model : '';
+        if (!bomKey) {
+          const low = pType.toLowerCase();
+          if (low.includes('rrfb')) bomKey = 'FP-RRFB-01-SOL-DS';
+          else if (low.includes('rs-12') || low.includes('radar')) bomKey = 'FP-RSS-01-SOL-15';
+          else if (low.includes('beacon')) bomKey = 'FP-FB-01-SOL-12';
+          else if (low.includes('stop') || low.includes('sign')) bomKey = 'FP-FSS-01-SOL-30';
+        }
+        const rawBom = (bomKey && allBoms[bomKey]) ? allBoms[bomKey] : [];
+        const bom = rawBom.map(row => {
+          const part = allParts.find(p => p.pn === row.pn) || {};
+          return {
+            level: row.level || 1,
+            pn: row.pn,
+            qty: row.qty || 1,
+            note: row.note || '',
+            name: part.name || row.pn,
+            supplier: part.supplier || '—',
+            supplierPn: part.supplierPn || '—',
+            mat: part.mat || ''
+          };
+        });
+
+        const quoteRef = quoteHint || (job && job.quoteRef) || (gb && gb.quote) || (pb && pb.quote) || '—';
+        return {
+          buildCode: code,
+          productType: pType || '—',
+          bomKey: bomKey || '—',
+          quoteRef: quoteRef,
+          customer: (pb && pb.customer) || (job && job.customer) || (gb && gb.client) || '—',
+          qty: (pb && pb.qty) || (job && job.qty) || (gb && gb.qty) || 1,
+          dueDate: (pb && pb.orderDue) || (gb && gb.due) || (job && job.dueDate) || '—',
+          shipRef: (pb && pb.esd) || (gb && gb.esd) || '—',
+          missingParts: (pb && pb.missingPartsDetail) || (gb && gb.missingItems) || '',
+          notes: (pb && pb.notes) || (gb && gb.notes) || '',
+          workOrders: (job && Array.isArray(job.workOrders) && job.workOrders.length) ? job.workOrders : (() => {
+            if (!pb) return [];
+            const subs = Array.isArray(pb.subAssemblies) ? pb.subAssemblies : [];
+            const isAssy = s => /^(main\s*)?assembly$/i.test(s.name || '');
+            const allSubsDone = subs.filter(s => !s.na && !isAssy(s)).every(s => Boolean(s.completedDate));
+            return subs.filter(s => !s.na).map((s, idx) => ({
+              code: `${code}-${String(s.name || 'WO').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || (idx + 1)}`,
+              stage: s.name,
+              type: isAssy(s) ? 'Main Assembly' : 'Sub-Assembly',
+              tech: isAssy(s) ? ((pb.mainTechs || []).join(', ') || 'Unassigned') : ((pb.subTechs || []).join(', ') || 'Unassigned'),
+              prereq: isAssy(s) ? 'All Sub-Assemblies Complete' : 'None (Parallel)',
+              status: s.completedDate ? 'Completed' : 'In Progress',
+              completedCheckpoints: s.completedDate ? [0] : [],
+              checkpoints: [`${pb.qty || 1}x ${pb.type || 'Unit'} — ${s.name} (${s.hrs || 1}h est.)${isAssy(s) && !allSubsDone ? ' [Waiting on Sub-Assemblies]' : ''}`]
+            }));
+          })(),
+          bom: bom
+        };
+      };
 
       window.renderLandingPage = function () {
         const grid = document.getElementById('landingAutobotGrid');
@@ -5774,40 +5924,7 @@
       try { const rc = localStorage.getItem(TV_CFG_KEY); if (rc) tvCfg = { ...tvCfg, ...JSON.parse(rc) }; } catch (e) {}
       function saveTvCfg() { try { localStorage.setItem(TV_CFG_KEY, JSON.stringify(tvCfg)); } catch (e) {} }
 
-      let tvCurrentSlide = 0;
-      let tvAutoRotate = true;
-      let tvTimer = null;
-
-      function showTvSlide(idx) {
-        tvCurrentSlide = idx;
-        [0, 1, 2].forEach(i => {
-          const el = document.getElementById('tvSlide' + i);
-          if (el) el.classList.toggle('hidden', i !== idx);
-        });
-        document.querySelectorAll('.tv-slide-btn').forEach(b => {
-          const active = Number(b.getAttribute('data-tv-slide')) === idx;
-          b.className = active ? 'tv-slide-btn px-2.5 py-1 rounded bg-blue-600 text-white font-semibold' : 'tv-slide-btn px-2.5 py-1 rounded text-slate-300 hover:text-white';
-        });
-      }
-      document.querySelectorAll('.tv-slide-btn').forEach(b => b.addEventListener('click', () => showTvSlide(Number(b.getAttribute('data-tv-slide')))));
-
-      function startTvRotation() {
-        clearInterval(tvTimer);
-        if (tvAutoRotate) {
-          tvTimer = setInterval(() => {
-            const tvSecEl = document.getElementById('viewShopTv');
-            if (tvSecEl && !tvSecEl.classList.contains('hidden')) {
-              showTvSlide((tvCurrentSlide + 1) % 3);
-            }
-          }, 25000);
-        }
-      }
-      document.getElementById('tvAutoRotateBtn').addEventListener('click', (e) => {
-        tvAutoRotate = !tvAutoRotate;
-        e.target.textContent = tvAutoRotate ? '▶ Auto-Rotate: ON (25s)' : '⏸ Auto-Rotate: PAUSED';
-        startTvRotation();
-      });
-      let _tvZoomMode = 1.25;
+      let _tvZoomMode = 1.0;
       function applyTvZoom() {
         const tvEl = document.getElementById('viewShopTv');
         const btn = document.getElementById('tvZoomBtn');
@@ -5817,7 +5934,7 @@
       applyTvZoom();
       const tvZBtn = document.getElementById('tvZoomBtn');
       if (tvZBtn) tvZBtn.addEventListener('click', () => {
-        _tvZoomMode = _tvZoomMode === 1.25 ? 1.45 : (_tvZoomMode === 1.45 ? 1.0 : 1.25);
+        _tvZoomMode = _tvZoomMode === 1.0 ? 1.25 : (_tvZoomMode === 1.25 ? 1.45 : 1.0);
         applyTvZoom();
       });
       document.getElementById('tvFullscreenBtn').addEventListener('click', () => {
@@ -5918,15 +6035,75 @@
         }
         const stageNames = { 1: 'S1 Build List', 2: 'S2 Parts', 3: 'S3 Assembly', 4: 'S4 QA/QC', 5: 'S5 Packaging' };
 
-        document.getElementById('tvWeekBuildsList').innerHTML = active.slice(0, 10).map(b => {
+        let advisorAlertMap = {};
+        try { advisorAlertMap = JSON.parse(localStorage.getItem('prowl_advisor_alerts_v1') || '{}') || {}; } catch (e) {}
+
+        function getNextTaskForBuild(b) {
+          const subs = Array.isArray(b.subAssemblies) ? b.subAssemblies : [];
+          const isAssy = s => /^(main\s*)?assembly$/i.test(s.name || '');
+          const nextSub = subs.find(s => !s.na && !s.completedDate && !isAssy(s));
+          if (nextSub) return nextSub.name;
+          const assy = subs.find(s => !s.na && !s.completedDate && isAssy(s));
+          if (assy) return assy.name + (assy.progressPct ? ` (${assy.progressPct}%)` : '');
+          return (Number(b.pct) || 0) >= 100 ? 'Complete' : 'Check Stage';
+        }
+
+        function hasPendingPostDrill(b) {
+          const subs = Array.isArray(b.subAssemblies) ? b.subAssemblies : [];
+          return subs.some(s => /post\s*drill/i.test(s.name || '') && !s.na && !s.completedDate);
+        }
+
+        function hasAdvisorHint(b) {
+          if (advisorAlertMap && advisorAlertMap[b.id]) return true;
+          const noMain = !Array.isArray(b.mainTechs) || !b.mainTechs.length;
+          const noSub = !Array.isArray(b.subTechs) || !b.subTechs.length;
+          const late = b.orderDue && TODAY > b.orderDue && (Number(b.pct) || 0) < 100 && b.buildStatus !== 'Complete';
+          return noMain || noSub || late;
+        }
+
+        const prowlBtn = document.getElementById('tvJumpProwlBtn');
+        if (prowlBtn) {
+          const blocked = window.dtxCurrentUser && Array.isArray(window.dtxCurrentUser.blocked) && window.dtxCurrentUser.blocked.includes('viewProduction');
+          prowlBtn.classList.toggle('hidden', Boolean(blocked));
+        }
+
+        let _tvTechFilter = window._tvTechFilter || '';
+        const tfBar = document.getElementById('tvTechFilterBar');
+        if (tfBar) {
+          const pills = pTechs.map(tObj => {
+            const name = typeof tObj === 'string' ? tObj : tObj.name;
+            const col = (tObj && tObj.color) ? tObj.color : '#38bdf8';
+            const st = (tObj && tObj.status) ? tObj.status : 'In Shop';
+            const offArr = (tObj && Array.isArray(tObj.offDates)) ? tObj.offDates : [];
+            const isOff = st === 'Off Today' || offArr.includes(TODAY);
+            const isExt = st === 'External Job';
+            const stTag = isOff ? ' (Off)' : (isExt ? ' (Ext)' : '');
+            const act = _tvTechFilter === name;
+            return `<button type="button" data-tv-tf="${name}" class="px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${act ? 'bg-blue-600 border-blue-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-cyan-500'}"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${col}"></span>${name}<span class="text-[10px] ${isOff ? 'text-rose-300' : (isExt ? 'text-amber-300' : 'text-emerald-300')}">${stTag}</span></button>`;
+          }).join('');
+          tfBar.innerHTML = `<button type="button" data-tv-tf="" class="px-2.5 py-1 rounded-full text-xs font-bold border ${!_tvTechFilter ? 'bg-blue-600 border-blue-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-300'}">All Techs</button>` + pills;
+          tfBar.querySelectorAll('[data-tv-tf]').forEach(btn => btn.onclick = () => {
+            const val = btn.getAttribute('data-tv-tf');
+            window._tvTechFilter = (_tvTechFilter === val && val !== '') ? '' : val;
+            renderShopTv();
+          });
+        }
+        const tvShownBuilds = _tvTechFilter ? active.filter(b => (b.mainTechs || []).includes(_tvTechFilter) || (b.subTechs || []).includes(_tvTechFilter)) : active;
+
+        document.getElementById('tvWeekBuildsList').innerHTML = tvShownBuilds.slice(0, 12).map(b => {
           const prog = Number(b.pct) || 0;
           const mainT = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs.join(', ') : 'Unassigned';
           const subT = Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs.join(', ') : '—';
+          const nextTask = getNextTaskForBuild(b);
+          const needPost = hasPendingPostDrill(b);
+          const needBrain = hasAdvisorHint(b);
+          const lastLog = Array.isArray(b.activityLog) && b.activityLog.length ? b.activityLog[0] : null;
           return `
-            <div data-tv-prowl="${b.id}" class="p-3.5 rounded-xl bg-slate-950/70 border ${b.hasMissingParts ? 'border-amber-500/80' : 'border-slate-700'} hover:border-cyan-500 cursor-pointer flex items-center justify-between gap-3">
+            <div data-tv-build="${b.id}" class="p-3.5 rounded-xl bg-slate-950/70 border ${b.hasMissingParts ? 'border-amber-500/80' : 'border-slate-700'} hover:border-cyan-500 cursor-pointer flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-mono font-black text-white text-2xl">${b.hasMissingParts ? '<span class="dtx-blink text-amber-400 mr-1">⚠</span>' : ''}${b.buildCode || b.id}</span>
+                  ${needPost ? '<span class="px-2 py-0.5 rounded text-xs font-black bg-rose-950 text-rose-200 border border-rose-500/80" title="Post Drilling Pending"><span class="dtx-blink">🪧</span> POST DRILL</span>' : ''}
                   ${(() => {
                     const st = b.buildStatus || 'Queued';
                     const map = {
@@ -5945,19 +6122,21 @@
                   ${b.isPriority ? '<span class="px-2 py-0.5 rounded text-xs font-black bg-rose-950 text-rose-300 border border-rose-500/60">🔥 PRIORITY</span>' : ''}
                   ${b.includesInstall ? '<span class="px-2 py-0.5 rounded text-xs font-black bg-purple-950 text-purple-300 border border-purple-500/50">🔧 INSTALL</span>' : ''}
                   <span class="px-2 py-0.5 rounded text-xs font-extrabold bg-blue-950 text-cyan-300">${stageNames[b.stage] || ('S' + (b.stage || 1))}</span>
-                  ${b.hasMissingParts ? '<span class="px-2 py-0.5 rounded text-xs font-black bg-amber-950 text-amber-300 border border-amber-500/60"><span class="dtx-blink">⚠</span> MISSING PARTS</span>' : ''}
+                  ${b.hasMissingParts ? `<span class="px-2 py-0.5 rounded text-xs font-black bg-amber-950 text-amber-300 border border-amber-500/60"><span class="dtx-blink">⚠</span> PARTS${b.missingPartsEta ? ' • ETA ' + toDMY(b.missingPartsEta) : ''}</span>` : ''}
                   <span class="text-lg font-extrabold text-slate-100 truncate">${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}</span>
                 </div>
-                <div class="text-sm font-bold text-slate-300 font-mono mt-1">Start: ${toDMY(b.orderDate)} → Due: ${toDMY(b.orderDue)} (Ship Ref: ${toDMY(b.esd)}) • Main: ${mainT} | Sub: ${subT}</div>
+                <div class="text-sm font-bold text-slate-300 font-mono mt-1">Next Task: <span class="text-amber-300 font-black">${nextTask}</span> • Due: ${toDMY(b.orderDue)} • Main: ${mainT} | Sub: ${subT}</div>
+                ${lastLog ? `<div class="text-[11px] text-slate-400 mt-0.5">Last update: <span class="text-cyan-300 font-semibold">${lastLog.user}</span> — ${lastLog.action} (${new Date(lastLog.ts).toLocaleString()})</div>` : ''}
               </div>
               <div class="text-right shrink-0">
                 <div class="font-mono text-3xl font-black text-cyan-300">${prog}%</div>
+                <div class="text-[10px] text-cyan-400 font-bold mt-0.5">Tap to Update</div>
               </div>
             </div>
           `;
         }).join('') || '<div class="text-xs text-slate-500">No active builds in Prowl yet.</div>';
 
-        // Gas & Tech Summary (includes Install/Gas builds + Live Google Calendar Agenda)
+        // External Services & Tech Summary (Live Google Calendar Agenda)
         const gasBuilds = active.filter(b => (b.type || '').toLowerCase().includes('gas') || b.includesInstall);
         const todaySlots = gDayHours[TODAY] || {};
         let gasHtml = gasBuilds.map(b => `<div class="p-2 rounded-lg bg-orange-950/40 border border-orange-700/50 text-orange-200 font-semibold">${b.includesInstall ? '🔧 ' : '⛽ '}${b.buildCode} • ${b.customer} (${b.type})</div>`).join('');
@@ -5965,47 +6144,289 @@
           const hrs = Object.entries(todaySlots[tech]);
           if (hrs.length) gasHtml += `<div class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"><strong class="text-cyan-300">${tech}:</strong> ${hrs.map(([h, v]) => `${h} ${v.buildId}`).join(', ')}</div>`;
         });
-        const agendaUrl = (tvCfg.gcalUrl || 'https://calendar.google.com/calendar/embed?src=ei.department.calendar%40gmail.com&ctz=America%2FEdmonton&mode=WEEK').replace(/mode=WEEK/i, 'mode=AGENDA').replace(/mode=MONTH/i, 'mode=AGENDA');
+        const agendaUrl = (tvCfg.gcalUrl || 'https://calendar.google.com/calendar/embed?src=ei.department.calendar%40gmail.com&ctz=America%2FEdmonton&mode=AGENDA').replace(/mode=WEEK/i, 'mode=AGENDA').replace(/mode=MONTH/i, 'mode=AGENDA');
         const agendaSrc = agendaUrl.includes('mode=') ? agendaUrl : (agendaUrl + (agendaUrl.includes('?') ? '&' : '?') + 'mode=AGENDA');
-        gasHtml += `<div class="rounded-xl overflow-hidden border border-slate-700 bg-white mt-2" style="height:210px;"><iframe src="${agendaSrc}" style="border:0;width:118%;height:248px;transform:scale(0.847);transform-origin:0 0;" frameborder="0" scrolling="yes"></iframe></div>`;
+        gasHtml += `<div class="rounded-xl overflow-hidden border border-slate-700 bg-white mt-2" style="height:240px;"><iframe src="${agendaSrc}" style="border:0;width:118%;height:284px;transform:scale(0.847);transform-origin:0 0;" frameborder="0" scrolling="yes"></iframe></div>`;
         document.getElementById('tvGasSummaryList').innerHTML = gasHtml;
 
-        // Slide 1: Live TV Gantt Snapshot from Prowl
-        document.getElementById('tvGanttSnapshot').innerHTML = active.slice(0, 14).map(b => {
-          const prog = Number(b.pct) || 0;
-          return `
-            <div data-tv-prowl="${b.id}" class="flex items-center gap-3 p-2 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-cyan-500 cursor-pointer text-xs">
-              <div class="w-52 shrink-0 font-mono font-bold text-white truncate">${b.buildCode} <span class="font-sans font-normal text-slate-400">${b.customer || ''}</span></div>
-              <div class="flex-1 h-6 bg-slate-800 rounded overflow-hidden relative">
-                <div style="width:${Math.max(8, prog)}%" class="h-full ${b.hasMissingParts ? 'bg-amber-500' : 'bg-blue-600'}"></div>
-                <span class="absolute inset-0 px-2 flex items-center justify-between text-[11px] font-mono text-white"><span>${toDMY(b.orderDate)} → Due ${toDMY(b.orderDue)}</span><span>${stageNames[b.stage] || 'S1'} • ${prog}%</span></span>
-              </div>
-            </div>
-          `;
-        }).join('') || '<div class="text-xs text-slate-500">No active builds to display.</div>';
-
-        // Slide 2: Google Calendar Embed + Prowl Tech Workload
-        const gcalBox = document.getElementById('tvGcalContainer');
-        if (tvCfg.gcalUrl) {
-          let calSrc = tvCfg.gcalUrl.replace(/mode=WEEK/i, 'mode=AGENDA').replace(/mode=MONTH/i, 'mode=AGENDA');
-          if (!calSrc.includes('mode=')) calSrc += (calSrc.includes('?') ? '&' : '?') + 'mode=AGENDA';
-          gcalBox.innerHTML = `<div style="width:118%;height:610px;transform:scale(0.847);transform-origin:top left;"><iframe src="${calSrc}" style="border:0;width:100%;height:100%;" frameborder="0" scrolling="yes"></iframe></div>`;
-        } else {
-          gcalBox.innerHTML = '<div><p class="mb-2 text-slate-300 font-semibold">No External Services Calendar URL configured yet.</p><p class="text-slate-500">Click <strong>Configure URL</strong> above and paste your Google Calendar Embed link to display live external service bookings.</p></div>';
-        }
-        document.getElementById('tvTechDispatchList').innerHTML = pTechs.map(tObj => {
-          const tName = typeof tObj === 'string' ? tObj : tObj.name;
-          const assigned = active.filter(b => (b.mainTechs && b.mainTechs.includes(tName)) || (b.subTechs && b.subTechs.includes(tName)));
-          return `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"><span class="font-semibold text-white">${tName}</span><span class="font-mono text-cyan-300 text-right">${assigned.length ? assigned.map(x => x.buildCode).join(', ') : 'Available'}</span></div>`;
-        }).join('');
-
-        document.querySelectorAll('[data-tv-prowl]').forEach(el => el.addEventListener('click', () => {
-          if (typeof switchView === 'function') switchView('viewProduction');
+        document.querySelectorAll('[data-tv-build]').forEach(el => el.addEventListener('click', () => {
+          openTvBuildModal(el.getAttribute('data-tv-build'));
         }));
-        startTvRotation();
       };
 
-      document.getElementById('btnHeaderTv').addEventListener('click', () => { if (typeof switchView === 'function') switchView('viewShopTv'); });
+      let _tvActiveBuildId = null;
+      function saveProwlBuildsFromTv(pBuilds, logBuild) {
+        try {
+          const raw = JSON.stringify(pBuilds);
+          localStorage.setItem('prowl_builds_v1', raw);
+          window.dtxProwlStore = window.dtxProwlStore || {};
+          window.dtxProwlStore['prowl_builds_v1'] = raw;
+          if (typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true);
+          if (typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush(true);
+        } catch (e) {}
+      }
+      function recalcPctForTv(b) {
+        const subs = Array.isArray(b.subAssemblies) ? b.subAssemblies : [];
+        const app = subs.filter(s => !s.na);
+        if (!app.length) return Number(b.pct) || 0;
+        let totHrs = 0, doneHrs = 0;
+        app.forEach(s => {
+          const h = Number(s.hrs) || 1;
+          totHrs += h;
+          if (s.completedDate) doneHrs += h;
+          else if (/^(main\s*)?assembly$/i.test(s.name || '') && s.progressPct) doneHrs += h * (Number(s.progressPct) / 100);
+        });
+        return totHrs > 0 ? Math.min(100, Math.round((doneHrs / totHrs) * 100)) : 0;
+      }
+      let _tvVerifiedTech = null;
+      function isTvPinRequired() {
+        const isAdmin = window.dtxCurrentUser && window.dtxCurrentUser.role === 'admin';
+        return !isAdmin && Array.isArray(dtxTechPins) && dtxTechPins.length > 0;
+      }
+      function addTvBuildLog(b, actionText) {
+        if (!Array.isArray(b.activityLog)) b.activityLog = [];
+        const uname = _tvVerifiedTech || ((window.dtxCurrentUser && window.dtxCurrentUser.username) ? window.dtxCurrentUser.username : 'shop');
+        b.activityLog.unshift({ ts: new Date().toISOString(), user: uname, action: actionText });
+        if (b.activityLog.length > 50) b.activityLog = b.activityLog.slice(0, 50);
+      }
+      function openTvBuildModal(buildId) {
+        const pBuilds = getLiveProwlBuilds();
+        const b = pBuilds.find(x => x.id === buildId);
+        if (!b) return;
+        _tvActiveBuildId = buildId;
+        document.getElementById('tvTmTitle').textContent = `${b.buildCode || b.id} — ${b.customer || 'Build'}`;
+        document.getElementById('tvTmSubtitle').textContent = `${b.qty || 1}× ${b.type || ''} • Due: ${toDMY(b.orderDue)}`;
+        document.getElementById('tvTmStatus').value = b.buildStatus || 'Queued';
+        document.getElementById('tvTmNote').value = b.notes || '';
+        const subs = Array.isArray(b.subAssemblies) ? b.subAssemblies : [];
+        const isAssy = s => /^(main\s*)?assembly$/i.test(s.name || '');
+        const nextSub = subs.find(s => !s.na && !s.completedDate && !isAssy(s)) || subs.find(s => !s.na && !s.completedDate);
+        document.getElementById('tvTmNextTask').textContent = nextSub ? nextSub.name : 'All Tasks Complete';
+
+        const allNonAssyDone = subs.filter(s => !s.na && !isAssy(s)).every(s => Boolean(s.completedDate));
+        document.getElementById('tvTmTasksList').innerHTML = subs.map((s, idx) => {
+          if (s.na) return '';
+          const done = Boolean(s.completedDate);
+          const isPost = /post\s*drill/i.test(s.name || '');
+          const lockedAssy = isAssy(s) && !allNonAssyDone && !done;
+          return `
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${lockedAssy ? 'opacity-60 cursor-not-allowed bg-slate-950 border-slate-800 text-slate-400' : 'cursor-pointer'} ${done ? 'bg-emerald-950/50 border-emerald-600/60 text-emerald-200' : (isPost ? 'bg-rose-950/40 border-rose-500/70 text-rose-100' : (!lockedAssy ? 'bg-slate-950 border-slate-700 text-slate-200' : ''))}">
+              <span class="flex items-center gap-2 font-bold">
+                <input type="checkbox" data-tv-sub-idx="${idx}" ${done ? 'checked' : ''} ${lockedAssy ? 'data-prereq-lock="1" disabled' : ''} class="w-4 h-4 accent-emerald-500" />
+                <span>${isPost ? '🪧 ' : ''}${s.name}</span>
+              </span>
+              <span class="text-[10px] font-mono ${done ? 'text-emerald-300' : (lockedAssy ? 'text-amber-400' : 'text-slate-400')}">${done ? '✓ ' + toDMY(s.completedDate) : (lockedAssy ? '🔒 Finish Subs First' : 'Pending')}</span>
+            </label>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-tv-sub-idx]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const idx = Number(chk.getAttribute('data-tv-sub-idx'));
+            const liveBuilds = getLiveProwlBuilds();
+            const lb = liveBuilds.find(x => x.id === _tvActiveBuildId);
+            if (!lb || !lb.subAssemblies || !lb.subAssemblies[idx]) return;
+            const sub = lb.subAssemblies[idx];
+            if (chk.checked) {
+              sub.completedDate = TODAY;
+              addTvBuildLog(lb, `Completed "${sub.name}"`);
+            } else {
+              sub.completedDate = '';
+              addTvBuildLog(lb, `Reopened "${sub.name}"`);
+            }
+            lb.pct = recalcPctForTv(lb);
+            saveProwlBuildsFromTv(liveBuilds, lb);
+            renderShopTv();
+            openTvBuildModal(_tvActiveBuildId);
+          });
+        });
+
+        const logs = Array.isArray(b.activityLog) ? b.activityLog : [];
+        document.getElementById('tvTmLogList').innerHTML = logs.length ? logs.map(l =>
+          `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/70 last:border-0"><span><strong class="text-cyan-300">${l.user}</strong>: ${l.action}</span><span class="text-slate-500 font-mono shrink-0">${new Date(l.ts).toLocaleString()}</span></div>`
+        ).join('') : '<div class="text-slate-500">No activity logged on this build yet.</div>';
+
+        const docs = (typeof window.__dtxGetBuildDocs === 'function') ? window.__dtxGetBuildDocs(b.buildCode || b.id, b.type, b.quote) : { workOrders: [], bom: [], quoteRef: '—' };
+        const woEl = document.getElementById('tvTmTabWo');
+        if (woEl) {
+          woEl.innerHTML = docs.workOrders.length ? docs.workOrders.map(w => `
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-mono font-bold text-cyan-300">${w.code} — ${w.stage}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${w.status==='Completed'?'bg-emerald-950 text-emerald-300':'bg-amber-950 text-amber-300'}">${w.status || 'Queued'}</span>
+              </div>
+              <div class="text-[11px] text-slate-400">Tech: ${w.tech || '—'} • Prereq: ${w.prereq || 'None'}</div>
+              <ul class="space-y-1 text-[11px] text-slate-200 list-disc pl-4">
+                ${(w.checkpoints || []).map((cp, ci) => `<li class="${(w.completedCheckpoints||[]).includes(ci)?'line-through text-emerald-400':''}">${cp}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('') : '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">No detailed Work Order packet linked to ' + (b.buildCode || b.id) + ' yet. Sub-assemblies are listed in Tasks &amp; Log.</div>';
+        }
+        const bomEl = document.getElementById('tvTmTabBom');
+        if (bomEl) {
+          bomEl.innerHTML = docs.bom.length ? `
+            <div class="text-[11px] text-slate-400 mb-1">BOM Assembly: <strong class="text-cyan-300 font-mono">${docs.bomKey}</strong> (${docs.productType})</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-[11px]">
+                <thead class="bg-slate-950 text-slate-400 uppercase"><tr><th class="p-2">Lvl</th><th class="p-2">Part #</th><th class="p-2">Description</th><th class="p-2">Qty</th><th class="p-2">Supplier / P/N</th></tr></thead>
+                <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+                  ${docs.bom.map(r => `<tr><td class="p-2 font-mono text-slate-400">L${r.level}</td><td class="p-2 font-mono font-bold text-cyan-300">${r.pn}</td><td class="p-2 text-slate-100">${r.name}${r.note ? `<div class="text-[10px] text-slate-400">${r.note}</div>` : ''}</td><td class="p-2 font-mono font-bold text-white">${r.qty}</td><td class="p-2 text-slate-400">${r.supplier}<div class="font-mono text-[10px]">${r.supplierPn}</div></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">No BOM matched for product type: ' + (b.type || 'Unknown') + '</div>';
+        }
+        const qEl = document.getElementById('tvTmTabQuote');
+        if (qEl) {
+          qEl.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-400">Build #:</span><strong class="font-mono text-white">${docs.buildCode}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Quote #:</span><strong class="font-mono text-cyan-300">${docs.quoteRef}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Customer:</span><strong class="text-white">${docs.customer}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Product / Qty:</span><strong class="text-white">${docs.qty}× ${docs.productType}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Due Date:</span><strong class="font-mono text-amber-300">${docs.dueDate && docs.dueDate.includes('-') ? toDMY(docs.dueDate) : docs.dueDate}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Shipping Ref:</span><strong class="font-mono text-slate-200">${docs.shipRef && docs.shipRef.includes('-') ? toDMY(docs.shipRef) : docs.shipRef}</strong></div>
+              ${docs.missingParts ? `<div class="p-2 rounded bg-amber-950/50 border border-amber-600/60 text-amber-200"><strong>⚠ Missing Parts:</strong> ${docs.missingParts}</div>` : ''}
+              ${docs.notes ? `<div class="p-2 rounded bg-slate-900 border border-slate-700 text-slate-200"><strong>📝 Notes:</strong> ${docs.notes}</div>` : ''}
+            </div>
+          `;
+        }
+        function switchTvTmTab(tab) {
+          document.getElementById('tvTmTabTasks').classList.toggle('hidden', tab !== 'tasks');
+          document.getElementById('tvTmTabWo').classList.toggle('hidden', tab !== 'wo');
+          document.getElementById('tvTmTabBom').classList.toggle('hidden', tab !== 'bom');
+          document.getElementById('tvTmTabQuote').classList.toggle('hidden', tab !== 'quote');
+          document.querySelectorAll('.tv-tm-tab').forEach(btn => {
+            const act = btn.getAttribute('data-tv-tab') === tab;
+            btn.className = act ? 'tv-tm-tab px-3 py-1.5 rounded-t-lg font-bold bg-blue-600 text-white' : 'tv-tm-tab px-3 py-1.5 rounded-t-lg font-bold bg-slate-800 text-slate-300 hover:text-white';
+          });
+        }
+        let _activeTmTab = 'tasks';
+        const _origSwitch = switchTvTmTab;
+        switchTvTmTab = function(tab) { _activeTmTab = tab; _origSwitch(tab); };
+        document.querySelectorAll('.tv-tm-tab').forEach(btn => btn.onclick = () => switchTvTmTab(btn.getAttribute('data-tv-tab')));
+        function printTvDoc(mode) {
+          const area = document.getElementById('tvPrintDocArea');
+          if (!area) return;
+          const hdr = `<div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><div><h2 style="margin:0;font-size:18px;font-weight:800;">${b.buildCode || b.id} — ${b.customer || 'Build'}</h2><div style="font-size:12px;">${b.qty || 1}× ${b.type || ''} • Due: ${toDMY(b.orderDue)} • Printed ${new Date().toLocaleString()}</div></div><div style="font-size:12px;font-weight:700;">Fox Canada E&amp;I</div></div>`;
+          let bodyHtml = '';
+          if (mode === 'all') {
+            bodyHtml = `<h3 style="margin:10px 0 6px;">Quote &amp; Summary</h3>` + document.getElementById('tvTmTabQuote').innerHTML +
+              `<h3 style="margin:14px 0 6px;">Work Orders</h3>` + document.getElementById('tvTmTabWo').innerHTML +
+              `<h3 style="margin:14px 0 6px;">Bill of Materials (BOM)</h3>` + document.getElementById('tvTmTabBom').innerHTML;
+          } else if (_activeTmTab === 'wo') {
+            bodyHtml = `<h3>Work Orders</h3>` + document.getElementById('tvTmTabWo').innerHTML;
+          } else if (_activeTmTab === 'bom') {
+            bodyHtml = `<h3>Bill of Materials (BOM)</h3>` + document.getElementById('tvTmTabBom').innerHTML;
+          } else if (_activeTmTab === 'quote') {
+            bodyHtml = `<h3>Quote Details</h3>` + document.getElementById('tvTmTabQuote').innerHTML;
+          } else {
+            bodyHtml = `<h3>Tasks &amp; Activity Log</h3>` + document.getElementById('tvTmTabTasks').innerHTML;
+          }
+          area.innerHTML = hdr + bodyHtml;
+          document.body.classList.add('printing-tv-doc');
+          window.print();
+          setTimeout(() => document.body.classList.remove('printing-tv-doc'), 500);
+        }
+        document.getElementById('tvTmPrintTabBtn').onclick = () => printTvDoc('tab');
+        document.getElementById('tvTmPrintAllBtn').onclick = () => printTvDoc('all');
+        switchTvTmTab('tasks');
+        const needPin = isTvPinRequired() && !_tvVerifiedTech;
+        const pinBar = document.getElementById('tvTmPinBar');
+        const techBadge = document.getElementById('tvTmTechBadge');
+        if (pinBar) pinBar.classList.toggle('hidden', !needPin);
+        if (techBadge) {
+          techBadge.classList.toggle('hidden', needPin || !_tvVerifiedTech);
+          const bt = document.getElementById('tvTmTechBadgeText');
+          if (bt && _tvVerifiedTech) bt.textContent = '✓ Updating as Tech: ' + _tvVerifiedTech;
+        }
+        document.querySelectorAll('[data-tv-sub-idx]').forEach(el => { el.disabled = needPin || el.hasAttribute('data-prereq-lock'); });
+        const snEl = document.getElementById('tvTmSerial');
+        const q1El = document.getElementById('tvTmQc1');
+        const q2El = document.getElementById('tvTmQc2');
+        if (snEl) { snEl.value = b.serialNumber || ''; snEl.disabled = needPin; }
+        if (q1El) { q1El.checked = Boolean(b.qc1Pass); q1El.disabled = needPin; }
+        if (q2El) { q2El.checked = Boolean(b.qc2Pass); q2El.disabled = needPin; }
+        if (snEl) snEl.onchange = () => {
+          const liveBuilds = getLiveProwlBuilds();
+          const lb = liveBuilds.find(x => x.id === _tvActiveBuildId);
+          if (!lb) return;
+          lb.serialNumber = snEl.value.trim();
+          addTvBuildLog(lb, `Set Serial #: "${lb.serialNumber || '(cleared)'}"`);
+          saveProwlBuildsFromTv(liveBuilds, lb);
+          openTvBuildModal(_tvActiveBuildId);
+        };
+        if (q1El) q1El.onchange = () => {
+          const liveBuilds = getLiveProwlBuilds();
+          const lb = liveBuilds.find(x => x.id === _tvActiveBuildId);
+          if (!lb) return;
+          lb.qc1Pass = q1El.checked;
+          addTvBuildLog(lb, q1El.checked ? 'Signed off QC1 Passed' : 'Cleared QC1 sign-off');
+          saveProwlBuildsFromTv(liveBuilds, lb);
+          openTvBuildModal(_tvActiveBuildId);
+        };
+        if (q2El) q2El.onchange = () => {
+          const liveBuilds = getLiveProwlBuilds();
+          const lb = liveBuilds.find(x => x.id === _tvActiveBuildId);
+          if (!lb) return;
+          lb.qc2Pass = q2El.checked;
+          addTvBuildLog(lb, q2El.checked ? 'Signed off QC2 Passed' : 'Cleared QC2 sign-off');
+          saveProwlBuildsFromTv(liveBuilds, lb);
+          openTvBuildModal(_tvActiveBuildId);
+        };
+        const stSel = document.getElementById('tvTmStatus');
+        const ntInp = document.getElementById('tvTmNote');
+        const ntBtn = document.getElementById('tvTmSaveNoteBtn');
+        if (stSel) stSel.disabled = needPin;
+        if (ntInp) ntInp.disabled = needPin;
+        if (ntBtn) ntBtn.disabled = needPin;
+        const pinInput = document.getElementById('tvTmPinInput');
+        const pinErr = document.getElementById('tvTmPinErr');
+        if (pinErr) pinErr.classList.add('hidden');
+        if (pinInput) { pinInput.value = ''; if (needPin) setTimeout(() => pinInput.focus(), 60); }
+        const unlockBtn = document.getElementById('tvTmPinUnlockBtn');
+        if (unlockBtn) unlockBtn.onclick = () => {
+          const entered = (document.getElementById('tvTmPinInput').value || '').trim();
+          const hit = (dtxTechPins || []).find(t => String(t.pin) === entered);
+          if (!hit) {
+            if (pinErr) pinErr.classList.remove('hidden');
+            return;
+          }
+          _tvVerifiedTech = hit.name;
+          openTvBuildModal(_tvActiveBuildId);
+        };
+        const lockBtn = document.getElementById('tvTmLockPinBtn');
+        if (lockBtn) lockBtn.onclick = () => {
+          _tvVerifiedTech = null;
+          openTvBuildModal(_tvActiveBuildId);
+        };
+        document.getElementById('tvBuildTaskModal').classList.replace('hidden', 'flex');
+      }
+      document.getElementById('tvTmClose').addEventListener('click', () => { _tvVerifiedTech = null; document.getElementById('tvBuildTaskModal').classList.replace('flex', 'hidden'); });
+      document.getElementById('tvTmStatus').addEventListener('change', (e) => {
+        if (!_tvActiveBuildId) return;
+        const liveBuilds = getLiveProwlBuilds();
+        const lb = liveBuilds.find(x => x.id === _tvActiveBuildId);
+        if (!lb) return;
+        const oldSt = lb.buildStatus || 'Queued';
+        lb.buildStatus = e.target.value;
+        addTvBuildLog(lb, `Changed status from "${oldSt}" to "${lb.buildStatus}"`);
+        saveProwlBuildsFromTv(liveBuilds, lb);
+        renderShopTv();
+        openTvBuildModal(_tvActiveBuildId);
+      });
+      document.getElementById('tvTmSaveNoteBtn').addEventListener('click', () => {
+        if (!_tvActiveBuildId) return;
+        const liveBuilds = getLiveProwlBuilds();
+        const lb = liveBuilds.find(x => x.id === _tvActiveBuildId);
+        if (!lb) return;
+        lb.notes = document.getElementById('tvTmNote').value.trim();
+        addTvBuildLog(lb, `Updated note: "${lb.notes || '(cleared)'}"`);
+        saveProwlBuildsFromTv(liveBuilds, lb);
+        renderShopTv();
+        openTvBuildModal(_tvActiveBuildId);
+      });
+
       document.getElementById('tvJumpProwlBtn').addEventListener('click', () => { if (typeof switchView === 'function') switchView('viewProduction'); });
 
       // Safety Topic & Gmail Calendar Config Modal
@@ -6223,6 +6644,7 @@
               tvCfg,
               prowlStore: window.dtxProwlStore || {},
               users: (typeof dtxUsers !== 'undefined' ? dtxUsers : []),
+              techPins: (typeof dtxTechPins !== 'undefined' ? dtxTechPins : []),
               activeUsers: (typeof dtxActiveUsers !== 'undefined' ? dtxActiveUsers : []),
               siteDisabled: Boolean(window.__dtxSiteDisabled)
             })
@@ -6254,6 +6676,7 @@
           if (data && data.tvCfg) tvCfg = { ...tvCfg, ...data.tvCfg };
           if (data && data.prowlStore && !isBackgroundPoll) { window.dtxProwlStore = data.prowlStore; Object.keys(data.prowlStore).forEach(k => { try { localStorage.setItem(k, data.prowlStore[k]); } catch (e) {} }); if (typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true); }
           if (data && Array.isArray(data.users) && typeof dtxUsers !== 'undefined') { dtxUsers = data.users; saveDtxUsers(true); }
+          if (data && Array.isArray(data.techPins) && typeof dtxTechPins !== 'undefined') { dtxTechPins = data.techPins; saveDtxTechPins(true); }
           if (data && Array.isArray(data.activeUsers)) { dtxActiveUsers = data.activeUsers; renderActiveUsersBar(); }
           try {
             localStorage.setItem(G_KEY, JSON.stringify(gBuilds));
@@ -6430,6 +6853,13 @@ function doPost(e) {
 
       // COMPANY-WIDE AUTH, SHA-256 PASSWORD STORAGE & ROLE/MODULE PERMISSIONS
       const USERS_KEY = 'datatrax_users_v1';
+      const TECH_PINS_KEY = 'datatrax_tech_pins_v1';
+      let dtxTechPins = [];
+      try { const rtp = localStorage.getItem(TECH_PINS_KEY); if (rtp) dtxTechPins = JSON.parse(rtp) || []; } catch (e) {}
+      function saveDtxTechPins(skipCloud) {
+        try { localStorage.setItem(TECH_PINS_KEY, JSON.stringify(dtxTechPins)); } catch (e) {}
+        if (!skipCloud && typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush(true);
+      }
       const SESSION_KEY = 'datatrax_session_user_v1';
       const MODULES_FOR_ACL = [
         { view: 'viewProduction', label: 'PROWL (Gantt)' },
@@ -6636,7 +7066,39 @@ function doPost(e) {
       });
 
       // Admin User Manager
+      function renderTechPinsAdmin() {
+        const tpList = document.getElementById('tpList');
+        if (!tpList) return;
+        tpList.innerHTML = dtxTechPins.length ? dtxTechPins.map(t => `
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs">
+            <span class="font-bold text-white">${t.name}</span>
+            <span class="font-mono text-cyan-300">PIN: ••••</span>
+            <button type="button" data-del-tp="${t.name}" class="text-rose-400 hover:text-rose-200 font-bold">✕</button>
+          </div>
+        `).join('') : '<span class="text-[11px] text-slate-400">No Tech PINs set yet. Add each shop tech above.</span>';
+        tpList.querySelectorAll('[data-del-tp]').forEach(btn => btn.addEventListener('click', () => {
+          const nm = btn.getAttribute('data-del-tp');
+          dtxTechPins = dtxTechPins.filter(x => x.name !== nm);
+          saveDtxTechPins();
+          renderTechPinsAdmin();
+        }));
+      }
+      const tpAddBtn = document.getElementById('tpAddBtn');
+      if (tpAddBtn) tpAddBtn.addEventListener('click', () => {
+        const nm = document.getElementById('tpName').value.trim();
+        const pin = document.getElementById('tpPin').value.trim();
+        if (!nm || !pin) return;
+        const idx = dtxTechPins.findIndex(x => x.name.toLowerCase() === nm.toLowerCase());
+        if (idx >= 0) dtxTechPins[idx] = { name: nm, pin: pin };
+        else dtxTechPins.push({ name: nm, pin: pin });
+        document.getElementById('tpName').value = '';
+        document.getElementById('tpPin').value = '';
+        saveDtxTechPins();
+        renderTechPinsAdmin();
+      });
+
       function renderUserAdmin() {
+        renderTechPinsAdmin();
         const checks = document.getElementById('duBlockChecks');
         checks.innerHTML = MODULES_FOR_ACL.map(m => `<label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 cursor-pointer"><input type="checkbox" name="duBlockMod" value="${m.view}" /><span>${m.label}</span></label>`).join('');
         const list = document.getElementById('dtxUserList');
@@ -7378,16 +7840,23 @@ function doPost(e) {
 
 
   @media (max-width: 768px) {
+    .app { height: auto !important; min-height: 100vh; overflow-y: auto !important; }
     .topbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
-    .topbar-left, .topbar-actions { flex-wrap: wrap; gap: 6px; }
-    .toolbar { padding: 8px 12px; gap: 6px; flex-wrap: wrap; }
-    .toolbar-group { flex-wrap: wrap; width: 100%; }
-    .kpi-strip { flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
-    .kpi-card { min-width: 46%; flex: 1 1 46%; }
-    .workspace { flex-direction: column !important; overflow-y: auto !important; height: auto !important; }
-    .left-pane { width: 100% !important; max-height: 52vh; border-right: none !important; border-bottom: 2px solid var(--border-strong); }
+    .brand { flex-wrap: wrap; gap: 6px; }
+    .brand h1 { font-size: 13px; }
+    .top-actions { flex-wrap: wrap; gap: 6px; }
+    .kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; padding: 8px 10px !important; }
+    .kpi-card { padding: 8px 10px !important; flex-direction: column !important; align-items: flex-start !important; gap: 3px !important; min-width: 0 !important; }
+    .kpi-label { font-size: 10px !important; line-height: 1.2 !important; white-space: normal !important; }
+    .kpi-value { font-size: 18px !important; }
+    .toolbar { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
+    .toolbar-group { flex-wrap: wrap; width: 100%; gap: 6px; }
+    .toolbar-group .input, .toolbar-group .select { flex: 1 1 140px; min-width: 0; }
+    .workspace { flex-direction: column !important; overflow: visible !important; height: auto !important; }
+    .left-pane { width: 100% !important; max-height: 460px; border-right: none !important; border-bottom: 2px solid var(--border-strong); }
+    .sticky-col-0, .sticky-col-1, .sticky-col-2 { position: static !important; left: auto !important; box-shadow: none !important; }
     .splitter { display: none !important; }
-    .right-pane { width: 100% !important; min-height: 360px; }
+    .right-pane { width: 100% !important; min-height: 380px; }
     .form-grid { grid-template-columns: 1fr !important; }
     .form-group.span-2 { grid-column: span 1 !important; }
     .modal { width: 96vw !important; max-height: 92vh !important; }
@@ -7491,6 +7960,7 @@ function doPost(e) {
   .advisor-card.priority { border-left-color: #ef4444; }
   .advisor-card.tech { border-left-color: #0ea5e9; }
   .advisor-card.bundle { border-left-color: #8b5cf6; }
+  .advisor-card.anomaly { border-left-color: #f59e0b; }
   .advisor-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; }
   .advisor-card-msg { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
   .advisor-card-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -7919,10 +8389,12 @@ function doPost(e) {
     &lt;/div&gt;
     &lt;div class=&quot;top-actions&quot;&gt;
       &lt;button id=&quot;btnSyncNow&quot; class=&quot;btn btn-dark btn-sm&quot; style=&quot;display:none;&quot; onclick=&quot;syncFromAppsScript()&quot;&gt;↻ Sync Sheet&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-sm&quot; id=&quot;btnProwlUndo&quot; onclick=&quot;undoLastProwlAction()&quot; disabled title=&quot;Undo last change (Ctrl+Z)&quot;&gt;↩️ Undo&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openTechModal()&quot;&gt;👷 Techs&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openRatesModal()&quot;&gt;⚡ Product Rates&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openHolidayModal()&quot;&gt;🗓️ Holidays&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; id=&quot;btnAdvisor&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;🧠 Advisor &lt;span id=&quot;advisorCountBadge&quot; class=&quot;advisor-badge zero&quot;&gt;0&lt;/span&gt;&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openReportsModal()&quot;&gt;📊 Reports&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;printProwlSchedule()&quot;&gt;🖨️ Print Schedule&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;exportCSV()&quot;&gt;⬇ Export CSV&lt;/button&gt;
       &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;document.getElementById(&#x27;csvFileInput&#x27;).click()&quot;&gt;⬆ Import Salesforce / CSV&lt;/button&gt;
@@ -7944,13 +8416,36 @@ function doPost(e) {
         &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabPriority&quot; onclick=&quot;setAdvisorFilter(&#x27;priority&#x27;)&quot;&gt;🔥 Priorities&lt;/button&gt;
         &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabTech&quot; onclick=&quot;setAdvisorFilter(&#x27;tech&#x27;)&quot;&gt;👷 Techs&lt;/button&gt;
         &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabBundle&quot; onclick=&quot;setAdvisorFilter(&#x27;bundle&#x27;)&quot;&gt;📦 Bundles&lt;/button&gt;
+        &lt;button class=&quot;btn btn-xs&quot; id=&quot;advTabAnomaly&quot; onclick=&quot;setAdvisorFilter(&#x27;anomaly&#x27;)&quot;&gt;⚠️ Anomalies&lt;/button&gt;
       &lt;/div&gt;
-      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;Hide ✕&lt;/button&gt;
+      &lt;div style=&quot;display:flex;gap:6px;align-items:center;&quot;&gt;&lt;button class=&quot;btn btn-xs&quot; id=&quot;btnResetDismissedAdv&quot; style=&quot;display:none;&quot; onclick=&quot;resetDismissedAdvisor()&quot;&gt;Reset Dismissed&lt;/button&gt;&lt;button class=&quot;btn btn-xs&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;Hide ✕&lt;/button&gt;&lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;advisor-grid&quot; id=&quot;advisorGrid&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
 
   &lt;!-- Filter &amp; Timeline Controls --&gt;
+  &lt;!-- Tech Status &amp; Daily Load Strip --&gt;
+  &lt;section id=&quot;techRosterStrip&quot; style=&quot;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:11px;&quot;&gt;&lt;/section&gt;
+
+  &lt;!-- Bulk Actions Bar (shown when 1+ rows selected) --&gt;
+  &lt;section id=&quot;bulkActionBar&quot; style=&quot;display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 16px;background:#eff6ff;border-bottom:1px solid #bfdbfe;font-size:12px;&quot;&gt;
+    &lt;strong id=&quot;bulkSelCount&quot; style=&quot;color:#1e40af;&quot;&gt;0 selected&lt;/strong&gt;
+    &lt;select id=&quot;bulkStatusSel&quot; class=&quot;select&quot; style=&quot;height:28px;&quot;&gt;
+      &lt;option value=&quot;&quot;&gt;Set Status...&lt;/option&gt;
+      &lt;option value=&quot;Queued&quot;&gt;Queued&lt;/option&gt;
+      &lt;option value=&quot;Sub in progress&quot;&gt;Sub in progress&lt;/option&gt;
+      &lt;option value=&quot;Ready for MA&quot;&gt;Ready for MA&lt;/option&gt;
+      &lt;option value=&quot;MA in progress&quot;&gt;MA in progress&lt;/option&gt;
+      &lt;option value=&quot;Waiting&quot;&gt;Waiting&lt;/option&gt;
+      &lt;option value=&quot;On Hold&quot;&gt;On Hold&lt;/option&gt;
+      &lt;option value=&quot;Complete&quot;&gt;Complete&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;select id=&quot;bulkTechSel&quot; class=&quot;select&quot; style=&quot;height:28px;&quot;&gt;&lt;/select&gt;
+    &lt;button class=&quot;btn btn-xs btn-primary&quot; onclick=&quot;applyBulkActions()&quot;&gt;Apply&lt;/button&gt;
+    &lt;button class=&quot;btn btn-xs btn-danger&quot; onclick=&quot;bulkArchiveSelected()&quot;&gt;📦 Archive&lt;/button&gt;
+    &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;clearBulkSelection()&quot;&gt;Clear&lt;/button&gt;
+  &lt;/section&gt;
+
   &lt;section class=&quot;toolbar&quot;&gt;
     &lt;div class=&quot;toolbar-group&quot;&gt;
       &lt;input type=&quot;text&quot; id=&quot;searchInput&quot; class=&quot;input&quot; placeholder=&quot;Search EI-####, customer, notes...&quot; style=&quot;width:190px&quot; oninput=&quot;renderAll()&quot; /&gt;
@@ -8010,7 +8505,7 @@ function doPost(e) {
         &lt;table class=&quot;build-table&quot;&gt;
           &lt;thead&gt;
             &lt;tr&gt;
-              &lt;th class=&quot;sticky-col-0&quot;&gt;#&lt;/th&gt;
+              &lt;th class=&quot;sticky-col-0&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;chkSelectAllBuilds&quot; onchange=&quot;toggleSelectAllBuilds(this.checked)&quot; title=&quot;Select all visible builds&quot; /&gt;&lt;/th&gt;
               &lt;th class=&quot;sticky-col-1&quot;&gt;Build&lt;/th&gt;
               &lt;th class=&quot;sticky-col-2&quot;&gt;% Done&lt;/th&gt;
               &lt;th&gt;Customer&lt;/th&gt;
@@ -8170,7 +8665,10 @@ function doPost(e) {
           ⚠ Highlight Build: Missing Parts
         &lt;/label&gt;
         &lt;div id=&quot;modalMissingWrap&quot; style=&quot;display:none;margin-top:6px;&quot;&gt;
-          &lt;input type=&quot;text&quot; id=&quot;fMissingDetail&quot; class=&quot;input&quot; style=&quot;width:100%;&quot; placeholder=&quot;Detail missing parts (e.g., 2x 50W Solar Panels on backorder)...&quot; /&gt;
+          &lt;div style=&quot;display:flex;gap:6px;flex-wrap:wrap;&quot;&gt;
+            &lt;input type=&quot;text&quot; id=&quot;fMissingDetail&quot; class=&quot;input&quot; style=&quot;flex:1;min-width:180px;&quot; placeholder=&quot;Detail missing parts (e.g., 2x 50W Solar Panels on backorder)...&quot; /&gt;
+            &lt;input type=&quot;date&quot; id=&quot;fMissingEta&quot; class=&quot;input&quot; style=&quot;width:145px;&quot; title=&quot;Missing Parts ETA Date&quot; /&gt;
+          &lt;/div&gt;
         &lt;/div&gt;
       &lt;/div&gt;
 
@@ -8178,10 +8676,15 @@ function doPost(e) {
         &lt;label&gt;Production Notes&lt;/label&gt;
         &lt;textarea id=&quot;fNotes&quot; class=&quot;input&quot; rows=&quot;2&quot; placeholder=&quot;Special instructions, customer requests, hardware revisions...&quot;&gt;&lt;/textarea&gt;
       &lt;/div&gt;
+      &lt;div class=&quot;form-group&quot; id=&quot;modalActivityLogWrap&quot; style=&quot;display:none;&quot;&gt;
+        &lt;label&gt;📜 Blaster / Shop Activity Log&lt;/label&gt;
+        &lt;div id=&quot;modalActivityLogList&quot; style=&quot;max-height:110px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px;&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;modal-ftr&quot;&gt;
-      &lt;div style=&quot;display:flex;gap:6px;&quot;&gt;
+      &lt;div style=&quot;display:flex;gap:6px;flex-wrap:wrap;&quot;&gt;
         &lt;button type=&quot;button&quot; id=&quot;btnDeleteBuild&quot; class=&quot;btn btn-danger&quot; onclick=&quot;deleteCurrentBuild()&quot;&gt;Delete Build&lt;/button&gt;
+        &lt;button type=&quot;button&quot; id=&quot;btnProwlBuildDocs&quot; class=&quot;btn btn-dark&quot; onclick=&quot;openProwlDocsModal()&quot;&gt;📄 BOM / Quote / WO&lt;/button&gt;
         &lt;button type=&quot;button&quot; id=&quot;btnArchiveBuild&quot; class=&quot;btn&quot; style=&quot;display:none;background:#ecfdf5;border-color:#6ee7b7;color:#047857;&quot; onclick=&quot;toggleArchiveCurrentBuild()&quot;&gt;📦 Archive Build&lt;/button&gt;
       &lt;/div&gt;
       &lt;div style=&quot;display:flex;gap:8px;margin-left:auto;&quot;&gt;
@@ -8253,6 +8756,60 @@ function doPost(e) {
     &lt;/div&gt;
     &lt;div class=&quot;modal-ftr&quot;&gt;
       &lt;button class=&quot;btn btn-primary&quot; style=&quot;margin-left:auto;&quot; onclick=&quot;closeHolidayModal()&quot;&gt;Done&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Read-Only BOM / Quote / Work Orders Modal (Management View) --&gt;
+&lt;div id=&quot;prowlDocsModalBackdrop&quot; class=&quot;modal-backdrop&quot;&gt;
+  &lt;div class=&quot;modal&quot; style=&quot;max-width:740px;&quot;&gt;
+    &lt;div class=&quot;modal-hdr&quot;&gt;
+      &lt;h2 id=&quot;prowlDocsTitle&quot;&gt;📄 Build Reference — BOM, Quote &amp;amp; Work Orders&lt;/h2&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;closeProwlDocsModal()&quot;&gt;✕&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;modal-body&quot; id=&quot;prowlDocsBody&quot; style=&quot;max-height:72vh;overflow-y:auto;&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;modal-ftr&quot;&gt;
+      &lt;button class=&quot;btn btn-dark&quot; style=&quot;margin-left:auto;&quot; onclick=&quot;window.print()&quot;&gt;🖨️ Print&lt;/button&gt;&lt;button class=&quot;btn btn-primary&quot; onclick=&quot;closeProwlDocsModal()&quot;&gt;Close&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Activity &amp; Production Reports Modal --&gt;
+&lt;div id=&quot;reportModalBackdrop&quot; class=&quot;modal-backdrop&quot;&gt;
+  &lt;div class=&quot;modal&quot; style=&quot;max-width:960px;&quot;&gt;
+    &lt;div class=&quot;modal-hdr&quot;&gt;
+      &lt;h2&gt;📊 Tech &amp;amp; Production Activity Reports&lt;/h2&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;closeReportsModal()&quot;&gt;✕&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;modal-body&quot; style=&quot;max-height:76vh;overflow-y:auto;&quot;&gt;
+      &lt;div style=&quot;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;&quot;&gt;
+        &lt;button type=&quot;button&quot; class=&quot;btn btn-xs btn-primary&quot; onclick=&quot;setReportPreset(&#x27;thisWeek&#x27;)&quot;&gt;This Week&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; onclick=&quot;setReportPreset(&#x27;lastWeek&#x27;)&quot;&gt;Last Week&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; onclick=&quot;setReportPreset(&#x27;thisMonth&#x27;)&quot;&gt;This Month&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; onclick=&quot;setReportPreset(&#x27;lastMonth&#x27;)&quot;&gt;Last Month&lt;/button&gt;
+        &lt;span style=&quot;font-size:11px;color:var(--text-muted);margin-left:4px;&quot;&gt;From:&lt;/span&gt;
+        &lt;input type=&quot;date&quot; id=&quot;repFromDate&quot; class=&quot;input&quot; style=&quot;height:28px;font-size:11px;&quot; onchange=&quot;renderReportView()&quot; /&gt;
+        &lt;span style=&quot;font-size:11px;color:var(--text-muted);&quot;&gt;To:&lt;/span&gt;
+        &lt;input type=&quot;date&quot; id=&quot;repToDate&quot; class=&quot;input&quot; style=&quot;height:28px;font-size:11px;&quot; onchange=&quot;renderReportView()&quot; /&gt;
+      &lt;/div&gt;
+      &lt;div style=&quot;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:10px;&quot;&gt;
+        &lt;select id=&quot;repDept&quot; class=&quot;select&quot; onchange=&quot;renderReportView()&quot;&gt;
+          &lt;option value=&quot;ALL&quot;&gt;All Departments&lt;/option&gt;
+          &lt;option value=&quot;Sub-Assemblies&quot;&gt;Sub-Assemblies&lt;/option&gt;
+          &lt;option value=&quot;Main Assembly&quot;&gt;Main Assembly&lt;/option&gt;
+          &lt;option value=&quot;QC / Testing&quot;&gt;QC / Testing&lt;/option&gt;
+          &lt;option value=&quot;External / Install&quot;&gt;External / Install&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;select id=&quot;repTech&quot; class=&quot;select&quot; onchange=&quot;renderReportView()&quot;&gt;&lt;/select&gt;
+        &lt;select id=&quot;repBuild&quot; class=&quot;select&quot; onchange=&quot;renderReportView()&quot;&gt;&lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;repSummaryCards&quot; style=&quot;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px;&quot;&gt;&lt;/div&gt;
+      &lt;div id=&quot;repPrintableArea&quot; style=&quot;display:flex;flex-direction:column;gap:12px;&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;modal-ftr&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-dark&quot; onclick=&quot;exportReportCSV()&quot;&gt;⬇ Export Report CSV&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-dark&quot; onclick=&quot;printReportModal()&quot;&gt;🖨️ Print Report&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; style=&quot;margin-left:auto;&quot; onclick=&quot;closeReportsModal()&quot;&gt;Close&lt;/button&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
@@ -8446,6 +9003,9 @@ function doPost(e) {
   var advisorOpen = false;
   var advisorFilter = &quot;all&quot;;
   var latestSuggestions = [];
+  var dismissedAdvisor = {};
+  var undoStack = [];
+  var selectedBuildIds = {};
 
   // Date Helpers (Internal ISO YYYY-MM-DD, Display Metric DD-MM-YYYY)
   function todayISO() {
@@ -8743,6 +9303,11 @@ function doPost(e) {
       hasMissingParts: Boolean(b.hasMissingParts),
       missingPartsDetail: String(b.missingPartsDetail || &quot;&quot;),
       notes: String(b.notes || &quot;&quot;),
+      missingPartsEta: String(b.missingPartsEta || &quot;&quot;),
+      serialNumber: String(b.serialNumber || &quot;&quot;),
+      qc1Pass: Boolean(b.qc1Pass),
+      qc2Pass: Boolean(b.qc2Pass),
+      activityLog: Array.isArray(b.activityLog) ? b.activityLog : [],
       subAssemblies: subs
     };
     obj.pct = calcBuildAutoPct(obj);
@@ -8757,7 +9322,7 @@ function doPost(e) {
 
     try {
       var rawTechs = safeStorage.get(&quot;prowl_techs_v1&quot;);
-      techs = rawTechs ? JSON.parse(rawTechs) : DEFAULT_TECHS.slice();
+      techs = (rawTechs ? JSON.parse(rawTechs) : DEFAULT_TECHS.slice()).map(function(t) { return { name: t.name, color: t.color || &quot;#2563eb&quot;, status: t.status || &quot;In Shop&quot;, offDates: Array.isArray(t.offDates) ? t.offDates : [] }; });
     } catch (e) { techs = DEFAULT_TECHS.slice(); }
 
     try {
@@ -8765,6 +9330,11 @@ function doPost(e) {
       var parsed = rawBuilds ? JSON.parse(rawBuilds) : createSampleBuilds();
       builds = parsed.map(normalizeBuild);
     } catch (e) { builds = createSampleBuilds().map(normalizeBuild); }
+
+    try {
+      var rawDis = safeStorage.get(&quot;prowl_advisor_dismissed_v1&quot;);
+      dismissedAdvisor = rawDis ? JSON.parse(rawDis) : {};
+    } catch (e) { dismissedAdvisor = {}; }
 
     try {
       var rawHolidays = safeStorage.get(&quot;prowl_holidays_v1&quot;);
@@ -8783,11 +9353,37 @@ function doPost(e) {
     }
   }
 
-  function persistState() {
+  function pushUndoSnapshot() {
+    try {
+      undoStack.push(JSON.stringify(builds));
+      if (undoStack.length &gt; 25) undoStack.shift();
+      var uBtn = document.getElementById(&quot;btnProwlUndo&quot;);
+      if (uBtn) uBtn.disabled = undoStack.length === 0;
+    } catch (e) {}
+  }
+  window.undoLastProwlAction = function() {
+    if (!undoStack.length) return;
+    try {
+      builds = JSON.parse(undoStack.pop()).map(normalizeBuild);
+      var uBtn = document.getElementById(&quot;btnProwlUndo&quot;);
+      if (uBtn) uBtn.disabled = undoStack.length === 0;
+      persistState(true);
+      renderAll();
+    } catch (e) {}
+  };
+  document.addEventListener(&quot;keydown&quot;, function(e) {
+    if ((e.ctrlKey || e.metaKey) &amp;&amp; e.key.toLowerCase() === &quot;z&quot; &amp;&amp; !/input|textarea|select/i.test((e.target &amp;&amp; e.target.tagName) || &quot;&quot;)) {
+      if (undoStack.length) { e.preventDefault(); undoLastProwlAction(); }
+    }
+  });
+
+  function persistState(skipUndo) {
+    if (!skipUndo) pushUndoSnapshot();
     safeStorage.set(&quot;prowl_builds_v1&quot;, JSON.stringify(builds));
     safeStorage.set(&quot;prowl_techs_v1&quot;, JSON.stringify(techs));
     safeStorage.set(&quot;prowl_rates_v1&quot;, JSON.stringify(rates));
     safeStorage.set(&quot;prowl_holidays_v1&quot;, JSON.stringify(customHolidays));
+    safeStorage.set(&quot;prowl_advisor_dismissed_v1&quot;, JSON.stringify(dismissedAdvisor));
 
     if (isAppsScript) {
       updateStorageBadge(&quot;syncing&quot;);
@@ -8952,7 +9548,7 @@ function doPost(e) {
       }).join(&quot;&quot;);
 
       return &#x27;&lt;tr data-id=&quot;&#x27; + b.id + &#x27;&quot; class=&quot;&#x27; + (b.hasMissingParts ? &#x27;missing-parts-row&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&#x27; +
-        &#x27;&lt;td class=&quot;sticky-col-0&quot;&gt;&lt;span class=&quot;drag-grip&quot; title=&quot;Drag row up/down to reorder&quot; onmousedown=&quot;startRowReorder(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot;&gt;⋮⋮&lt;/span&gt;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td class=&quot;sticky-col-0&quot;&gt;&lt;div style=&quot;display:flex;align-items:center;gap:3px;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (selectedBuildIds[b.id] ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;toggleBuildSelect(\&#x27;&#x27; + b.id + &#x27;\&#x27;, this.checked)&quot; /&gt;&lt;span class=&quot;drag-grip&quot; title=&quot;Drag row up/down to reorder&quot; onmousedown=&quot;startRowReorder(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot;&gt;⋮⋮&lt;/span&gt;&lt;/div&gt;&lt;/td&gt;&#x27; +
         &#x27;&lt;td class=&quot;sticky-col-1&quot;&gt;&lt;span class=&quot;build-id-pill&quot; onclick=&quot;openBuildModal(\&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot;&gt;&#x27; + (b.hasMissingParts ? &#x27;&lt;span class=&quot;blink-attn&quot; title=&quot;Missing Parts&quot;&gt;⚠&lt;/span&gt; &#x27; : &#x27;&#x27;) + escapeHtml(b.buildCode) + &#x27;&lt;/span&gt;&#x27; + (b.isPriority ? &#x27;&lt;div style=&quot;font-size:9px;font-weight:800;color:#be123c;margin-top:2px;&quot;&gt;🔥 PRIORITY&lt;/div&gt;&#x27; : &#x27;&#x27;) + (b.includesInstall ? &#x27;&lt;div style=&quot;font-size:9px;font-weight:800;color:#6d28d9;margin-top:1px;&quot;&gt;🔧 INSTALL&lt;/div&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td class=&quot;sticky-col-2&quot;&gt;&#x27; +
           &#x27;&lt;div class=&quot;prog-cell&quot; title=&quot;Auto-calculated from completed Sub-Assemblies &amp; Stages (click Sub-Assy to check off)&quot; style=&quot;cursor:pointer;&quot; onclick=&quot;openSubAssyPopover(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot;&gt;&#x27; +
@@ -9165,7 +9761,11 @@ function doPost(e) {
             (b.subTechs || []).forEach(function(tn) { busyMap[tn] = true; });
           }
         });
-        idleTechs = checkTechNames.filter(function(tn) { return !busyMap[tn]; });
+        idleTechs = checkTechNames.filter(function(tn) {
+          var tObj = techs.find(function(x) { return x.name === tn; });
+          if (isTechOffOnDate(tObj, iso)) return false;
+          return !busyMap[tn];
+        });
         isIdleDay = idleTechs.length &gt; 0;
       }
       var cellTitle = holidayName || (isIdleDay ? &quot;Idle Tech(s): &quot; + idleTechs.join(&quot;, &quot;) : &quot;&quot;);
@@ -9268,9 +9868,108 @@ function doPost(e) {
     ganttBody.innerHTML = gridHtml + todayLineHtml + rowsHtml;
   }
 
+  function isTechOffOnDate(tObj, iso) {
+    if (!tObj) return false;
+    if (iso === todayISO() &amp;&amp; (tObj.status === &quot;Off Today&quot; || tObj.status === &quot;External Job&quot;)) return true;
+    return Array.isArray(tObj.offDates) &amp;&amp; tObj.offDates.indexOf(iso) &gt; -1;
+  }
+  function getTechDailyHours(techName, iso) {
+    var hrs = 0;
+    builds.forEach(function(b) {
+      if (b.archived || b.buildStatus === &quot;Complete&quot; || !b.orderDate) return;
+      var endIso = getBuildEndISO(b) || b.orderDate;
+      if (b.orderDate &lt;= iso &amp;&amp; iso &lt;= endIso) {
+        var assigned = (b.mainTechs || []).indexOf(techName) &gt; -1 || (b.subTechs || []).indexOf(techName) &gt; -1;
+        if (assigned) hrs += 4;
+      }
+    });
+    return hrs;
+  }
+  function renderTechRosterStrip() {
+    var el = document.getElementById(&quot;techRosterStrip&quot;);
+    if (!el) return;
+    var tIso = todayISO();
+    el.innerHTML = &#x27;&lt;strong style=&quot;color:var(--text-muted);text-transform:uppercase;font-size:10px;&quot;&gt;Techs Today:&lt;/strong&gt;&#x27; +
+      techs.map(function(t, idx) {
+        var st = t.status || &quot;In Shop&quot;;
+        var hrs = getTechDailyHours(t.name, tIso);
+        var isOff = st === &quot;Off Today&quot; || (Array.isArray(t.offDates) &amp;&amp; t.offDates.indexOf(tIso) &gt; -1);
+        var bg = isOff ? &quot;#fef2f2&quot; : (st === &quot;External Job&quot; ? &quot;#fffbeb&quot; : &quot;#f0fdf4&quot;);
+        var bd = isOff ? &quot;#fecaca&quot; : (st === &quot;External Job&quot; ? &quot;#fde68a&quot; : &quot;#bbf7d0&quot;);
+        return &#x27;&lt;div style=&quot;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:&#x27; + bg + &#x27;;border:1px solid &#x27; + bd + &#x27;;color:#0f172a;&quot;&gt;&#x27; +
+          &#x27;&lt;span style=&quot;width:9px;height:9px;border-radius:999px;background:&#x27; + escapeHtml(t.color || &quot;#2563eb&quot;) + &#x27;;display:inline-block;&quot;&gt;&lt;/span&gt;&#x27; +
+          &#x27;&lt;strong&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/strong&gt;&#x27; +
+          &#x27;&lt;span style=&quot;font-family:monospace;font-size:10px;color:#475569;&quot;&gt;&#x27; + hrs + &#x27;h&lt;/span&gt;&#x27; +
+          &#x27;&lt;select onchange=&quot;setTechStatusQuick(&#x27; + idx + &#x27;, this.value)&quot; style=&quot;font-size:10px;font-weight:700;border:none;background:transparent;cursor:pointer;color:#0f172a;&quot;&gt;&#x27; +
+            &#x27;&lt;option value=&quot;In Shop&quot;&#x27; + (st === &quot;In Shop&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🏢 In Shop&lt;/option&gt;&#x27; +
+            &#x27;&lt;option value=&quot;External Job&quot;&#x27; + (st === &quot;External Job&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🚐 External Job&lt;/option&gt;&#x27; +
+            &#x27;&lt;option value=&quot;Off Today&quot;&#x27; + (st === &quot;Off Today&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🏖️ Off Today&lt;/option&gt;&#x27; +
+          &#x27;&lt;/select&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27;;
+      }).join(&quot;&quot;);
+    var bTech = document.getElementById(&quot;bulkTechSel&quot;);
+    if (bTech &amp;&amp; !bTech.options.length) {
+      bTech.innerHTML = &#x27;&lt;option value=&quot;&quot;&gt;Assign Main Tech...&lt;/option&gt;&#x27; + techs.map(function(t) {
+        return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;;
+      }).join(&quot;&quot;);
+    }
+    var bBar = document.getElementById(&quot;bulkActionBar&quot;);
+    var selKeys = Object.keys(selectedBuildIds).filter(function(k) { return selectedBuildIds[k]; });
+    if (bBar) {
+      bBar.style.display = selKeys.length ? &quot;flex&quot; : &quot;none&quot;;
+      var cntEl = document.getElementById(&quot;bulkSelCount&quot;);
+      if (cntEl) cntEl.textContent = selKeys.length + &quot; selected&quot;;
+    }
+  }
+  window.setTechStatusQuick = function(idx, val) {
+    if (!techs[idx]) return;
+    techs[idx].status = val;
+    persistState();
+    renderAll();
+  };
+  window.toggleBuildSelect = function(id, checked) {
+    if (checked) selectedBuildIds[id] = true;
+    else delete selectedBuildIds[id];
+    renderTechRosterStrip();
+  };
+  window.toggleSelectAllBuilds = function(checked) {
+    selectedBuildIds = {};
+    if (checked) getFilteredBuilds().forEach(function(b) { selectedBuildIds[b.id] = true; });
+    renderAll();
+  };
+  window.clearBulkSelection = function() {
+    selectedBuildIds = {};
+    var sa = document.getElementById(&quot;chkSelectAllBuilds&quot;);
+    if (sa) sa.checked = false;
+    renderAll();
+  };
+  window.applyBulkActions = function() {
+    var st = document.getElementById(&quot;bulkStatusSel&quot;).value;
+    var tn = document.getElementById(&quot;bulkTechSel&quot;).value;
+    Object.keys(selectedBuildIds).forEach(function(id) {
+      if (!selectedBuildIds[id]) return;
+      var b = builds.find(function(x) { return x.id === id; });
+      if (!b) return;
+      if (st) b.buildStatus = st;
+      if (tn &amp;&amp; b.mainTechs.indexOf(tn) === -1) b.mainTechs.push(tn);
+    });
+    persistState();
+    clearBulkSelection();
+  };
+  window.bulkArchiveSelected = function() {
+    Object.keys(selectedBuildIds).forEach(function(id) {
+      if (!selectedBuildIds[id]) return;
+      var b = builds.find(function(x) { return x.id === id; });
+      if (b) b.archived = true;
+    });
+    persistState();
+    clearBulkSelection();
+  };
+
   function renderAll() {
     var visible = getFilteredBuilds();
     renderKPIs();
+    renderTechRosterStrip();
     renderAdvisor();
     renderTable(visible);
     renderGantt(visible);
@@ -9669,13 +10368,63 @@ function doPost(e) {
     if (inEl) inEl.checked = isEdit ? Boolean(b.includesInstall) : false;
     document.getElementById(&quot;fHasMissing&quot;).checked = isEdit ? b.hasMissingParts : false;
     document.getElementById(&quot;fMissingDetail&quot;).value = isEdit ? b.missingPartsDetail : &quot;&quot;;
+    if (document.getElementById(&quot;fMissingEta&quot;)) document.getElementById(&quot;fMissingEta&quot;).value = isEdit ? (b.missingPartsEta || &quot;&quot;) : &quot;&quot;;
     toggleModalMissingDetail();
     document.getElementById(&quot;fNotes&quot;).value = isEdit ? b.notes : &quot;&quot;;
+    var logWrap = document.getElementById(&quot;modalActivityLogWrap&quot;);
+    var logList = document.getElementById(&quot;modalActivityLogList&quot;);
+    if (logWrap &amp;&amp; logList) {
+      var logs = (isEdit &amp;&amp; Array.isArray(b.activityLog)) ? b.activityLog : [];
+      if (logs.length) {
+        logWrap.style.display = &quot;block&quot;;
+        logList.innerHTML = logs.map(function(l) {
+          return &#x27;&lt;div style=&quot;padding:3px 0;border-bottom:1px solid var(--border);&quot;&gt;&lt;strong&gt;&#x27; + escapeHtml(l.user || &quot;shop&quot;) + &#x27;&lt;/strong&gt;: &#x27; + escapeHtml(l.action || &quot;&quot;) + &#x27; &lt;span style=&quot;color:var(--text-muted);font-size:10px;&quot;&gt;(&#x27; + new Date(l.ts).toLocaleString() + &#x27;)&lt;/span&gt;&lt;/div&gt;&#x27;;
+        }).join(&quot;&quot;);
+      } else {
+        logWrap.style.display = &quot;none&quot;;
+      }
+    }
 
     renderModalStageStepper();
     renderModalTechPills();
     renderModalSubAssyList();
     document.getElementById(&quot;buildModalBackdrop&quot;).classList.add(&quot;open&quot;);
+  };
+
+  window.openProwlDocsModal = function() {
+    var code = (document.getElementById(&quot;fBuildCode&quot;).value || &quot;&quot;).trim();
+    var type = document.getElementById(&quot;fType&quot;).value;
+    var docs = (window.parent &amp;&amp; typeof window.parent.__dtxGetBuildDocs === &quot;function&quot;)
+      ? window.parent.__dtxGetBuildDocs(code, type, &quot;&quot;)
+      : null;
+    document.getElementById(&quot;prowlDocsTitle&quot;).textContent = &quot;📄 &quot; + (code || &quot;Build&quot;) + &quot; — BOM, Quote &amp; Work Orders&quot;;
+    var body = document.getElementById(&quot;prowlDocsBody&quot;);
+    if (!docs) {
+      body.innerHTML = &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);&quot;&gt;Open Prowl inside Datatrax to view linked BOM, Quote, and Work Order packets.&lt;/div&gt;&#x27;;
+    } else {
+      var qHtml = &#x27;&lt;div style=&quot;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font-size:12px;&quot;&gt;&#x27; +
+        &#x27;&lt;strong&gt;📄 Quote:&lt;/strong&gt; &#x27; + escapeHtml(docs.quoteRef) + &#x27; &amp;nbsp;|&amp;nbsp; &lt;strong&gt;Customer:&lt;/strong&gt; &#x27; + escapeHtml(docs.customer) +
+        &#x27; &amp;nbsp;|&amp;nbsp; &lt;strong&gt;Qty:&lt;/strong&gt; &#x27; + escapeHtml(docs.qty) + &#x27;× &#x27; + escapeHtml(docs.productType) +
+        (docs.missingParts ? &#x27;&lt;div style=&quot;color:#b45309;margin-top:4px;&quot;&gt;&lt;strong&gt;⚠ Missing Parts:&lt;/strong&gt; &#x27; + escapeHtml(docs.missingParts) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+      &#x27;&lt;/div&gt;&#x27;;
+      var woHtml = &#x27;&lt;h4 style=&quot;font-size:12px;font-weight:800;margin:8px 0 4px;&quot;&gt;📋 Work Orders (&#x27; + docs.workOrders.length + &#x27;)&lt;/h4&gt;&#x27; +
+        (docs.workOrders.length ? docs.workOrders.map(function(w) {
+          return &#x27;&lt;div style=&quot;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:12px;&quot;&gt;&#x27; +
+            &#x27;&lt;strong&gt;&#x27; + escapeHtml(w.code) + &#x27; — &#x27; + escapeHtml(w.stage) + &#x27;&lt;/strong&gt; (&#x27; + escapeHtml(w.status || &quot;Queued&quot;) + &#x27; • &#x27; + escapeHtml(w.tech || &quot;—&quot;) + &#x27;)&#x27; +
+            &#x27;&lt;ul style=&quot;margin:4px 0 0 18px;&quot;&gt;&#x27; + (w.checkpoints || []).map(function(cp) { return &#x27;&lt;li&gt;&#x27; + escapeHtml(cp) + &#x27;&lt;/li&gt;&#x27;; }).join(&quot;&quot;) + &#x27;&lt;/ul&gt;&#x27; +
+          &#x27;&lt;/div&gt;&#x27;;
+        }).join(&quot;&quot;) : &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);margin-bottom:8px;&quot;&gt;No Work Order packet linked to &#x27; + escapeHtml(code) + &#x27;.&lt;/div&gt;&#x27;);
+      var bomHtml = &#x27;&lt;h4 style=&quot;font-size:12px;font-weight:800;margin:8px 0 4px;&quot;&gt;📦 Bill of Materials (&#x27; + escapeHtml(docs.bomKey) + &#x27;)&lt;/h4&gt;&#x27; +
+        (docs.bom.length ? &#x27;&lt;table style=&quot;width:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;thead&gt;&lt;tr style=&quot;border-bottom:1px solid var(--border);text-align:left;&quot;&gt;&lt;th style=&quot;padding:4px;&quot;&gt;Lvl&lt;/th&gt;&lt;th style=&quot;padding:4px;&quot;&gt;Part #&lt;/th&gt;&lt;th style=&quot;padding:4px;&quot;&gt;Description&lt;/th&gt;&lt;th style=&quot;padding:4px;&quot;&gt;Qty&lt;/th&gt;&lt;th style=&quot;padding:4px;&quot;&gt;Supplier&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; +
+          docs.bom.map(function(r) {
+            return &#x27;&lt;tr style=&quot;border-bottom:1px solid var(--border);&quot;&gt;&lt;td style=&quot;padding:4px;&quot;&gt;L&#x27; + r.level + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:4px;font-family:monospace;font-weight:700;&quot;&gt;&#x27; + escapeHtml(r.pn) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:4px;&quot;&gt;&#x27; + escapeHtml(r.name) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:4px;font-weight:700;&quot;&gt;&#x27; + r.qty + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:4px;&quot;&gt;&#x27; + escapeHtml(r.supplier) + &#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+          }).join(&quot;&quot;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27; : &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);&quot;&gt;No BOM matched for &#x27; + escapeHtml(type) + &#x27;.&lt;/div&gt;&#x27;);
+      body.innerHTML = qHtml + woHtml + bomHtml;
+    }
+    document.getElementById(&quot;prowlDocsModalBackdrop&quot;).classList.add(&quot;open&quot;);
+  };
+  window.closeProwlDocsModal = function() {
+    document.getElementById(&quot;prowlDocsModalBackdrop&quot;).classList.remove(&quot;open&quot;);
   };
 
   window.closeBuildModal = function() {
@@ -9908,6 +10657,7 @@ function doPost(e) {
       pct: calcBuildAutoPct({ type: document.getElementById(&quot;fType&quot;).value, subAssemblies: modalSubAssys }),
       hasMissingParts: document.getElementById(&quot;fHasMissing&quot;).checked,
       missingPartsDetail: document.getElementById(&quot;fHasMissing&quot;).checked ? document.getElementById(&quot;fMissingDetail&quot;).value.trim() : &quot;&quot;,
+      missingPartsEta: (document.getElementById(&quot;fHasMissing&quot;).checked &amp;&amp; document.getElementById(&quot;fMissingEta&quot;)) ? document.getElementById(&quot;fMissingEta&quot;).value : &quot;&quot;,
       notes: document.getElementById(&quot;fNotes&quot;).value.trim(),
       subAssemblies: JSON.parse(JSON.stringify(modalSubAssys))
     };
@@ -9986,15 +10736,51 @@ function doPost(e) {
   function renderTechRoster() {
     document.getElementById(&quot;techRosterList&quot;).innerHTML = techs.map(function(t, idx) {
       var count = builds.filter(function(b) { return b.mainTechs.indexOf(t.name) &gt; -1 || b.subTechs.indexOf(t.name) &gt; -1; }).length;
-      return &#x27;&lt;div class=&quot;subassy-item&quot;&gt;&#x27; +
-        &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:8px;&quot;&gt;&#x27; +
-          &#x27;&lt;input type=&quot;color&quot; value=&quot;&#x27; + t.color + &#x27;&quot; onchange=&quot;updateTechColor(&#x27; + idx + &#x27;, this.value)&quot; style=&quot;width:28px;height:24px;border:none;cursor:pointer;&quot; /&gt;&#x27; +
-          &#x27;&lt;strong&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/strong&gt; &lt;span style=&quot;font-size:11px;color:var(--text-muted);&quot;&gt;(&#x27; + count + &#x27; builds)&lt;/span&gt;&#x27; +
+      var st = t.status || &quot;In Shop&quot;;
+      var offHtml = (t.offDates || []).map(function(od) {
+        return &#x27;&lt;span style=&quot;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:10px;font-weight:700;&quot;&gt;&#x27; + isoToMetric(od) + &#x27; &lt;button type=&quot;button&quot; onclick=&quot;removeTechOffDate(&#x27; + idx + &#x27;, \&#x27;&#x27; + od + &#x27;\&#x27;)&quot; style=&quot;border:none;background:none;color:#991b1b;cursor:pointer;font-weight:800;&quot;&gt;×&lt;/button&gt;&lt;/span&gt;&#x27;;
+      }).join(&quot; &quot;);
+      return &#x27;&lt;div class=&quot;subassy-item&quot; style=&quot;flex-direction:column;align-items:stretch;gap:6px;&quot;&gt;&#x27; +
+        &#x27;&lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;&quot;&gt;&#x27; +
+          &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:8px;&quot;&gt;&#x27; +
+            &#x27;&lt;input type=&quot;color&quot; value=&quot;&#x27; + t.color + &#x27;&quot; onchange=&quot;updateTechColor(&#x27; + idx + &#x27;, this.value)&quot; style=&quot;width:28px;height:24px;border:none;cursor:pointer;&quot; /&gt;&#x27; +
+            &#x27;&lt;strong&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/strong&gt; &lt;span style=&quot;font-size:11px;color:var(--text-muted);&quot;&gt;(&#x27; + count + &#x27; builds)&lt;/span&gt;&#x27; +
+          &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:6px;&quot;&gt;&#x27; +
+            &#x27;&lt;select class=&quot;select&quot; style=&quot;height:26px;font-size:11px;&quot; onchange=&quot;setTechStatusQuick(&#x27; + idx + &#x27;, this.value);renderTechRoster();&quot;&gt;&#x27; +
+              &#x27;&lt;option value=&quot;In Shop&quot;&#x27; + (st === &quot;In Shop&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🏢 In Shop&lt;/option&gt;&#x27; +
+              &#x27;&lt;option value=&quot;External Job&quot;&#x27; + (st === &quot;External Job&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🚐 External Job&lt;/option&gt;&#x27; +
+              &#x27;&lt;option value=&quot;Off Today&quot;&#x27; + (st === &quot;Off Today&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🏖️ Off Today&lt;/option&gt;&#x27; +
+            &#x27;&lt;/select&gt;&#x27; +
+            &#x27;&lt;button class=&quot;btn btn-xs btn-danger&quot; onclick=&quot;removeTech(&#x27; + idx + &#x27;)&quot;&gt;Remove&lt;/button&gt;&#x27; +
+          &#x27;&lt;/div&gt;&#x27; +
         &#x27;&lt;/div&gt;&#x27; +
-        &#x27;&lt;button class=&quot;btn btn-xs btn-danger&quot; onclick=&quot;removeTech(&#x27; + idx + &#x27;)&quot;&gt;Remove&lt;/button&gt;&#x27; +
+        &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;&quot;&gt;&#x27; +
+          &#x27;&lt;span style=&quot;color:var(--text-muted);&quot;&gt;Off Dates:&lt;/span&gt;&#x27; +
+          &#x27;&lt;input type=&quot;date&quot; id=&quot;techOffInp_&#x27; + idx + &#x27;&quot; class=&quot;input&quot; style=&quot;height:24px;font-size:11px;width:130px;&quot; /&gt;&#x27; +
+          &#x27;&lt;button type=&quot;button&quot; class=&quot;btn btn-xs&quot; onclick=&quot;addTechOffDate(&#x27; + idx + &#x27;)&quot;&gt;+ Off Day&lt;/button&gt;&#x27; +
+          offHtml +
+        &#x27;&lt;/div&gt;&#x27; +
       &#x27;&lt;/div&gt;&#x27;;
     }).join(&quot;&quot;);
   }
+  window.addTechOffDate = function(idx) {
+    var inp = document.getElementById(&quot;techOffInp_&quot; + idx);
+    if (!inp || !inp.value || !techs[idx]) return;
+    if (!Array.isArray(techs[idx].offDates)) techs[idx].offDates = [];
+    if (techs[idx].offDates.indexOf(inp.value) === -1) techs[idx].offDates.push(inp.value);
+    techs[idx].offDates.sort();
+    persistState();
+    renderTechRoster();
+    renderAll();
+  };
+  window.removeTechOffDate = function(idx, iso) {
+    if (!techs[idx] || !Array.isArray(techs[idx].offDates)) return;
+    techs[idx].offDates = techs[idx].offDates.filter(function(d) { return d !== iso; });
+    persistState();
+    renderTechRoster();
+    renderAll();
+  };
   window.addTech = function() {
     var name = document.getElementById(&quot;newTechName&quot;).value.trim();
     var color = document.getElementById(&quot;newTechColor&quot;).value;
@@ -10162,7 +10948,29 @@ function doPost(e) {
         }
       }
 
-      // 2. Tech Assignment &amp; Load Rebalancing
+      // 2. Tech Assignment, Availability &amp; Load Rebalancing
+      if (b.orderDate &amp;&amp; winEnd) {
+        (b.mainTechs || []).concat(b.subTechs || []).forEach(function(tn) {
+          var tObj = techs.find(function(x) { return x.name === tn; });
+          if (!tObj) return;
+          var offHit = (tObj.status === &quot;Off Today&quot; || tObj.status === &quot;External Job&quot;) &amp;&amp; b.orderDate &lt;= todayISO() &amp;&amp; todayISO() &lt;= winEnd;
+          var dateOff = (tObj.offDates || []).find(function(od) { return b.orderDate &lt;= od &amp;&amp; od &lt;= winEnd; });
+          if (offHit || dateOff) {
+            var avail = mainPool.find(function(cand) {
+              var cObj = techs.find(function(x) { return x.name === cand; });
+              return cand !== tn &amp;&amp; cObj &amp;&amp; (cObj.status || &quot;In Shop&quot;) === &quot;In Shop&quot; &amp;&amp; !isTechOffOnDate(cObj, dateOff || todayISO());
+            });
+            list.push({
+              cat: &quot;tech&quot;,
+              title: &quot;🚨 Tech Unavailable: &quot; + tn + &quot; (&quot; + b.buildCode + &quot;)&quot;,
+              msg: tn + &quot; is &quot; + (offHit ? tObj.status : (&quot;off on &quot; + isoToMetric(dateOff))) + &quot; while assigned to &quot; + b.buildCode + &quot;.&quot;,
+              btnLabel: avail ? (&quot;Reassign → &quot; + avail) : &quot;Inspect&quot;,
+              action: avail ? (&quot;applyAdvisorSwapTech(&#x27;&quot; + b.id + &quot;&#x27;, &#x27;&quot; + escapeHtml(tn) + &quot;&#x27;, &#x27;&quot; + escapeHtml(avail) + &quot;&#x27;)&quot;) : (&quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;),
+              buildId: b.id
+            });
+          }
+        });
+      }
       if (b.orderDate &amp;&amp; winEnd) {
         if ((!b.mainTechs || !b.mainTechs.length) &amp;&amp; mainPool.length) {
           var bestMain = mainPool[0];
@@ -10249,11 +11057,143 @@ function doPost(e) {
       }
     });
 
+    // 4. Input &amp; Schedule Anomaly Detection
+    var codeCounts = {};
+    builds.forEach(function(b) {
+      if (b.archived) return;
+      var c = String(b.buildCode || &quot;&quot;).trim().toUpperCase();
+      if (c) codeCounts[c] = (codeCounts[c] || 0) + 1;
+    });
+
+    active.forEach(function(b) {
+      var code = String(b.buildCode || &quot;&quot;).trim().toUpperCase();
+      var estEnd = getBuildEndISO(b);
+
+      if (code &amp;&amp; codeCounts[code] &gt; 1) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Duplicate Build #: &quot; + b.buildCode,
+          msg: &quot;Build # &quot; + b.buildCode + &quot; appears &quot; + codeCounts[code] + &quot; times in active builds.&quot;,
+          btnLabel: &quot;Inspect&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+      if (!b.orderDate || !b.orderDue) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Missing Date: &quot; + b.buildCode,
+          msg: (!b.orderDate ? &quot;Start Date is missing. &quot; : &quot;&quot;) + (!b.orderDue ? &quot;Due Date (All Stages) is missing.&quot; : &quot;&quot;),
+          btnLabel: &quot;Fix Dates&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+      if (b.orderDate &amp;&amp; b.orderDue &amp;&amp; b.orderDue &lt; b.orderDate) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Due Before Start: &quot; + b.buildCode,
+          msg: &quot;Due Date (&quot; + isoToMetric(b.orderDue) + &quot;) is earlier than Start Date (&quot; + isoToMetric(b.orderDate) + &quot;).&quot;,
+          btnLabel: &quot;Inspect&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+      if (b.orderDate &amp;&amp; isNonWorkDay(parseISODate(b.orderDate))) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Non-Workday Start: &quot; + b.buildCode,
+          msg: &quot;Start Date (&quot; + isoToMetric(b.orderDate) + &quot;) falls on a weekend or shop holiday.&quot;,
+          btnLabel: &quot;Snap to Workday&quot;,
+          action: &quot;applyAdvisorSnapWorkday(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+      if (b.esd &amp;&amp; b.orderDate &amp;&amp; b.esd &lt; b.orderDate) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Ship Date Before Start: &quot; + b.buildCode,
+          msg: &quot;Shipping Date Ref (&quot; + isoToMetric(b.esd) + &quot;) is earlier than Start Date (&quot; + isoToMetric(b.orderDate) + &quot;).&quot;,
+          btnLabel: &quot;Inspect&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      } else if (b.esd &amp;&amp; estEnd &amp;&amp; estEnd &gt; b.esd) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Finish Past Ship Ref: &quot; + b.buildCode,
+          msg: &quot;Scheduled finish (&quot; + isoToMetric(estEnd) + &quot;) is after Shipping Date Ref (&quot; + isoToMetric(b.esd) + &quot;).&quot;,
+          btnLabel: &quot;Inspect&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+      if (!b.qty || Number(b.qty) &lt;= 0) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Invalid Qty: &quot; + b.buildCode,
+          msg: &quot;Quantity is &quot; + (b.qty || 0) + &quot;. Set a valid unit count.&quot;,
+          btnLabel: &quot;Fix Qty&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+      if ((b.pct || 0) &gt;= 100 &amp;&amp; b.buildStatus !== &quot;Complete&quot;) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Status Mismatch: &quot; + b.buildCode,
+          msg: &quot;Build is 100% complete but status is still &#x27;&quot; + (b.buildStatus || &quot;Queued&quot;) + &quot;&#x27;.&quot;,
+          btnLabel: &quot;Mark Complete&quot;,
+          action: &quot;applyAdvisorStatus(&#x27;&quot; + b.id + &quot;&#x27;, &#x27;Complete&#x27;)&quot;,
+          buildId: b.id
+        });
+      } else if (b.buildStatus === &quot;Ready for MA&quot;) {
+        var openSubs = (b.subAssemblies || []).filter(function(s) { return !s.na &amp;&amp; !s.completedDate &amp;&amp; !/^(main\s*)?assembly$/i.test(s.name); });
+        if (openSubs.length &gt; 0) {
+          list.push({
+            cat: &quot;anomaly&quot;,
+            title: &quot;⚠️ Premature Ready for MA: &quot; + b.buildCode,
+            msg: &quot;Status is &#x27;Ready for MA&#x27; but &quot; + openSubs.length + &quot; sub-assembl&quot; + (openSubs.length === 1 ? &quot;y is&quot; : &quot;ies are&quot;) + &quot; still pending.&quot;,
+            btnLabel: &quot;Set Sub in progress&quot;,
+            action: &quot;applyAdvisorStatus(&#x27;&quot; + b.id + &quot;&#x27;, &#x27;Sub in progress&#x27;)&quot;,
+            buildId: b.id
+          });
+        }
+      }
+      if (b.hasMissingParts &amp;&amp; !String(b.missingPartsDetail || &quot;&quot;).trim()) {
+        list.push({
+          cat: &quot;anomaly&quot;,
+          title: &quot;⚠️ Missing Parts Unlisted: &quot; + b.buildCode,
+          msg: &quot;Flagged as Missing Parts with no part details entered.&quot;,
+          btnLabel: &quot;Add Details&quot;,
+          action: &quot;openBuildModal(&#x27;&quot; + b.id + &quot;&#x27;)&quot;,
+          buildId: b.id
+        });
+      }
+    });
+
     return list;
   }
 
+  function getSuggestionKey(s) {
+    return s.cat + &quot;|&quot; + s.buildId + &quot;|&quot; + s.title;
+  }
+
   function renderAdvisor() {
-    latestSuggestions = computeAdvisorSuggestions();
+    var allSugg = computeAdvisorSuggestions();
+    latestSuggestions = allSugg.filter(function(s) { return !dismissedAdvisor[getSuggestionKey(s)]; });
+
+    var alertMap = {};
+    latestSuggestions.forEach(function(s) { if (s.buildId) alertMap[s.buildId] = true; });
+    safeStorage.set(&quot;prowl_advisor_alerts_v1&quot;, JSON.stringify(alertMap));
+
+    var disCount = Object.keys(dismissedAdvisor || {}).length;
+    var rstBtn = document.getElementById(&quot;btnResetDismissedAdv&quot;);
+    if (rstBtn) {
+      rstBtn.style.display = disCount &gt; 0 ? &quot;inline-flex&quot; : &quot;none&quot;;
+      rstBtn.textContent = &quot;Reset Dismissed (&quot; + disCount + &quot;)&quot;;
+    }
+
     var badge = document.getElementById(&quot;advisorCountBadge&quot;);
     if (badge) {
       badge.textContent = String(latestSuggestions.length);
@@ -10267,20 +11207,33 @@ function doPost(e) {
     });
     var grid = document.getElementById(&quot;advisorGrid&quot;);
     if (!shown.length) {
-      grid.innerHTML = &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);padding:4px 0;&quot;&gt;✅ No suggestions in this category — schedule looks balanced.&lt;/div&gt;&#x27;;
+      grid.innerHTML = &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);padding:4px 0;&quot;&gt;✅ No active suggestions in this category.&lt;/div&gt;&#x27;;
       return;
     }
     grid.innerHTML = shown.map(function(s) {
+      var k = escapeHtml(getSuggestionKey(s)).replace(/&#x27;/g, &quot;\&#x27;&quot;);
       return &#x27;&lt;div class=&quot;advisor-card &#x27; + s.cat + &#x27;&quot;&gt;&#x27; +
         &#x27;&lt;div class=&quot;advisor-card-top&quot;&gt;&lt;span&gt;&#x27; + escapeHtml(s.title) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; +
         &#x27;&lt;div class=&quot;advisor-card-msg&quot;&gt;&#x27; + escapeHtml(s.msg) + &#x27;&lt;/div&gt;&#x27; +
         &#x27;&lt;div class=&quot;advisor-card-actions&quot;&gt;&#x27; +
           &#x27;&lt;button class=&quot;btn btn-xs btn-primary&quot; onclick=&quot;&#x27; + s.action + &#x27;&quot;&gt;&#x27; + escapeHtml(s.btnLabel) + &#x27;&lt;/button&gt;&#x27; +
           &#x27;&lt;button class=&quot;btn btn-xs&quot; onclick=&quot;openBuildModal(\&#x27;&#x27; + s.buildId + &#x27;\&#x27;)&quot;&gt;Inspect&lt;/button&gt;&#x27; +
+          &#x27;&lt;button class=&quot;btn btn-xs&quot; style=&quot;margin-left:auto;&quot; onclick=&quot;dismissAdvisorSuggestion(\&#x27;&#x27; + k + &#x27;\&#x27;)&quot;&gt;Dismiss&lt;/button&gt;&#x27; +
         &#x27;&lt;/div&gt;&#x27; +
       &#x27;&lt;/div&gt;&#x27;;
     }).join(&quot;&quot;);
   }
+
+  window.dismissAdvisorSuggestion = function(key) {
+    dismissedAdvisor[key] = true;
+    persistState();
+    renderAdvisor();
+  };
+  window.resetDismissedAdvisor = function() {
+    dismissedAdvisor = {};
+    persistState();
+    renderAdvisor();
+  };
 
   window.toggleAdvisorDrawer = function() {
     advisorOpen = !advisorOpen;
@@ -10314,6 +11267,20 @@ function doPost(e) {
     persistState();
     renderAll();
   };
+  window.applyAdvisorSnapWorkday = function(buildId) {
+    var b = builds.find(function(x) { return x.id === buildId; });
+    if (!b || !b.orderDate) return;
+    b.orderDate = addBusinessDaysISO(b.orderDate, 1);
+    persistState();
+    renderAll();
+  };
+  window.applyAdvisorStatus = function(buildId, st) {
+    var b = builds.find(function(x) { return x.id === buildId; });
+    if (!b) return;
+    b.buildStatus = st;
+    persistState();
+    renderAll();
+  };
   window.applyAdvisorBundle = function(id1, id2) {
     var b1 = builds.find(function(x) { return x.id === id1; });
     var b2 = builds.find(function(x) { return x.id === id2; });
@@ -10328,6 +11295,222 @@ function doPost(e) {
     }
     persistState();
     renderAll();
+  };
+
+  // Tech &amp; Production Activity Reports (Weekly / Monthly by Dept, Dates, Techs, Builds)
+  var lastReportRows = [];
+
+  function classifyDept(taskName, b) {
+    var n = String(taskName || &quot;&quot;).toLowerCase();
+    if (/qc|quality|serial/i.test(n)) return &quot;QC / Testing&quot;;
+    if (/^(main\s*)?assembly$/i.test(n)) return &quot;Main Assembly&quot;;
+    if (/install|external/i.test(n) || (b &amp;&amp; b.includesInstall &amp;&amp; /status|note/i.test(n))) return &quot;External / Install&quot;;
+    return &quot;Sub-Assemblies&quot;;
+  }
+
+  window.setReportPreset = function(preset) {
+    var now = new Date();
+    var fromD, toD;
+    if (preset === &quot;thisWeek&quot; || preset === &quot;lastWeek&quot;) {
+      var day = now.getDay();
+      var diffMon = (day === 0 ? -6 : 1 - day);
+      fromD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffMon + (preset === &quot;lastWeek&quot; ? -7 : 0));
+      toD = new Date(fromD.getFullYear(), fromD.getMonth(), fromD.getDate() + 6);
+    } else if (preset === &quot;thisMonth&quot;) {
+      fromD = new Date(now.getFullYear(), now.getMonth(), 1);
+      toD = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    } else {
+      fromD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      toD = new Date(now.getFullYear(), now.getMonth(), 0);
+    }
+    document.getElementById(&quot;repFromDate&quot;).value = toISODate(fromD);
+    document.getElementById(&quot;repToDate&quot;).value = toISODate(toD);
+    renderReportView();
+  };
+
+  window.openReportsModal = function() {
+    var techSel = document.getElementById(&quot;repTech&quot;);
+    if (techSel) {
+      techSel.innerHTML = &#x27;&lt;option value=&quot;ALL&quot;&gt;All Techs&lt;/option&gt;&#x27; + techs.map(function(t) {
+        return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;;
+      }).join(&quot;&quot;);
+    }
+    var bSel = document.getElementById(&quot;repBuild&quot;);
+    if (bSel) {
+      bSel.innerHTML = &#x27;&lt;option value=&quot;ALL&quot;&gt;All Builds&lt;/option&gt;&#x27; + builds.map(function(b) {
+        return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(b.buildCode) + &#x27;&quot;&gt;&#x27; + escapeHtml(b.buildCode) + &#x27; — &#x27; + escapeHtml(b.customer || &quot;&quot;) + &#x27;&lt;/option&gt;&#x27;;
+      }).join(&quot;&quot;);
+    }
+    if (!document.getElementById(&quot;repFromDate&quot;).value) {
+      setReportPreset(&quot;thisWeek&quot;);
+    } else {
+      renderReportView();
+    }
+    document.getElementById(&quot;reportModalBackdrop&quot;).classList.add(&quot;open&quot;);
+  };
+  window.closeReportsModal = function() {
+    document.getElementById(&quot;reportModalBackdrop&quot;).classList.remove(&quot;open&quot;);
+  };
+
+  window.renderReportView = function() {
+    var fromISO = document.getElementById(&quot;repFromDate&quot;).value || &quot;2000-01-01&quot;;
+    var toISO = document.getElementById(&quot;repToDate&quot;).value || &quot;2099-12-31&quot;;
+    var fDept = document.getElementById(&quot;repDept&quot;).value;
+    var fTech = document.getElementById(&quot;repTech&quot;).value;
+    var fBuild = document.getElementById(&quot;repBuild&quot;).value;
+
+    var rows = [];
+    builds.forEach(function(b) {
+      if (fBuild !== &quot;ALL&quot; &amp;&amp; b.buildCode !== fBuild) return;
+      var loggedKeys = {};
+
+      // 1. Blaster / Shop Activity Log entries in date range
+      (b.activityLog || []).forEach(function(l) {
+        var dISO = l.ts ? toISODate(new Date(l.ts)) : &quot;&quot;;
+        if (!dISO || dISO &lt; fromISO || dISO &gt; toISO) return;
+        var techName = l.user || &quot;shop&quot;;
+        if (fTech !== &quot;ALL&quot; &amp;&amp; techName.toLowerCase() !== fTech.toLowerCase()) return;
+        var dept = classifyDept(l.action, b);
+        if (fDept !== &quot;ALL&quot; &amp;&amp; dept !== fDept) return;
+        var hrsMatch = 0;
+        var mSub = String(l.action || &quot;&quot;).match(/Completed\s+&quot;([^&quot;]+)&quot;/i);
+        if (mSub) {
+          var subObj = (b.subAssemblies || []).find(function(s) { return s.name === mSub[1]; });
+          if (subObj) hrsMatch = Number(subObj.hrs) || 0;
+          loggedKeys[b.id + &quot;|&quot; + mSub[1] + &quot;|&quot; + dISO] = true;
+        }
+        rows.push({
+          date: dISO,
+          time: l.ts ? new Date(l.ts).toLocaleTimeString([], { hour: &quot;2-digit&quot;, minute: &quot;2-digit&quot; }) : &quot;&quot;,
+          tech: techName,
+          buildCode: b.buildCode,
+          customer: b.customer || &quot;&quot;,
+          dept: dept,
+          action: l.action || &quot;&quot;,
+          hrs: hrsMatch
+        });
+      });
+
+      // 2. Completed sub-assemblies (if not already captured by activityLog on that date)
+      (b.subAssemblies || []).forEach(function(s) {
+        if (s.na || !s.completedDate) return;
+        if (s.completedDate &lt; fromISO || s.completedDate &gt; toISO) return;
+        if (loggedKeys[b.id + &quot;|&quot; + s.name + &quot;|&quot; + s.completedDate]) return;
+        var isAssy = /^(main\s*)?assembly$/i.test(s.name);
+        var assigned = isAssy ? (b.mainTechs || []) : (b.subTechs || []);
+        var techName = assigned.length ? assigned.join(&quot;, &quot;) : &quot;Unassigned&quot;;
+        if (fTech !== &quot;ALL&quot; &amp;&amp; assigned.indexOf(fTech) === -1) return;
+        var dept = classifyDept(s.name, b);
+        if (fDept !== &quot;ALL&quot; &amp;&amp; dept !== fDept) return;
+        rows.push({
+          date: s.completedDate,
+          time: &quot;—&quot;,
+          tech: techName,
+          buildCode: b.buildCode,
+          customer: b.customer || &quot;&quot;,
+          dept: dept,
+          action: &#x27;Completed &quot;&#x27; + s.name + &#x27;&quot;&#x27;,
+          hrs: Number(s.hrs) || 0
+        });
+      });
+    });
+
+    rows.sort(function(a, b) { return b.date.localeCompare(a.date); });
+    lastReportRows = rows;
+
+    var totalHrs = rows.reduce(function(sum, r) { return sum + (Number(r.hrs) || 0); }, 0);
+    var uniqBuilds = {};
+    var uniqTechs = {};
+    var byTech = {};
+    var byBuild = {};
+    var byDept = {};
+
+    rows.forEach(function(r) {
+      uniqBuilds[r.buildCode] = true;
+      uniqTechs[r.tech] = true;
+      if (!byTech[r.tech]) byTech[r.tech] = { count: 0, hrs: 0, builds: {} };
+      byTech[r.tech].count++;
+      byTech[r.tech].hrs += Number(r.hrs) || 0;
+      byTech[r.tech].builds[r.buildCode] = true;
+
+      if (!byBuild[r.buildCode]) byBuild[r.buildCode] = { customer: r.customer, count: 0, hrs: 0 };
+      byBuild[r.buildCode].count++;
+      byBuild[r.buildCode].hrs += Number(r.hrs) || 0;
+
+      if (!byDept[r.dept]) byDept[r.dept] = { count: 0, hrs: 0 };
+      byDept[r.dept].count++;
+      byDept[r.dept].hrs += Number(r.hrs) || 0;
+    });
+
+    document.getElementById(&quot;repSummaryCards&quot;).innerHTML =
+      &#x27;&lt;div class=&quot;kpi-card&quot;&gt;&lt;div class=&quot;kpi-label&quot;&gt;Logged Actions / Tasks&lt;/div&gt;&lt;div class=&quot;kpi-value&quot;&gt;&#x27; + rows.length + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;kpi-card&quot;&gt;&lt;div class=&quot;kpi-label&quot;&gt;Completed Est. Hours&lt;/div&gt;&lt;div class=&quot;kpi-value&quot;&gt;&#x27; + totalHrs.toFixed(1) + &#x27;h&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;kpi-card&quot;&gt;&lt;div class=&quot;kpi-label&quot;&gt;Builds Worked&lt;/div&gt;&lt;div class=&quot;kpi-value&quot;&gt;&#x27; + Object.keys(uniqBuilds).length + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;kpi-card&quot;&gt;&lt;div class=&quot;kpi-label&quot;&gt;Techs Active&lt;/div&gt;&lt;div class=&quot;kpi-value&quot;&gt;&#x27; + Object.keys(uniqTechs).length + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+
+    var area = document.getElementById(&quot;repPrintableArea&quot;);
+    if (!rows.length) {
+      area.innerHTML = &#x27;&lt;div style=&quot;padding:16px;text-align:center;color:var(--text-muted);font-size:12px;&quot;&gt;No completed tasks or activity logs found for &#x27; + isoToMetric(fromISO) + &#x27; to &#x27; + isoToMetric(toISO) + &#x27;.&lt;/div&gt;&#x27;;
+      return;
+    }
+
+    var techTbl = &#x27;&lt;div&gt;&lt;h4 style=&quot;font-size:12px;font-weight:800;margin:0 0 6px;&quot;&gt;👷 Summary by Tech&lt;/h4&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;thead&gt;&lt;tr style=&quot;border-bottom:1px solid var(--border);text-align:left;&quot;&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Tech&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Tasks / Updates&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Est. Hours&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Builds&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; +
+      Object.keys(byTech).sort().map(function(tn) {
+        var o = byTech[tn];
+        return &#x27;&lt;tr style=&quot;border-bottom:1px solid var(--border);&quot;&gt;&lt;td style=&quot;padding:5px;font-weight:700;&quot;&gt;&#x27; + escapeHtml(tn) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + o.count + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + o.hrs.toFixed(1) + &#x27;h&lt;/td&gt;&lt;td style=&quot;padding:5px;font-family:monospace;&quot;&gt;&#x27; + Object.keys(o.builds).join(&quot;, &quot;) + &#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+      }).join(&quot;&quot;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+
+    var deptTbl = &#x27;&lt;div&gt;&lt;h4 style=&quot;font-size:12px;font-weight:800;margin:0 0 6px;&quot;&gt;🏭 Summary by Department&lt;/h4&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;thead&gt;&lt;tr style=&quot;border-bottom:1px solid var(--border);text-align:left;&quot;&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Department&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Tasks / Updates&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Est. Hours&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; +
+      Object.keys(byDept).sort().map(function(dn) {
+        var o = byDept[dn];
+        return &#x27;&lt;tr style=&quot;border-bottom:1px solid var(--border);&quot;&gt;&lt;td style=&quot;padding:5px;font-weight:700;&quot;&gt;&#x27; + escapeHtml(dn) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + o.count + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + o.hrs.toFixed(1) + &#x27;h&lt;/td&gt;&lt;/tr&gt;&#x27;;
+      }).join(&quot;&quot;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+
+    var buildTbl = &#x27;&lt;div&gt;&lt;h4 style=&quot;font-size:12px;font-weight:800;margin:0 0 6px;&quot;&gt;🔨 Summary by Build&lt;/h4&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;thead&gt;&lt;tr style=&quot;border-bottom:1px solid var(--border);text-align:left;&quot;&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Build #&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Customer&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Tasks / Updates&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Est. Hours&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; +
+      Object.keys(byBuild).sort().map(function(bc) {
+        var o = byBuild[bc];
+        return &#x27;&lt;tr style=&quot;border-bottom:1px solid var(--border);&quot;&gt;&lt;td style=&quot;padding:5px;font-family:monospace;font-weight:700;&quot;&gt;&#x27; + escapeHtml(bc) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + escapeHtml(o.customer) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + o.count + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + o.hrs.toFixed(1) + &#x27;h&lt;/td&gt;&lt;/tr&gt;&#x27;;
+      }).join(&quot;&quot;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+
+    var detailTbl = &#x27;&lt;div&gt;&lt;h4 style=&quot;font-size:12px;font-weight:800;margin:0 0 6px;&quot;&gt;📜 Detailed Activity Log&lt;/h4&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;thead&gt;&lt;tr style=&quot;border-bottom:1px solid var(--border);text-align:left;&quot;&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Date&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Tech&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Build&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Department&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Activity&lt;/th&gt;&lt;th style=&quot;padding:5px;&quot;&gt;Hrs&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; +
+      rows.map(function(r) {
+        return &#x27;&lt;tr style=&quot;border-bottom:1px solid var(--border);&quot;&gt;&lt;td style=&quot;padding:5px;font-family:monospace;&quot;&gt;&#x27; + isoToMetric(r.date) + (r.time &amp;&amp; r.time !== &quot;—&quot; ? &quot; &quot; + r.time : &quot;&quot;) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;font-weight:700;&quot;&gt;&#x27; + escapeHtml(r.tech) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;font-family:monospace;&quot;&gt;&#x27; + escapeHtml(r.buildCode) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + escapeHtml(r.dept) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + escapeHtml(r.action) + &#x27;&lt;/td&gt;&lt;td style=&quot;padding:5px;&quot;&gt;&#x27; + (r.hrs ? r.hrs + &quot;h&quot; : &quot;—&quot;) + &#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+      }).join(&quot;&quot;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+
+    area.innerHTML = techTbl + deptTbl + buildTbl + detailTbl;
+  };
+
+  window.exportReportCSV = function() {
+    if (!lastReportRows.length) return;
+    var header = [&quot;Date&quot;, &quot;Time&quot;, &quot;Tech&quot;, &quot;Build&quot;, &quot;Customer&quot;, &quot;Department&quot;, &quot;Activity&quot;, &quot;Est Hours&quot;];
+    var lines = [header.join(&quot;,&quot;)].concat(lastReportRows.map(function(r) {
+      return [isoToMetric(r.date), r.time, r.tech, r.buildCode, r.customer, r.dept, r.action, r.hrs].map(function(v) {
+        return &#x27;&quot;&#x27; + String(v == null ? &quot;&quot; : v).replace(/&quot;/g, &#x27;&quot;&quot;&#x27;) + &#x27;&quot;&#x27;;
+      }).join(&quot;,&quot;);
+    }));
+    var blob = new Blob([lines.join(&quot;\n&quot;)], { type: &quot;text/csv;charset=utf-8;&quot; });
+    var a = document.createElement(&quot;a&quot;);
+    a.href = URL.createObjectURL(blob);
+    a.download = &quot;prowl-tech-report-&quot; + (document.getElementById(&quot;repFromDate&quot;).value || &quot;all&quot;) + &quot;.csv&quot;;
+    a.click();
+  };
+
+  window.printReportModal = function() {
+    var fromISO = document.getElementById(&quot;repFromDate&quot;).value;
+    var toISO = document.getElementById(&quot;repToDate&quot;).value;
+    var htmlContent = &quot;&lt;html&gt;&lt;head&gt;&lt;title&gt;Tech &amp; Production Report&lt;/title&gt;&lt;style&gt;body{font-family:system-ui,sans-serif;padding:20px;color:#0f172a;}table{width:100%;border-collapse:collapse;margin-bottom:16px;}th,td{border-bottom:1px solid #cbd5e1;padding:6px;text-align:left;font-size:12px;}h2,h4{margin:10px 0 6px;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&quot; +
+      &quot;&lt;h2&gt;Fox Canada E&amp;amp;I — Tech &amp;amp; Production Report (&quot; + isoToMetric(fromISO) + &quot; to &quot; + isoToMetric(toISO) + &quot;)&lt;/h2&gt;&quot; +
+      document.getElementById(&quot;repPrintableArea&quot;).innerHTML +
+      &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+    var w = window.open(&quot;&quot;, &quot;_blank&quot;);
+    if (w) {
+      w.document.write(htmlContent);
+      w.document.close();
+      w.focus();
+      setTimeout(function() { w.print(); }, 250);
+    } else {
+      window.print();
+    }
   };
 
   // Zoom, Scroll Sync &amp; Split Divider
