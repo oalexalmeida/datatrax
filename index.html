@@ -50,6 +50,12 @@
 
     /* Global Print Styles for All Datatrax Modules */
     @media print {
+      body.printing-toolbox * { visibility: hidden !important; }
+      body.printing-toolbox #tvToolboxPrintArea,
+      body.printing-toolbox #tvToolboxPrintArea * { visibility: visible !important; }
+      body.printing-toolbox #tvToolboxPrintArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 0.25in 0.35in !important; background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
+    }
+    @media print {
       @page { size: landscape; margin: 10mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
       header, footer, #dtxActiveUsersBar, #dtxUserJoinToast, #modulesDropdownMenu, #toastContainer, .no-print, button { display: none !important; }
@@ -97,6 +103,9 @@
     body.light-theme .bg-emerald-950\/30 { background-color: #ecfdf5 !important; }
     body.light-theme .bg-blue-600, body.light-theme .bg-emerald-600, body.light-theme .bg-rose-600, body.light-theme .bg-brand-600 { color: #ffffff !important; }
     body.light-theme .bg-blue-600 *, body.light-theme .bg-emerald-600 *, body.light-theme .bg-rose-600 *, body.light-theme .bg-brand-600 * { color: #ffffff !important; }
+body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172a !important; }
+    body.light-theme .bg-amber-500, body.light-theme .bg-amber-500 * { color: #0f172a !important; }
+    body.light-theme .bg-rose-600, body.light-theme .bg-rose-600 * { color: #ffffff !important; }
     body.light-theme .gantt-grid-bg { background-image: linear-gradient(to right, rgba(148, 163, 184, 0.35) 1px, transparent 1px) !important; }
     /* Fix dark gradient hero banners & colored buttons in Light Mode */
     body.light-theme .bg-gradient-to-r .text-white,
@@ -906,6 +915,11 @@
             </div>
             <div id="tvSafetyTitle" class="text-lg font-extrabold text-white"></div>
             <p id="tvSafetyBody" class="text-sm font-semibold text-slate-200 leading-relaxed"></p>
+            <div class="pt-1">
+              <button type="button" id="tvToolboxBtn" onclick="openToolboxMeetingGenerator()" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>📋 Generate Daily E&amp;I Toolbox Meeting (Print-Ready)</span>
+              </button>
+            </div>
           </div>
 
           <!-- Gas Jobs & Techs Summary -->
@@ -2747,7 +2761,25 @@
       { btn: 'navDeployment', view: 'viewDeployment' }
     ];
 
-    function switchView(viewId) {
+    try {
+      if (!window.history.state || !window.history.state.view) {
+        window.history.replaceState({ view: 'viewLanding', root: true }, '', '#viewLanding');
+      }
+    } catch (e) {}
+    window.addEventListener('popstate', (e) => {
+      const target = (e.state && e.state.view) ? e.state.view : 'viewLanding';
+      if (typeof window.switchView === 'function') window.switchView(target, true);
+      else switchView(target, true);
+    });
+
+    function switchView(viewId, fromPopState) {
+      if (!fromPopState) {
+        try {
+          if (!window.history.state || window.history.state.view !== viewId) {
+            window.history.pushState({ view: viewId }, '', '#' + viewId);
+          }
+        } catch (e) {}
+      }
       navItems.forEach(item => {
         const elView = document.getElementById(item.view);
         const elBtn = document.getElementById(item.btn);
@@ -5207,6 +5239,25 @@
     </div>
   </div>
 
+  <!-- Daily E&I Toolbox Meeting Print Modal -->
+  <div id="tvToolboxModal" class="hidden fixed inset-0 z-[96] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-slate-100 rounded-2xl shadow-2xl border border-slate-300 max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-extrabold text-sm">📋 Daily E&amp;I Tool-Box Meeting — Print Preview</h3>
+          <p class="text-[11px] text-slate-300">Auto-filled from Prowl task assignments &amp; Blaster's Daily Safety Topic. Present/Absent (Y/N) left blank for pen sign-off.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printToolboxSheet()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">🖨️ Print Toolbox Sheet</button>
+          <button type="button" onclick="closeToolboxModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕ Close</button>
+        </div>
+      </div>
+      <div class="p-5 overflow-y-auto bg-slate-200">
+        <div id="tvToolboxPrintArea" class="bg-white text-slate-900 p-8 rounded-lg shadow-md max-w-[8.2in] mx-auto" style="font-family: Arial, Helvetica, sans-serif;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- DATATRAX COMPANY LOGIN GATE -->
   <div id="dtxLoginOverlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden text-xs">
@@ -6653,47 +6704,75 @@
         }
         const tvShownBuilds = _tvTechFilter ? active.filter(b => (b.mainTechs || []).includes(_tvTechFilter) || (b.subTechs || []).includes(_tvTechFilter)) : active;
 
+        const techColorMap = {};
+        (pTechs || []).forEach(t => { if (t && t.name) techColorMap[t.name.toLowerCase()] = t.color || '#3b82f6'; });
+        const buildVisualPipeline = (b) => {
+          const subs = sortBuildTasks(b.subAssemblies).filter(s => !s.na);
+          if (!subs.length) return '';
+          const subGroup = subs.filter(s => getBuildStageRank(s.name) === 0);
+          const steps = [];
+          if (subGroup.length) {
+            const allSubDone = subGroup.every(s => Boolean(s.completedDate));
+            const nextSub = subGroup.find(s => !s.completedDate);
+            steps.push({ label: allSubDone ? '✓ Subs' : (nextSub ? nextSub.name : 'Subs'), done: allSubDone });
+          }
+          subs.filter(s => getBuildStageRank(s.name) > 0).forEach(s => {
+            const n = s.name || '';
+            let short = n;
+            if (/post\s*drill/i.test(n)) short = '🪧 Drill';
+            else if (/^(main\s*)?assembly$/i.test(n)) short = 'MA';
+            else if (/post\s*wir/i.test(n)) short = 'PW';
+            else if (/pack/i.test(n)) short = '📦 Pack';
+            steps.push({ label: s.completedDate ? ('✓ ' + short) : short, done: Boolean(s.completedDate) });
+          });
+          let foundNext = false;
+          return steps.map(st => {
+            if (st.done) {
+              return `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-600 text-white">${st.label}</span>`;
+            }
+            if (!foundNext) {
+              foundNext = true;
+              return `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950 ring-2 ring-amber-300">▶ ${st.label}</span>`;
+            }
+            return `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">${st.label}</span>`;
+          }).join('<span class="text-slate-500 text-[9px] font-bold">→</span>');
+        };
+
         document.getElementById('tvWeekBuildsList').innerHTML = tvShownBuilds.slice(0, 24).map(b => {
           const prog = Number(b.pct) || 0;
-          const mainT = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs.join(', ') : 'Unassigned';
-          const subT = Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs.join(', ') : '—';
+          const mainArr = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs : [];
+          const subArr = Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs : [];
+          const primaryTech = mainArr[0] || subArr[0] || '';
+          const techColor = primaryTech ? (techColorMap[primaryTech.toLowerCase()] || '#0284c7') : '#64748b';
+          const mainT = mainArr.length ? mainArr.join(', ') : 'Unassigned';
           const nextTask = getNextTaskForBuild(b);
           const needPost = hasPendingPostDrill(b);
           const lastLog = Array.isArray(b.activityLog) && b.activityLog.length ? b.activityLog[0] : null;
+          const safeId = String(b.id || '').replace(/'/g, "\\'");
+          const pipelineHtml = buildVisualPipeline(b);
           return `
-            <div data-tv-build="${b.id}" class="p-2.5 rounded-xl bg-slate-950/70 border ${b.hasMissingParts ? 'border-amber-500/80' : 'border-slate-700'} hover:border-cyan-500 cursor-pointer flex items-center justify-between gap-2">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-mono font-black text-white text-sm">${b.hasMissingParts ? '<span class="dtx-blink text-amber-400 mr-0.5">⚠</span>' : ''}${b.buildCode || b.id}</span>
-                  ${needPost ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-950 text-rose-200 border border-rose-500/80" title="Post Drilling Pending"><span class="dtx-blink">🪧</span> DRILL</span>' : ''}
-                  ${(() => {
-                    const st = b.buildStatus || 'Queued';
-                    const map = {
-                      'MA in progress': 'bg-emerald-950 text-emerald-300 border border-emerald-500/50',
-                      'Sub in progress': 'bg-sky-950 text-sky-300 border border-sky-500/50',
-                      'Queued': 'bg-slate-800 text-slate-300 border border-slate-600/60',
-                      'Ready for MA': 'bg-indigo-950 text-indigo-300 border border-indigo-500/50',
-                      'Complete': 'bg-green-950 text-green-300 border border-green-500/60',
-                      'Waiting': 'bg-amber-950 text-amber-300 border border-amber-500/50',
-                      'On Hold': 'bg-orange-950 text-orange-300 border border-orange-500/50',
-                      'In Progress': 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
-                    };
-                    const cls = map[st] || 'bg-slate-800 text-slate-300 border border-slate-600';
-                    return `<span class="px-1.5 py-0.5 rounded text-[9px] font-black ${cls}">${st.toUpperCase()}</span>`;
-                  })()}
-                  ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-950 text-rose-300 border border-rose-500/60">🔥 PRI</span>' : ''}
-                  ${b.includesInstall ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-purple-950 text-purple-300 border border-purple-500/50">🔧 INST</span>' : ''}
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-blue-950 text-cyan-300">${stageNames[b.stage] || ('S' + (b.stage || 1))}</span>
-                  ${b.hasMissingParts ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-950 text-amber-300 border border-amber-500/60"><span class="dtx-blink">⚠</span> PARTS${b.missingPartsEta ? ' ' + toDMY(b.missingPartsEta) : ''}</span>` : ''}
+            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" style="border-left: 6px solid ${techColor};" class="p-2.5 rounded-xl bg-slate-950/75 border ${b.hasMissingParts ? 'border-amber-500/80' : 'border-slate-700'} hover:border-cyan-400 hover:shadow-md cursor-pointer flex flex-col justify-between gap-1.5 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono font-black text-white text-sm">${b.hasMissingParts ? '<span class="dtx-blink text-amber-400 mr-0.5">⚠</span>' : ''}${b.buildCode || b.id}</span>
+                    ${primaryTech ? `<span style="background:${techColor};color:#ffffff;" class="px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-sm">● ${mainT}</span>` : `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-700 text-slate-200">Unassigned</span>`}
+                    ${needPost ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white"><span class="dtx-blink">🪧</span> DRILL</span>' : ''}
+                    ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white">🔥 PRI</span>' : ''}
+                    ${b.hasMissingParts ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500 text-slate-950"><span class="dtx-blink">⚠</span> PARTS${b.missingPartsEta ? ' ' + toDMY(b.missingPartsEta) : ''}</span>` : ''}
+                  </div>
+                  <div class="text-xs font-extrabold text-slate-100 truncate mt-0.5">${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'} <span class="text-[10px] font-normal text-slate-400">• Due ${toDMY(b.orderDue)}</span></div>
                 </div>
-                <div class="text-xs font-extrabold text-slate-100 truncate mt-0.5">${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}</div>
-                <div class="text-[11px] font-semibold text-slate-300 font-mono truncate">Next: <span class="text-amber-300 font-bold">${nextTask}</span> • Due ${toDMY(b.orderDue)} • ${mainT}</div>
-                ${lastLog ? `<div class="text-[10px] text-slate-400 truncate">Log: <span class="text-cyan-300 font-semibold">${lastLog.user}</span> — ${lastLog.action}</div>` : ''}
+                <div class="text-right shrink-0">
+                  <div class="font-mono text-base font-black text-cyan-300 leading-none">${prog}%</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded bg-cyan-600 text-white text-[9px] font-bold">Update →</span>
+                </div>
               </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono text-lg font-black text-cyan-300 leading-none">${prog}%</div>
-                <div class="text-[9px] text-cyan-400 font-bold mt-0.5">Update</div>
+              <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-slate-800/60">
+                <span class="text-[9px] font-black text-amber-400 uppercase mr-0.5">DO NEXT:</span>
+                ${pipelineHtml || `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950">▶ ${nextTask}</span>`}
               </div>
+              ${lastLog ? `<div class="text-[10px] text-slate-400 truncate">Last: <span class="text-cyan-300 font-semibold">${lastLog.user}</span> — ${lastLog.action}</div>` : ''}
             </div>
           `;
         }).join('') || '<div class="text-xs text-slate-500">No active builds in Prowl yet.</div>';
@@ -6751,6 +6830,7 @@
         b.activityLog.unshift({ ts: new Date().toISOString(), user: uname, action: actionText });
         if (b.activityLog.length > 50) b.activityLog = b.activityLog.slice(0, 50);
       }
+      window.openTvBuildModal = openTvBuildModal;
       function openTvBuildModal(buildId) {
         const pBuilds = getLiveProwlBuilds();
         const b = pBuilds.find(x => x.id === buildId);
@@ -6850,8 +6930,8 @@
               <div class="flex justify-between"><span class="text-slate-400">Quote #:</span><strong class="font-mono text-cyan-300">${docs.quoteRef}</strong></div>
               <div class="flex justify-between"><span class="text-slate-400">Customer:</span><strong class="text-white">${docs.customer}</strong></div>
               <div class="flex justify-between"><span class="text-slate-400">Product / Qty:</span><strong class="text-white">${docs.qty}× ${docs.productType}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-400">Due Date:</span><strong class="font-mono text-amber-300">${docs.dueDate && docs.dueDate.includes('-') ? toDMY(docs.dueDate) : docs.dueDate}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-400">Shipping Ref:</span><strong class="font-mono text-slate-200">${docs.shipRef && docs.shipRef.includes('-') ? toDMY(docs.shipRef) : docs.shipRef}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Due Date:</span><strong class="font-mono text-amber-300">${docs.dueDate && String(docs.dueDate).includes('-') ? toDMY(docs.dueDate) : docs.dueDate}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-400">Shipping Ref:</span><strong class="font-mono text-slate-200">${docs.shipRef && String(docs.shipRef).includes('-') ? toDMY(docs.shipRef) : docs.shipRef}</strong></div>
               ${docs.missingParts ? `<div class="p-2 rounded bg-amber-950/50 border border-amber-600/60 text-amber-200"><strong>⚠ Missing Parts:</strong> ${docs.missingParts}</div>` : ''}
               ${docs.notes ? `<div class="p-2 rounded bg-slate-900 border border-slate-700 text-slate-200"><strong>📝 Notes:</strong> ${docs.notes}</div>` : ''}
             </div>
@@ -6966,9 +7046,10 @@
           _tvVerifiedTech = null;
           openTvBuildModal(_tvActiveBuildId);
         };
-        document.getElementById('tvBuildTaskModal').classList.replace('hidden', 'flex');
+        const _mEl = document.getElementById('tvBuildTaskModal');
+        if (_mEl) { _mEl.classList.remove('hidden'); _mEl.classList.add('flex'); }
       }
-      document.getElementById('tvTmClose').addEventListener('click', () => { _tvVerifiedTech = null; document.getElementById('tvBuildTaskModal').classList.replace('flex', 'hidden'); });
+      document.getElementById('tvTmClose').addEventListener('click', () => { _tvVerifiedTech = null; const _mEl = document.getElementById('tvBuildTaskModal'); if (_mEl) { _mEl.classList.remove('flex'); _mEl.classList.add('hidden'); } });
       document.getElementById('tvTmStatus').addEventListener('change', (e) => {
         if (!_tvActiveBuildId) return;
         const liveBuilds = getLiveProwlBuilds();
@@ -6995,6 +7076,150 @@
 
       document.getElementById('tvJumpProwlBtn').addEventListener('click', () => { if (typeof switchView === 'function') switchView('viewProduction'); });
 
+
+
+      const FOX_TOOLBOX_LOGO_B64 = "data:image/png;base64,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";
+      window.closeToolboxModal = function () {
+        const m = document.getElementById('tvToolboxModal');
+        if (m) m.classList.add('hidden');
+      };
+      window.printToolboxSheet = function () {
+        document.body.classList.add('printing-toolbox');
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-toolbox'), 600);
+      };
+      window.openToolboxMeetingGenerator = function () {
+        const pBuilds = (typeof getLiveProwlBuilds === 'function') ? getLiveProwlBuilds() : [];
+        const active = pBuilds.filter(b => !b.archived).slice().sort((a, b) => (b.isPriority ? 1 : 0) - (a.isPriority ? 1 : 0));
+        const taskLines = [];
+        taskLines.push('As per E&I Active Orders Priority:');
+        active.slice(0, 5).forEach(b => {
+          const mainT = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs.join(', ') : (Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs.join(', ') : 'Unassigned');
+          const nxt = (typeof getNextTaskForBuild === 'function') ? getNextTaskForBuild(b) : (b.buildStatus || 'In Progress');
+          taskLines.push(`${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}) — Next: ${nxt} [${mainT}]${b.isPriority ? ' 🔥 PRIORITY' : ''}`);
+        });
+        while (taskLines.length < 6) taskLines.push('&nbsp;');
+
+        const sTitle = (document.getElementById('tvSafetyTitle')?.textContent || '').trim() || 'Daily Shop Safety';
+        const sBody = (document.getElementById('tvSafetyBody')?.textContent || '').trim();
+        const safetyLines = [sTitle];
+        if (sBody) {
+          const words = sBody.split(/\s+/);
+          let cur = '';
+          words.forEach(w => {
+            if ((cur + ' ' + w).trim().length > 92) {
+              safetyLines.push(cur.trim());
+              cur = w;
+            } else {
+              cur = (cur + ' ' + w).trim();
+            }
+          });
+          if (cur) safetyLines.push(cur.trim());
+        }
+        while (safetyLines.length < 5) safetyLines.push('&nbsp;');
+
+        const fullNameMap = {
+          gavin: 'Gavin Harrison',
+          alex: 'Alex Almeida',
+          rosendo: 'Rosendo Barcelo',
+          rod: 'Rod Hagen',
+          sam: 'Sam Roy',
+          wes: 'Wesley Branch',
+          wesley: 'Wesley Branch'
+        };
+        const rawTechs = (typeof getLiveProwlTechs === 'function') ? getLiveProwlTechs() : [];
+        const roster = [];
+        const seenNames = new Set();
+        ['Gavin Harrison', 'Alex Almeida', 'Rosendo Barcelo', 'Rod Hagen', 'Sam Roy', 'Wesley Branch'].forEach(n => {
+          roster.push(n);
+          seenNames.add(n.toLowerCase());
+        });
+        rawTechs.forEach(t => {
+          const nm = String(t?.name || '').trim();
+          if (!nm) return;
+          const mapped = fullNameMap[nm.toLowerCase()] || nm;
+          if (!seenNames.has(mapped.toLowerCase())) {
+            roster.push(mapped);
+            seenNames.add(mapped.toLowerCase());
+          }
+        });
+
+        const todayPretty = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        const area = document.getElementById('tvToolboxPrintArea');
+        area.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <img src="${FOX_TOOLBOX_LOGO_B64}" alt="FOX Canada" style="height:42px;object-fit:contain;" />
+            <div style="font-size:13px;font-weight:700;color:#111827;">Tool-Box Meeting</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+            <tr>
+              <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;width:13%;">Worksite:</td>
+              <td style="padding:6px 10px;border:1px solid #52525b;width:47%;">Fox Canada<br>2891 Box Springs Link NW, Medicine Hat AB</td>
+              <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;width:10%;">Date:</td>
+              <td style="padding:6px 10px;border:1px solid #52525b;width:30%;">${todayPretty}</td>
+            </tr>
+            <tr>
+              <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;">Department:</td>
+              <td style="padding:6px 10px;border:1px solid #52525b;">Electronics and Instrumentation Division</td>
+              <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;">Time:</td>
+              <td style="padding:6px 10px;border:1px solid #52525b;">8:30AM</td>
+            </tr>
+          </table>
+
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Work/Task Assignments:</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px;">
+            ${taskLines.slice(0, 6).map(line => `<tr><td style="border:1px solid #52525b;padding:5px 8px;height:24px;">${line}</td></tr>`).join('')}
+          </table>
+
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Safety Awareness Topics:</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px;">
+            ${safetyLines.slice(0, 5).map(line => `<tr><td style="border:1px solid #52525b;padding:5px 8px;height:24px;">${line}</td></tr>`).join('')}
+          </table>
+
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Attendance Record:</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+            <thead>
+              <tr>
+                <th style="background:#18181b;color:#fff;padding:6px 10px;border:1px solid #3f3f46;text-align:center;width:36%;">Name</th>
+                <th style="background:#18181b;color:#fff;padding:6px 10px;border:1px solid #3f3f46;text-align:center;width:16%;">Y/N</th>
+                <th style="background:#18181b;color:#fff;padding:6px 10px;border:1px solid #3f3f46;text-align:center;width:48%;">Signature</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${roster.map(name => `
+                <tr>
+                  <td style="border:1px solid #52525b;padding:6px 10px;height:26px;">${name}</td>
+                  <td style="border:1px solid #52525b;padding:6px 10px;text-align:center;"></td>
+                  <td style="border:1px solid #52525b;padding:6px 10px;"></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+            <thead>
+              <tr>
+                <th style="background:#18181b;color:#fff;padding:6px 10px;border:1px solid #3f3f46;text-align:center;width:32%;">Toolbox Meeting Reviewed</th>
+                <th style="background:#18181b;color:#fff;padding:6px 10px;border:1px solid #3f3f46;text-align:center;width:34%;">Name (Print)</th>
+                <th style="background:#18181b;color:#fff;padding:6px 10px;border:1px solid #3f3f46;text-align:center;width:34%;">Signature</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="background:#e4e4e7;font-weight:700;border:1px solid #52525b;padding:8px 10px;">Department Lead:</td>
+                <td style="border:1px solid #52525b;padding:8px 10px;text-align:center;">Alex Almeida</td>
+                <td style="border:1px solid #52525b;padding:8px 10px;"></td>
+              </tr>
+              <tr>
+                <td style="background:#e4e4e7;font-weight:700;border:1px solid #52525b;padding:8px 10px;">Manager:</td>
+                <td style="border:1px solid #52525b;padding:8px 10px;text-align:center;">Gavin Harrison</td>
+                <td style="border:1px solid #52525b;padding:8px 10px;"></td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+        document.getElementById('tvToolboxModal').classList.remove('hidden');
+      };
 
       const DAILY_SAFETY_TALKS = [
         { cat: 'Shop & Electrical', title: '12V/24V DC Battery & Solar Short-Circuit Prevention', body: 'Always disconnect the negative terminal or inline fuse before wiring solar regulators or flasher controllers. Remove rings, watches, and conductive jewelry when working near AGM or Lithium batteries.' },
@@ -7707,12 +7932,12 @@ function doPost(e) {
       // Wrap switchView to enforce module blocking
       if (typeof switchView === 'function') {
         const origSwitchView = switchView;
-        window.switchView = function (viewId) {
+        window.switchView = function (viewId, fromPopState) {
           const u = window.dtxCurrentUser;
           if (u && Array.isArray(u.blocked) && u.blocked.includes(viewId)) {
             return;
           }
-          origSwitchView(viewId);
+          origSwitchView(viewId, fromPopState);
         };
       }
 
