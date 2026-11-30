@@ -1163,9 +1163,18 @@
           </div>
           <div class="bg-slate-800/90 rounded-xl p-4 border border-slate-700 text-center min-w-[200px]">
             <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Top Assembly Prefix</div>
-            <div class="text-2xl font-mono font-bold text-cyan-400 mt-1">FP-[PRODUCT]-[VAR]</div>
+            <div class="text-2xl font-mono font-bold text-cyan-400 mt-1">XXX-XXXX</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Level 0 Top Assembly</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Vector Sigma Constant Duplicate Monitor & Active Gate -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div id="plmDuplicateMonitorBanner" class="flex-1 text-xs"></div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="openRegisterPartModal()" class="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl shadow-sm transition">+ Register New Part (Active Gate)</button>
+          <button type="button" onclick="openCanadianSupplierModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">🍁 North American / CA Supplier Monitor</button>
         </div>
       </div>
 
@@ -1175,12 +1184,12 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 text-[11px] font-bold rounded-full">Pedestrian Safety</span>
-              <span class="font-mono text-xs font-bold text-slate-400">FP-RRFB</span>
+              <span class="font-mono text-xs font-bold text-slate-400">100-XXXX</span>
             </div>
             <h3 class="text-base font-bold text-slate-900">RRFB Crosswalk System</h3>
             <p class="text-xs text-slate-500 mt-1">Rectangular Rapid Flashing Beacons with high-intensity dual amber lightbars, ADA pushbutton, and solar engine.</p>
           </div>
-          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="1001">
+          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="100-2111">
             <span>Explore RRFB BOM</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </button>
@@ -1190,12 +1199,12 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-0.5 bg-blue-100 text-blue-800 text-[11px] font-bold rounded-full">Traffic Calming</span>
-              <span class="font-mono text-xs font-bold text-slate-400">FP-RSS</span>
+              <span class="font-mono text-xs font-bold text-slate-400">101-XXXX</span>
             </div>
             <h3 class="text-base font-bold text-slate-900">Radar Speed Sign</h3>
             <p class="text-xs text-slate-500 mt-1">Driver feedback sign with K-band microwave radar, LED digit matrix, "YOUR SPEED" signage, and data logging.</p>
           </div>
-          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="1002">
+          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="101-1122">
             <span>Explore Radar BOM</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </button>
@@ -1205,12 +1214,12 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-0.5 bg-yellow-100 text-yellow-800 text-[11px] font-bold rounded-full">Warning Signal</span>
-              <span class="font-mono text-xs font-bold text-slate-400">FP-FB</span>
+              <span class="font-mono text-xs font-bold text-slate-400">102-XXXX</span>
             </div>
             <h3 class="text-base font-bold text-slate-900">Flashing Warning Beacon</h3>
             <p class="text-xs text-slate-500 mt-1">Continuous or scheduled 24/7 flashing circular amber signal head for curve warnings, school zones, and hazards.</p>
           </div>
-          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="1003">
+          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="102-1111">
             <span>Explore Beacon BOM</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </button>
@@ -1220,12 +1229,12 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-0.5 bg-rose-100 text-rose-800 text-[11px] font-bold rounded-full">Intersection Control</span>
-              <span class="font-mono text-xs font-bold text-slate-400">FP-FSS</span>
+              <span class="font-mono text-xs font-bold text-slate-400">103-XXXX</span>
             </div>
             <h3 class="text-base font-bold text-slate-900">Flashing Stop Sign</h3>
             <p class="text-xs text-slate-500 mt-1">High-visibility R1-1 octagon sign with embedded red perimeter LEDs along the border to reduce intersection blow-throughs.</p>
           </div>
-          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="1004">
+          <button class="btn-open-product-bom w-full mt-5 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-2" data-prod="103-1311">
             <span>Explore Stop Sign BOM</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </button>
@@ -1283,25 +1292,27 @@
             <h2 class="text-xl font-bold text-slate-900">Hoist Part Master Catalog</h2>
             <p class="text-xs text-slate-500">Every component categorized by standard codification prefix with primary vendor and approved alternate parts.</p>
           </div>
-          <div class="relative w-full md:w-72">
-            <input type="text" id="partSearchInput" placeholder="Search by PN, name, or supplier..." class="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
-            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <div class="relative flex-1 md:w-64">
+              <input type="text" id="partSearchInput" placeholder="Search by PN, name, or supplier..." class="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <button type="button" onclick="openRegisterPartModal()" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl shadow-sm transition">+ Register Part</button>
+            <button type="button" onclick="openCanadianSupplierModal()" class="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">🍁 CA Supplier Monitor</button>
           </div>
         </div>
+        <div id="partsDuplicateMonitorBanner" class="mb-3 text-xs"></div>
 
         <div class="flex flex-wrap gap-1.5" id="partPrefixFilterContainer">
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900 text-white transition" data-prefix="ALL">All (28)</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="FP">FP - Final Product</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="SA">SA - Subassembly</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="CNC">CNC - Machined/Sheet</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="ELE">ELE - Electronics</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="BAT">BAT - Batteries</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="SIG">SIG - Signage</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="PST">PST - Posts</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="PAD">PAD - Post Adapters</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="WIR">WIR - Wiring</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="FST">FST - Fasteners</button>
-          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="TLS">TLS - Tools/Jigs</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900 text-white transition" data-prefix="ALL">All Parts</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="100">100–103 Final</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="200">200–203 Sub-Assy</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="300">300–302 Internal Fab</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="400">400–403 Electronics/Power</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="500">500–502 Signs/Posts</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="600">600–601 Wire/Fasteners</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="700">700 Packaging</button>
+          <button class="part-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-prefix="900">900 Shop Tools</button>
         </div>
       </div>
 
@@ -1579,7 +1590,7 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">Product Model:</label>
             <select id="prowlNewProductModel" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <option value="1001">FP-RRFB-01-SOL-DS (Paired Solar RRFB)</option>
+              <option value="100-2111">FP-RRFB-01-SOL-DS (Paired Solar RRFB)</option>
               <option value="FP-FB-02-SOL">FP-FB-02-SOL (Solar Flashing Beacon)</option>
               <option value="RS-12FM-SOL">RS-12FM-SOL (Radar Speed Sign 12")</option>
               <option value="RS-15-AC">RS-15-AC (Radar Speed Sign 15" AC)</option>
@@ -1719,103 +1730,103 @@
   <script>
     // FULL MASTER PART CATALOG (PRESERVED)
     const DEFAULT_PARTS = [
-      { pn: '1001', name: 'RRFB Crosswalk System - Solar Dual-Sided', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-RRFB-01', altSupplier: 'In-House Cell 2', altPn: 'SYS-RRFB-ALT', mat: 'Powder-Coated Aluminum & DG3 Signs', desc: 'Dual-sided rectangular rapid flashing beacon system with 55W solar panel, AGM battery, ADA button, and 30x30 W11-2 sign.', iconType: 'rrfb' },
-      { pn: '1002', name: 'Radar Speed Sign - 15in Solar', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-RSS-15', altSupplier: 'In-House Cell 2', altPn: 'SYS-RSS-ALT', mat: 'Alloy 5052-H32 / Lexan', desc: '15-inch LED radar feedback sign with K-band Doppler radar, data collection, 55W solar engine, and YOUR SPEED face.', iconType: 'radar' },
-      { pn: '1003', name: 'Flashing Warning Beacon - 12in Solar', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-FB-12', altSupplier: 'In-House Cell 2', altPn: 'SYS-FB-ALT', mat: 'Polycarbonate / Aluminum', desc: '12-inch circular amber flashing warning beacon with solar engine and smart flasher timer controller.', iconType: 'beacon' },
-      { pn: '1004', name: 'Flashing Stop Sign - 30in Solar', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-FSS-30', altSupplier: 'In-House Cell 2', altPn: 'SYS-FSS-ALT', mat: 'Diamond Grade Aluminum', desc: '30-inch octagonal MUTCD R1-1 stop sign with 8 high-output red perimeter LEDs and solar energy pack.', iconType: 'stopsign' },
+      { pn: '100-2111', name: 'RRFB Crosswalk System - Solar Dual-Sided', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-RRFB-01', altSupplier: 'In-House Cell 2', altPn: 'SYS-RRFB-ALT', mat: 'Powder-Coated Aluminum & DG3 Signs', desc: 'Dual-sided rectangular rapid flashing beacon system with 55W solar panel, AGM battery, ADA button, and 30x30 W11-2 sign.', iconType: 'rrfb' },
+      { pn: '101-1122', name: 'Radar Speed Sign - 15in Solar', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-RSS-15', altSupplier: 'In-House Cell 2', altPn: 'SYS-RSS-ALT', mat: 'Alloy 5052-H32 / Lexan', desc: '15-inch LED radar feedback sign with K-band Doppler radar, data collection, 55W solar engine, and YOUR SPEED face.', iconType: 'radar' },
+      { pn: '102-1111', name: 'Flashing Warning Beacon - 12in Solar', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-FB-12', altSupplier: 'In-House Cell 2', altPn: 'SYS-FB-ALT', mat: 'Polycarbonate / Aluminum', desc: '12-inch circular amber flashing warning beacon with solar engine and smart flasher timer controller.', iconType: 'beacon' },
+      { pn: '103-1311', name: 'Flashing Stop Sign - 30in Solar', cat: 'FP', type: 'Final Product', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'SYS-FSS-30', altSupplier: 'In-House Cell 2', altPn: 'SYS-FSS-ALT', mat: 'Diamond Grade Aluminum', desc: '30-inch octagonal MUTCD R1-1 stop sign with 8 high-output red perimeter LEDs and solar energy pack.', iconType: 'stopsign' },
 
-      { pn: '1005', name: 'Dual-Sided RRFB Lightbar Assembly', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Electrical Bench', supplierPn: 'AC-SA-LBR-02', altSupplier: 'Electrotech Subcontractor', altPn: 'ET-LBR-DS', mat: 'Machined 6061 & 5052 Aluminum', desc: 'Complete lightbar containing two front and two rear amber Class 1 lightheads, wire harness, and pivot mount.', iconType: 'lightbar' },
-      { pn: '1006', name: 'Solar Power & Controller Enclosure (55W)', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Cabinet Cell', supplierPn: 'AC-SA-ENC-55', altSupplier: 'SunWize Power Systems', altPn: 'SW-NEMA3R-55', mat: 'NEMA 3R Aluminum', desc: 'Pre-wired lockable aluminum cabinet housing smart flasher controller, 35Ah AGM battery, and solar regulator.', iconType: 'enclosure' },
-      { pn: '1007', name: 'Pedestrian Pushbutton & Plaque Station', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'AC-SA-BTN-01', altSupplier: 'Polara Enterprises', altPn: 'POL-PBS-01', mat: 'Cast Aluminum / Stainless', desc: 'ADA compliant audible/vibrotactile pushbutton mounted on curved collar bracket with R10-25 informational sign.', iconType: 'button' },
-      { pn: '1008', name: '15-Inch Amber LED Display Module', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Electronics', supplierPn: 'AC-SA-DSP-15', altSupplier: 'TraffiCalm Systems', altPn: 'TC-DSP-15A', mat: 'Lexan Face / Aluminum Frame', desc: 'High-contrast LED 7-segment digit display with integrated K-band Doppler radar antenna.', iconType: 'display' },
+      { pn: '200-0201', name: 'Dual-Sided RRFB Lightbar Assembly', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Electrical Bench', supplierPn: 'AC-SA-LBR-02', altSupplier: 'Electrotech Subcontractor', altPn: 'ET-LBR-DS', mat: 'Machined 6061 & 5052 Aluminum', desc: 'Complete lightbar containing two front and two rear amber Class 1 lightheads, wire harness, and pivot mount.', iconType: 'lightbar' },
+      { pn: '201-0101', name: 'Solar Power & Controller Enclosure (55W)', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Cabinet Cell', supplierPn: 'AC-SA-ENC-55', altSupplier: 'SunWize Power Systems', altPn: 'SW-NEMA3R-55', mat: 'NEMA 3R Aluminum', desc: 'Pre-wired lockable aluminum cabinet housing smart flasher controller, 35Ah AGM battery, and solar regulator.', iconType: 'enclosure' },
+      { pn: '202-0301', name: 'Pedestrian Pushbutton & Plaque Station', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Final Assembly', supplierPn: 'AC-SA-BTN-01', altSupplier: 'Polara Enterprises', altPn: 'POL-PBS-01', mat: 'Cast Aluminum / Stainless', desc: 'ADA compliant audible/vibrotactile pushbutton mounted on curved collar bracket with R10-25 informational sign.', iconType: 'button' },
+      { pn: '203-0401', name: '15-Inch Amber LED Display Module', cat: 'SA', type: 'Subassembly', makeBuy: 'Make', supplier: 'In-House Electronics', supplierPn: 'AC-SA-DSP-15', altSupplier: 'TraffiCalm Systems', altPn: 'TC-DSP-15A', mat: 'Lexan Face / Aluminum Frame', desc: 'High-contrast LED 7-segment digit display with integrated K-band Doppler radar antenna.', iconType: 'display' },
 
-      { pn: '1009', name: 'Billet Lightbar Pivot Mount Clamp', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House CNC Haas VF-2', supplierPn: 'AC-MCH-LBR-01', altSupplier: 'Valley Precision Machining', altPn: 'VPM-LBR-CLAMP', mat: '6061-T6 Aluminum / Black Anodize', desc: 'Precision CNC milled swivel clamp allowing 360-degree aiming of RRFB lightbars on square and round poles.', iconType: 'cnc_part' },
-      { pn: '1010', name: 'Laser-Cut Lightbar Aluminum Chassis', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House Fiber Laser', supplierPn: 'AC-SHT-LBR-02', altSupplier: 'Apex Laser Job Shop', altPn: 'ALJ-LBR-CHAS', mat: '5052-H32 Aluminum 0.090in', desc: 'CNC laser cut and formed dual lighthead housing with water-drain channels and mounting tabs.', iconType: 'sheet_metal' },
-      { pn: '1011', name: 'NEMA 3R Powder-Coated Cabinet Shell', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House Press Brake', supplierPn: 'AC-SHT-CAB-03', altSupplier: 'Hoffman Enclosures', altPn: 'HOF-A161408', mat: '5052-H32 0.125in / White Powder', desc: 'CNC turret/brake fabricated ventilated weather enclosure with continuous piano hinge.', iconType: 'sheet_metal' },
-      { pn: '1012', name: 'Solar Panel Tilt Adjuster Arm', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House CNC Haas VF-2', supplierPn: 'AC-MCH-SLR-04', altSupplier: 'Tamarack Solar', altPn: 'TAM-TILT-ARM', mat: '6061-T6 Aluminum Extrusion', desc: 'Adjustable 30 to 60-degree seasonal solar angle bracket milled with locking pin detents.', iconType: 'cnc_part' },
+      { pn: '301-0101', name: 'Billet Lightbar Pivot Mount Clamp', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House CNC Haas VF-2', supplierPn: 'AC-MCH-LBR-01', altSupplier: 'Valley Precision Machining', altPn: 'VPM-LBR-CLAMP', mat: '6061-T6 Aluminum / Black Anodize', desc: 'Precision CNC milled swivel clamp allowing 360-degree aiming of RRFB lightbars on square and round poles.', iconType: 'cnc_part' },
+      { pn: '300-0102', name: 'Laser-Cut Lightbar Aluminum Chassis', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House Fiber Laser', supplierPn: 'AC-SHT-LBR-02', altSupplier: 'Apex Laser Job Shop', altPn: 'ALJ-LBR-CHAS', mat: '5052-H32 Aluminum 0.090in', desc: 'CNC laser cut and formed dual lighthead housing with water-drain channels and mounting tabs.', iconType: 'sheet_metal' },
+      { pn: '300-0103', name: 'NEMA 3R Powder-Coated Cabinet Shell', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House Press Brake', supplierPn: 'AC-SHT-CAB-03', altSupplier: 'Hoffman Enclosures', altPn: 'HOF-A161408', mat: '5052-H32 0.125in / White Powder', desc: 'CNC turret/brake fabricated ventilated weather enclosure with continuous piano hinge.', iconType: 'sheet_metal' },
+      { pn: '301-0104', name: 'Solar Panel Tilt Adjuster Arm', cat: 'CNC', type: 'CNC Machined', makeBuy: 'Make (Internal CNC)', supplier: 'In-House CNC Haas VF-2', supplierPn: 'AC-MCH-SLR-04', altSupplier: 'Tamarack Solar', altPn: 'TAM-TILT-ARM', mat: '6061-T6 Aluminum Extrusion', desc: 'Adjustable 30 to 60-degree seasonal solar angle bracket milled with locking pin detents.', iconType: 'cnc_part' },
 
-      { pn: '1013', name: 'Smart Flasher Microcontroller Board', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'Digi-Key Electronics', supplierPn: 'DK-CTL-WW-V3', altSupplier: 'Mouser Electronics', altPn: '595-MSP430-FLSH', mat: 'FR4 PCB / Conformal Coated', desc: 'Multi-pattern MUTCD compliant WW+S flasher board with wireless 900MHz mesh sync and solar charger.', iconType: 'pcb' },
-      { pn: '1014', name: 'Class 1 Amber High-Power LED Lighthead', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'Whelen Engineering', supplierPn: 'WHL-ION-AMBER', altSupplier: 'Code 3 / ECCO Safety', altPn: 'ECCO-ED3706A', mat: 'Polycarbonate Optic / Aluminum PCB', desc: 'High-intensity optical amber LED cluster meeting SAE J595 Class 1 light output standards.', iconType: 'led' },
-      { pn: '1015', name: '55W Monocrystalline Solar PV Panel', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'SunWize Power', supplierPn: 'SW-55W-M', altSupplier: 'Victron Energy', altPn: 'VIC-SPM04055', mat: 'Tempered Glass / Anodized Frame', desc: 'Heavy-duty outdoor solar panel with IP67 junction box and MC4 quick-connect pigtails.', iconType: 'solar' },
-      { pn: '1016', name: 'Directional K-Band Doppler Radar Core', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'InnoSenT GmbH', supplierPn: 'IPR-24GHZ-V2', altSupplier: 'Smartmicro Microwave', altPn: 'UMRR-00-DR', mat: 'IP67 Sealed Transceiver', desc: '24.125 GHz radar module with digital target tracking and serial RS-485 velocity reporting.', iconType: 'radar_core' },
-      { pn: '1017', name: 'ADA Audible/Vibrotactile Pushbutton', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'Polara Enterprises', supplierPn: 'iNS-4-WIRE', altSupplier: 'Campbell Company', altPn: '4-EVR-100', mat: 'Cast Marine Aluminum', desc: 'Submersible piezo-driven crosswalk activation button with locate tone and feedback beep.', iconType: 'button' },
+      { pn: '400-0101', name: 'Smart Flasher Microcontroller Board', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'Digi-Key Electronics', supplierPn: 'DK-CTL-WW-V3', altSupplier: 'Mouser Electronics', altPn: '595-MSP430-FLSH', mat: 'FR4 PCB / Conformal Coated', desc: 'Multi-pattern MUTCD compliant WW+S flasher board with wireless 900MHz mesh sync and solar charger.', iconType: 'pcb' },
+      { pn: '401-0103', name: 'Class 1 Amber High-Power LED Lighthead', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'Whelen Engineering', supplierPn: 'WHL-ION-AMBER', altSupplier: 'Code 3 / ECCO Safety', altPn: 'ECCO-ED3706A', mat: 'Polycarbonate Optic / Aluminum PCB', desc: 'High-intensity optical amber LED cluster meeting SAE J595 Class 1 light output standards.', iconType: 'led' },
+      { pn: '402-0055', name: '55W Monocrystalline Solar PV Panel', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'SunWize Power', supplierPn: 'SW-55W-M', altSupplier: 'Victron Energy', altPn: 'VIC-SPM04055', mat: 'Tempered Glass / Anodized Frame', desc: 'Heavy-duty outdoor solar panel with IP67 junction box and MC4 quick-connect pigtails.', iconType: 'solar' },
+      { pn: '401-0102', name: 'Directional K-Band Doppler Radar Core', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'InnoSenT GmbH', supplierPn: 'IPR-24GHZ-V2', altSupplier: 'Smartmicro Microwave', altPn: 'UMRR-00-DR', mat: 'IP67 Sealed Transceiver', desc: '24.125 GHz radar module with digital target tracking and serial RS-485 velocity reporting.', iconType: 'radar_core' },
+      { pn: '401-0105', name: 'ADA Audible/Vibrotactile Pushbutton', cat: 'ELE', type: 'Electronics', makeBuy: 'Buy', supplier: 'Polara Enterprises', supplierPn: 'iNS-4-WIRE', altSupplier: 'Campbell Company', altPn: '4-EVR-100', mat: 'Cast Marine Aluminum', desc: 'Submersible piezo-driven crosswalk activation button with locate tone and feedback beep.', iconType: 'button' },
 
-      { pn: '1018', name: '12V 35Ah Deep Cycle Solar AGM Battery', cat: 'BAT', type: 'Batteries', makeBuy: 'Buy', supplier: 'Universal Power Group', supplierPn: 'UB-12350-D5722', altSupplier: 'Interstate Batteries', altPn: 'DCM0035', mat: 'VRLA AGM Sealed Lead', desc: 'Maintenance-free valve-regulated deep cycle battery designed for solar temperature swings.', iconType: 'battery' },
-      { pn: '1019', name: '12.8V 50Ah LiFePO4 Lithium Battery Pack', cat: 'BAT', type: 'Batteries', makeBuy: 'Buy', supplier: 'Bioenno Power', supplierPn: 'BLF-1250A', altSupplier: 'Battle Born Batteries', altPn: 'BB-1250-LFP', mat: 'Lithium Iron Phosphate / Built-in BMS', desc: 'Long-life 3000-cycle lithium iron phosphate battery with internal low-temperature charge cutoff.', iconType: 'battery' },
+      { pn: '403-0035', name: '12V 35Ah Deep Cycle Solar AGM Battery', cat: 'BAT', type: 'Batteries', makeBuy: 'Buy', supplier: 'Universal Power Group', supplierPn: 'UB-12350-D5722', altSupplier: 'Interstate Batteries', altPn: 'DCM0035', mat: 'VRLA AGM Sealed Lead', desc: 'Maintenance-free valve-regulated deep cycle battery designed for solar temperature swings.', iconType: 'battery' },
+      { pn: '403-0050', name: '12.8V 50Ah LiFePO4 Lithium Battery Pack', cat: 'BAT', type: 'Batteries', makeBuy: 'Buy', supplier: 'Bioenno Power', supplierPn: 'BLF-1250A', altSupplier: 'Battle Born Batteries', altPn: 'BB-1250-LFP', mat: 'Lithium Iron Phosphate / Built-in BMS', desc: 'Long-life 3000-cycle lithium iron phosphate battery with internal low-temperature charge cutoff.', iconType: 'battery' },
 
-      { pn: '1020', name: 'W11-2 Pedestrian Crossing Sign 30x30in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: '3M Traffic Safety Systems', supplierPn: '3M-DG3-W11-2-30', altSupplier: 'Avery Dennison Traffic', altPn: 'AD-T11500-W11', mat: '0.080 Aluminum / 3M DG3 Fluorescent YG', desc: 'MUTCD pedestrian silhouette diamond sign with Diamond Grade DG3 reflective sheeting.', iconType: 'sign' },
-      { pn: '1021', name: 'R1-1 Octagonal Stop Sign 30x30in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: '3M Traffic Safety Systems', supplierPn: '3M-HIP-R1-1-30', altSupplier: 'Nikkalite Reflective', altPn: 'NIK-R1-1-30', mat: '0.080 Aluminum / High Intensity Red', desc: 'Standard 30x30 octagonal red stop sign prepared with perimeter LED drill holes.', iconType: 'stopsign' },
-      { pn: '1022', name: 'YOUR SPEED Sign Header Plaque 24x10in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: 'Custom Signs & Traffic Supply', supplierPn: 'CST-YS-2410', altSupplier: 'Tapco Traffic', altPn: 'TAP-YS-HEADER', mat: '0.080 Aluminum / White Reflective', desc: 'Pre-drilled bold black-on-white text sign designed to mount above radar digit window.', iconType: 'sign' },
-      { pn: '1023', name: 'W16-7P Downward Diagonal Arrow Plaque 24x12in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: '3M Traffic Safety Systems', supplierPn: '3M-DG3-W16-7P', altSupplier: 'Avery Dennison Traffic', altPn: 'AD-T11500-W16', mat: '0.080 Aluminum / DG3 Fluorescent YG', desc: 'Pedestrian direction arrow plaque mounted beneath main W11-2 crossing sign.', iconType: 'sign' },
+      { pn: '500-0101', name: 'W11-2 Pedestrian Crossing Sign 30x30in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: '3M Traffic Safety Systems', supplierPn: '3M-DG3-W11-2-30', altSupplier: 'Avery Dennison Traffic', altPn: 'AD-T11500-W11', mat: '0.080 Aluminum / 3M DG3 Fluorescent YG', desc: 'MUTCD pedestrian silhouette diamond sign with Diamond Grade DG3 reflective sheeting.', iconType: 'sign' },
+      { pn: '500-0102', name: 'R1-1 Octagonal Stop Sign 30x30in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: '3M Traffic Safety Systems', supplierPn: '3M-HIP-R1-1-30', altSupplier: 'Nikkalite Reflective', altPn: 'NIK-R1-1-30', mat: '0.080 Aluminum / High Intensity Red', desc: 'Standard 30x30 octagonal red stop sign prepared with perimeter LED drill holes.', iconType: 'stopsign' },
+      { pn: '500-0103', name: 'YOUR SPEED Sign Header Plaque 24x10in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: 'Custom Signs & Traffic Supply', supplierPn: 'CST-YS-2410', altSupplier: 'Tapco Traffic', altPn: 'TAP-YS-HEADER', mat: '0.080 Aluminum / White Reflective', desc: 'Pre-drilled bold black-on-white text sign designed to mount above radar digit window.', iconType: 'sign' },
+      { pn: '500-0105', name: 'W16-7P Downward Diagonal Arrow Plaque 24x12in', cat: 'SIG', type: 'Signage', makeBuy: 'Buy', supplier: '3M Traffic Safety Systems', supplierPn: '3M-DG3-W16-7P', altSupplier: 'Avery Dennison Traffic', altPn: 'AD-T11500-W16', mat: '0.080 Aluminum / DG3 Fluorescent YG', desc: 'Pedestrian direction arrow plaque mounted beneath main W11-2 crossing sign.', iconType: 'sign' },
 
-      { pn: '1024', name: '2x2in x 14ft Telespar Perforated Square Post', cat: 'PST', type: 'Posts', makeBuy: 'Buy', supplier: 'Allied Tube & Conduit', supplierPn: 'TS-20-14FT-12G', altSupplier: 'Unistrut / Atkore', altPn: 'TEL-200-14', mat: '12 Gauge Galvanized Steel', desc: 'Breakaway galvanized square tube with 7/16in punched holes on 1in centers on all 4 sides.', iconType: 'post' },
-      { pn: '1025', name: '4.5in OD x 14ft Schedule 40 Aluminum Pole', cat: 'PST', type: 'Posts', makeBuy: 'Buy', supplier: 'Hapco Pole Products', supplierPn: 'HAP-45-14FT-S40', altSupplier: 'Valmont Industries', altPn: 'VAL-450-14-AL', mat: '6061-T6 Extruded Aluminum', desc: 'Round traffic standard mast for municipal collar mount installations.', iconType: 'post' },
+      { pn: '501-0101', name: '2x2in x 14ft Telespar Perforated Square Post', cat: 'PST', type: 'Posts', makeBuy: 'Buy', supplier: 'Allied Tube & Conduit', supplierPn: 'TS-20-14FT-12G', altSupplier: 'Unistrut / Atkore', altPn: 'TEL-200-14', mat: '12 Gauge Galvanized Steel', desc: 'Breakaway galvanized square tube with 7/16in punched holes on 1in centers on all 4 sides.', iconType: 'post' },
+      { pn: '501-0102', name: '4.5in OD x 14ft Schedule 40 Aluminum Pole', cat: 'PST', type: 'Posts', makeBuy: 'Buy', supplier: 'Hapco Pole Products', supplierPn: 'HAP-45-14FT-S40', altSupplier: 'Valmont Industries', altPn: 'VAL-450-14-AL', mat: '6061-T6 Extruded Aluminum', desc: 'Round traffic standard mast for municipal collar mount installations.', iconType: 'post' },
 
-      { pn: '1026', name: '4.5in Round Tenon Post Cap Adapter', cat: 'PAD', type: 'Post Adapters', makeBuy: 'Make', supplier: 'Foundry Partner', supplierPn: 'AC-PAD-TEN-45', altSupplier: 'Hubbell Lighting Components', altPn: 'HUB-TEN-45', mat: 'Cast Aluminum / Stainless Hardware', desc: 'Heavy-duty pole-top tenon adapter with 3-bolt locking collar for solar engine mounting.', iconType: 'bracket' },
-      { pn: '1027', name: 'Square Post Heavy Duty Collar Bracket', cat: 'PAD', type: 'Post Adapters', makeBuy: 'Make', supplier: 'In-House Sheet Metal', supplierPn: 'AC-PAD-SQ2', altSupplier: 'Fastenal Manufacturing', altPn: 'FST-SQ-COLLAR', mat: 'Formed Steel / Zinc Plated', desc: 'Clamping saddle bracket engineered to mount cabinets and sign brackets to 2in square tube.', iconType: 'bracket' },
+      { pn: '301-0105', name: '4.5in Round Tenon Post Cap Adapter', cat: 'PAD', type: 'Post Adapters', makeBuy: 'Make', supplier: 'Foundry Partner', supplierPn: 'AC-PAD-TEN-45', altSupplier: 'Hubbell Lighting Components', altPn: 'HUB-TEN-45', mat: 'Cast Aluminum / Stainless Hardware', desc: 'Heavy-duty pole-top tenon adapter with 3-bolt locking collar for solar engine mounting.', iconType: 'bracket' },
+      { pn: '300-0104', name: 'Square Post Heavy Duty Collar Bracket', cat: 'PAD', type: 'Post Adapters', makeBuy: 'Make', supplier: 'In-House Sheet Metal', supplierPn: 'AC-PAD-SQ2', altSupplier: 'Fastenal Manufacturing', altPn: 'FST-SQ-COLLAR', mat: 'Formed Steel / Zinc Plated', desc: 'Clamping saddle bracket engineered to mount cabinets and sign brackets to 2in square tube.', iconType: 'bracket' },
 
-      { pn: '1028', name: 'IP67 Molded Lightbar Wire Harness', cat: 'WIR', type: 'Wiring', makeBuy: 'Buy', supplier: 'Turck USA', supplierPn: 'TUR-M12-4P-5M', altSupplier: 'Phoenix Contact', altPn: 'PHX-1407260', mat: 'UV-Resistant PVC / Gold Pins', desc: 'Quick-connect weather-sealed wiring harness with overmolded M12 waterproof plugs.', iconType: 'cable' },
-      { pn: '1029', name: 'UV-Rated 14/2 Outdoor Power Cable (15ft)', cat: 'WIR', type: 'Wiring', makeBuy: 'Buy', supplier: 'Anixter / WESCO', supplierPn: 'ANX-14-2-TRAY', altSupplier: 'Southwire Electrical', altPn: 'SW-583842', mat: 'Stranded Copper / Sunlight Resistant', desc: 'Direct burial rated two-conductor tray cable for solar panel and battery feeds.', iconType: 'cable' },
+      { pn: '600-0101', name: 'IP67 Molded Lightbar Wire Harness', cat: 'WIR', type: 'Wiring', makeBuy: 'Buy', supplier: 'Turck USA', supplierPn: 'TUR-M12-4P-5M', altSupplier: 'Phoenix Contact', altPn: 'PHX-1407260', mat: 'UV-Resistant PVC / Gold Pins', desc: 'Quick-connect weather-sealed wiring harness with overmolded M12 waterproof plugs.', iconType: 'cable' },
+      { pn: '600-0102', name: 'UV-Rated 14/2 Outdoor Power Cable (15ft)', cat: 'WIR', type: 'Wiring', makeBuy: 'Buy', supplier: 'Anixter / WESCO', supplierPn: 'ANX-14-2-TRAY', altSupplier: 'Southwire Electrical', altPn: 'SW-583842', mat: 'Stranded Copper / Sunlight Resistant', desc: 'Direct burial rated two-conductor tray cable for solar panel and battery feeds.', iconType: 'cable' },
 
-      { pn: '1030', name: '3/8-16 x 2.5in Grade 316 Stainless Hex Bolt', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'Fastenal', supplierPn: '1120489', altSupplier: 'McMaster-Carr', altPn: '92240A634', mat: 'Marine Grade 316 Stainless', desc: 'Structural post clamp mounting bolt offering maximum corrosion resistance.', iconType: 'bolt' },
-      { pn: '1031', name: '3/8-16 Stainless Nylon-Insert Lock Nut', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'Fastenal', supplierPn: '1170881', altSupplier: 'McMaster-Carr', altPn: '91831A031', mat: '316 Stainless / Nylon Ring', desc: 'Vibration-proof lock nut to prevent sign bracket loosening in high wind.', iconType: 'bolt' },
-      { pn: '1032', name: '3/8in Stainless Steel Flat Washer', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'Fastenal', supplierPn: '1133036', altSupplier: 'McMaster-Carr', altPn: '92141A031', mat: '316 Stainless Steel', desc: 'Standard flat washer for mounting brackets and post collars.', iconType: 'bolt' },
-      { pn: '1033', name: '#10-24 x 1/2in Tamper-Proof Torx Screw', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'McMaster-Carr', supplierPn: '90044A242', altSupplier: 'Fastenal', altPn: '11116248', mat: '18-8 Stainless / Pin-in-Torx', desc: 'Security machine screw with center pin to secure lightbar faceplates against theft.', iconType: 'bolt' },
+      { pn: '601-0101', name: '3/8-16 x 2.5in Grade 316 Stainless Hex Bolt', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'Fastenal', supplierPn: '1120489', altSupplier: 'McMaster-Carr', altPn: '92240A634', mat: 'Marine Grade 316 Stainless', desc: 'Structural post clamp mounting bolt offering maximum corrosion resistance.', iconType: 'bolt' },
+      { pn: '601-0102', name: '3/8-16 Stainless Nylon-Insert Lock Nut', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'Fastenal', supplierPn: '1170881', altSupplier: 'McMaster-Carr', altPn: '91831A031', mat: '316 Stainless / Nylon Ring', desc: 'Vibration-proof lock nut to prevent sign bracket loosening in high wind.', iconType: 'bolt' },
+      { pn: '601-0103', name: '3/8in Stainless Steel Flat Washer', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'Fastenal', supplierPn: '1133036', altSupplier: 'McMaster-Carr', altPn: '92141A031', mat: '316 Stainless Steel', desc: 'Standard flat washer for mounting brackets and post collars.', iconType: 'bolt' },
+      { pn: '601-0104', name: '#10-24 x 1/2in Tamper-Proof Torx Screw', cat: 'FST', type: 'Fasteners', makeBuy: 'Buy', supplier: 'McMaster-Carr', supplierPn: '90044A242', altSupplier: 'Fastenal', altPn: '11116248', mat: '18-8 Stainless / Pin-in-Torx', desc: 'Security machine screw with center pin to secure lightbar faceplates against theft.', iconType: 'bolt' },
 
-      { pn: '1034', name: 'Lightbar Alignment Welding & Drilling Jig', cat: 'TLS', type: 'Tools/Jigs', makeBuy: 'Make', supplier: 'In-House Toolroom', supplierPn: 'AC-JIG-LBR', altSupplier: 'In-House Tooling', altPn: 'JIG-LBR-REV2', mat: 'Tool Steel / Toggle Clamps', desc: 'Shop floor production fixture ensuring hole center distance repeatability across builds.', iconType: 'tool' },
-      { pn: '1035', name: 'Security Torx T25 Tamper Bit Driver', cat: 'TLS', type: 'Tools/Jigs', makeBuy: 'Buy', supplier: 'Wiha Tools USA', supplierPn: 'WIH-70135', altSupplier: 'Wera Tools', altPn: 'WER-05066400', mat: 'S2 Hardened Tool Steel', desc: 'Driver bit for assembling and servicing tamper-proof lighthead screws.', iconType: 'tool' }
+      { pn: '900-0101', name: 'Lightbar Alignment Welding & Drilling Jig', cat: 'TLS', type: 'Tools/Jigs', makeBuy: 'Make', supplier: 'In-House Toolroom', supplierPn: 'AC-JIG-LBR', altSupplier: 'In-House Tooling', altPn: 'JIG-LBR-REV2', mat: 'Tool Steel / Toggle Clamps', desc: 'Shop floor production fixture ensuring hole center distance repeatability across builds.', iconType: 'tool' },
+      { pn: '900-0102', name: 'Security Torx T25 Tamper Bit Driver', cat: 'TLS', type: 'Tools/Jigs', makeBuy: 'Buy', supplier: 'Wiha Tools USA', supplierPn: 'WIH-70135', altSupplier: 'Wera Tools', altPn: 'WER-05066400', mat: 'S2 Hardened Tool Steel', desc: 'Driver bit for assembling and servicing tamper-proof lighthead screws.', iconType: 'tool' }
     ];
 
     // MULTI-LEVEL BOMS (PRESERVED)
     const DEFAULT_BOMS = {
-      '1001': [
-        { level: 1, pn: '1005', qty: 1, note: 'Top Lightbar Assembly' },
-        { level: 2, pn: '1009', qty: 2, note: 'Machined Pivot Mount Clamps' },
-        { level: 2, pn: '1010', qty: 2, note: 'Formed Aluminum Enclosure Front & Back' },
-        { level: 2, pn: '1014', qty: 4, note: 'Class 1 High Output Amber Flashers (2 front, 2 back)' },
-        { level: 2, pn: '1028', qty: 1, note: 'IP67 Molded 4-pin Harness' },
-        { level: 2, pn: '1033', qty: 8, note: 'Tamper Proof Security Screws' },
-        { level: 1, pn: '1006', qty: 1, note: 'Power & Controller Assembly' },
-        { level: 2, pn: '1011', qty: 1, note: 'Weatherproof Enclosure Body' },
-        { level: 2, pn: '1013', qty: 1, note: 'Wireless Flasher Controller PCB' },
-        { level: 2, pn: '1018', qty: 1, note: '12V 35Ah Solar Battery' },
-        { level: 2, pn: '1015', qty: 1, note: '55W Monocrystalline PV Panel' },
-        { level: 2, pn: '1012', qty: 1, note: 'Tilt Angle Adjuster Bracket' },
-        { level: 2, pn: '1029', qty: 1, note: 'Outdoor Power Feed Cable' },
-        { level: 2, pn: '1030', qty: 4, note: 'Cabinet Mounting Bolts' },
-        { level: 2, pn: '1031', qty: 4, note: 'Stainless Nyloc Nuts' },
-        { level: 2, pn: '1032', qty: 8, note: '3/8 Washers' },
-        { level: 1, pn: '1007', qty: 1, note: 'Pedestrian Activation Station' },
-        { level: 2, pn: '1017', qty: 1, note: 'Audible Pushbutton' },
-        { level: 2, pn: '1027', qty: 1, note: 'Button Collar Mount' },
-        { level: 1, pn: '1020', qty: 1, note: 'W11-2 Pedestrian Crossing Sign 30x30' },
-        { level: 1, pn: '1023', qty: 1, note: 'W16-7P Arrow Plaque 24x12' },
-        { level: 1, pn: '1024', qty: 1, note: '14ft Telespar Square Post' },
-        { level: 1, pn: '1026', qty: 1, note: 'Top Mount Tenon Adapter' }
+      '100-2111': [
+        { level: 1, pn: '200-0201', qty: 1, note: 'Top Lightbar Assembly' },
+        { level: 2, pn: '301-0101', qty: 2, note: 'Machined Pivot Mount Clamps' },
+        { level: 2, pn: '300-0102', qty: 2, note: 'Formed Aluminum Enclosure Front & Back' },
+        { level: 2, pn: '401-0103', qty: 4, note: 'Class 1 High Output Amber Flashers (2 front, 2 back)' },
+        { level: 2, pn: '600-0101', qty: 1, note: 'IP67 Molded 4-pin Harness' },
+        { level: 2, pn: '601-0104', qty: 8, note: 'Tamper Proof Security Screws' },
+        { level: 1, pn: '201-0101', qty: 1, note: 'Power & Controller Assembly' },
+        { level: 2, pn: '300-0103', qty: 1, note: 'Weatherproof Enclosure Body' },
+        { level: 2, pn: '400-0101', qty: 1, note: 'Wireless Flasher Controller PCB' },
+        { level: 2, pn: '403-0035', qty: 1, note: '12V 35Ah Solar Battery' },
+        { level: 2, pn: '402-0055', qty: 1, note: '55W Monocrystalline PV Panel' },
+        { level: 2, pn: '301-0104', qty: 1, note: 'Tilt Angle Adjuster Bracket' },
+        { level: 2, pn: '600-0102', qty: 1, note: 'Outdoor Power Feed Cable' },
+        { level: 2, pn: '601-0101', qty: 4, note: 'Cabinet Mounting Bolts' },
+        { level: 2, pn: '601-0102', qty: 4, note: 'Stainless Nyloc Nuts' },
+        { level: 2, pn: '601-0103', qty: 8, note: '3/8 Washers' },
+        { level: 1, pn: '202-0301', qty: 1, note: 'Pedestrian Activation Station' },
+        { level: 2, pn: '401-0105', qty: 1, note: 'Audible Pushbutton' },
+        { level: 2, pn: '300-0104', qty: 1, note: 'Button Collar Mount' },
+        { level: 1, pn: '500-0101', qty: 1, note: 'W11-2 Pedestrian Crossing Sign 30x30' },
+        { level: 1, pn: '500-0105', qty: 1, note: 'W16-7P Arrow Plaque 24x12' },
+        { level: 1, pn: '501-0101', qty: 1, note: '14ft Telespar Square Post' },
+        { level: 1, pn: '301-0105', qty: 1, note: 'Top Mount Tenon Adapter' }
       ],
-      '1002': [
-        { level: 1, pn: '1008', qty: 1, note: '15-Inch Radar Display Assembly' },
-        { level: 2, pn: '1016', qty: 1, note: '24GHz Doppler Radar Sensor' },
-        { level: 2, pn: '1013', qty: 1, note: 'Speed Processing CPU & Memory' },
-        { level: 1, pn: '1022', qty: 1, note: 'YOUR SPEED Upper Sign Face' },
-        { level: 1, pn: '1006', qty: 1, note: 'Power Enclosure' },
-        { level: 2, pn: '1019', qty: 1, note: '12V 50Ah LiFePO4 Lithium Pack' },
-        { level: 2, pn: '1015', qty: 1, note: '55W Solar Panel' },
-        { level: 1, pn: '1025', qty: 1, note: '4.5in Round Aluminum Pole' },
-        { level: 1, pn: '1026', qty: 2, note: 'Heavy Tenon Pole Mounts' }
+      '101-1122': [
+        { level: 1, pn: '203-0401', qty: 1, note: '15-Inch Radar Display Assembly' },
+        { level: 2, pn: '401-0102', qty: 1, note: '24GHz Doppler Radar Sensor' },
+        { level: 2, pn: '400-0101', qty: 1, note: 'Speed Processing CPU & Memory' },
+        { level: 1, pn: '500-0103', qty: 1, note: 'YOUR SPEED Upper Sign Face' },
+        { level: 1, pn: '201-0101', qty: 1, note: 'Power Enclosure' },
+        { level: 2, pn: '403-0050', qty: 1, note: '12V 50Ah LiFePO4 Lithium Pack' },
+        { level: 2, pn: '402-0055', qty: 1, note: '55W Solar Panel' },
+        { level: 1, pn: '501-0102', qty: 1, note: '4.5in Round Aluminum Pole' },
+        { level: 1, pn: '301-0105', qty: 2, note: 'Heavy Tenon Pole Mounts' }
       ],
-      '1003': [
-        { level: 1, pn: '1014', qty: 1, note: '12in Warning Signal Head' },
-        { level: 1, pn: '1006', qty: 1, note: 'Solar Power Pack' },
-        { level: 1, pn: '1024', qty: 1, note: '14ft Telespar Post' },
-        { level: 1, pn: '1027', qty: 2, note: 'Post Mounting Brackets' }
+      '102-1111': [
+        { level: 1, pn: '401-0103', qty: 1, note: '12in Warning Signal Head' },
+        { level: 1, pn: '201-0101', qty: 1, note: 'Solar Power Pack' },
+        { level: 1, pn: '501-0101', qty: 1, note: '14ft Telespar Post' },
+        { level: 1, pn: '300-0104', qty: 2, note: 'Post Mounting Brackets' }
       ],
-      '1004': [
-        { level: 1, pn: '1021', qty: 1, note: '30in R1-1 Stop Sign Octagon' },
-        { level: 1, pn: '1014', qty: 8, note: 'Perimeter Red Flashing LEDs' },
-        { level: 1, pn: '1013', qty: 1, note: 'Compact Pulse Controller' },
-        { level: 1, pn: '1018', qty: 1, note: 'Internal Battery' },
-        { level: 1, pn: '1024', qty: 1, note: 'Square Tube Post' }
+      '103-1311': [
+        { level: 1, pn: '500-0102', qty: 1, note: '30in R1-1 Stop Sign Octagon' },
+        { level: 1, pn: '401-0103', qty: 8, note: 'Perimeter Red Flashing LEDs' },
+        { level: 1, pn: '400-0101', qty: 1, note: 'Compact Pulse Controller' },
+        { level: 1, pn: '403-0035', qty: 1, note: 'Internal Battery' },
+        { level: 1, pn: '501-0101', qty: 1, note: 'Square Tube Post' }
       ]
     };
 
@@ -2295,7 +2306,7 @@
       {
         id: "EI-4082",
         customer: "City of Calgary Transportation",
-        model: "1001",
+        model: "100-2111",
         modelName: "Paired RRFB Solar Crosswalk System",
         qty: "2 Paired Mast Assemblies",
         quoteRef: "FQ-2026-891",
@@ -2445,7 +2456,7 @@
       {
         id: "EI-4085",
         customer: "Alberta Infrastructure (Highway 3)",
-        model: "1002",
+        model: "101-1122",
         modelName: "15-Inch Radar Speed Feedback Sign",
         qty: "1 Highway System",
         quoteRef: "FQ-2026-904",
@@ -2515,13 +2526,13 @@
 
     // TIMESHEET EMPLOYEES & DATA (PRESERVED)
     const DEFAULT_EMPLOYEES = [
-      { id: "EMP-1001", name: "Alex Morgan", pin: "1001", dept: "Warehouse & Logistics", role: "Inventory Lead", rate: 24.50, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:00 AM", musterStatus: "safe", avatarBg: "bg-blue-600" },
-      { id: "EMP-1002", name: "Marcus Chen", pin: "1002", dept: "Production", role: "CNC Machinist", rate: 26.00, supervisor: "Sarah Jenkins", status: "clocked_out", lastPunch: "Yesterday 04:30 PM", musterStatus: "off_shift", avatarBg: "bg-emerald-600" },
-      { id: "EMP-1003", name: "Elena Rodriguez", pin: "1003", dept: "Warehouse & Logistics", role: "Forklift Operator", rate: 21.00, supervisor: "Sarah Jenkins", status: "on_lunch", lastPunch: "12:02 PM", musterStatus: "off_site", avatarBg: "bg-amber-600" },
-      { id: "EMP-1004", name: "David Kim", pin: "1004", dept: "Quality Assurance", role: "QA Inspector", rate: 23.00, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:30 AM", musterStatus: "inside", avatarBg: "bg-purple-600" },
-      { id: "EMP-1005", name: "Sarah Jenkins", pin: "1005", dept: "Operations", role: "Floor Supervisor", rate: 32.00, supervisor: "David Miller", status: "working", lastPunch: "07:30 AM", musterStatus: "safe", avatarBg: "bg-rose-600" },
-      { id: "EMP-1006", name: "Jordan Smith", pin: "1006", dept: "Production", role: "Enclosure Specialist", rate: 22.50, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:00 AM", musterStatus: "safe", avatarBg: "bg-cyan-600" },
-      { id: "EMP-1007", name: "Sam Taylor", pin: "1007", dept: "Production", role: "Lead Assembler", rate: 25.00, supervisor: "Sarah Jenkins", status: "working", lastPunch: "07:45 AM", musterStatus: "safe", avatarBg: "bg-teal-600" }
+      { id: "EMP-1001", name: "Alex Morgan", pin: "100-2111", dept: "Warehouse & Logistics", role: "Inventory Lead", rate: 24.50, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:00 AM", musterStatus: "safe", avatarBg: "bg-blue-600" },
+      { id: "EMP-1002", name: "Marcus Chen", pin: "101-1122", dept: "Production", role: "CNC Machinist", rate: 26.00, supervisor: "Sarah Jenkins", status: "clocked_out", lastPunch: "Yesterday 04:30 PM", musterStatus: "off_shift", avatarBg: "bg-emerald-600" },
+      { id: "EMP-1003", name: "Elena Rodriguez", pin: "102-1111", dept: "Warehouse & Logistics", role: "Forklift Operator", rate: 21.00, supervisor: "Sarah Jenkins", status: "on_lunch", lastPunch: "12:02 PM", musterStatus: "off_site", avatarBg: "bg-amber-600" },
+      { id: "EMP-1004", name: "David Kim", pin: "103-1311", dept: "Quality Assurance", role: "QA Inspector", rate: 23.00, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:30 AM", musterStatus: "inside", avatarBg: "bg-purple-600" },
+      { id: "EMP-1005", name: "Sarah Jenkins", pin: "200-0201", dept: "Operations", role: "Floor Supervisor", rate: 32.00, supervisor: "David Miller", status: "working", lastPunch: "07:30 AM", musterStatus: "safe", avatarBg: "bg-rose-600" },
+      { id: "EMP-1006", name: "Jordan Smith", pin: "201-0101", dept: "Production", role: "Enclosure Specialist", rate: 22.50, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:00 AM", musterStatus: "safe", avatarBg: "bg-cyan-600" },
+      { id: "EMP-1007", name: "Sam Taylor", pin: "202-0301", dept: "Production", role: "Lead Assembler", rate: 25.00, supervisor: "Sarah Jenkins", status: "working", lastPunch: "07:45 AM", musterStatus: "safe", avatarBg: "bg-teal-600" }
     ];
 
     function generateSemiMonthlyDaysOctP2() {
@@ -2582,7 +2593,7 @@
     let currentSimEmpId = "EMP-1001";
     let inspectingEmpId = null;
     let currentPeriodKey = "2026-10-P2";
-    let activeBomProduct = '1001';
+    let activeBomProduct = '100-2111';
     let bomViewMode = 'indented';
     let currentFilterPrefix = 'ALL';
 
@@ -2596,13 +2607,13 @@
         const l = localStorage.getItem('dtx_logs');
 
         partsCatalog = p ? JSON.parse(p) : JSON.parse(JSON.stringify(DEFAULT_PARTS));
-        if (partsCatalog.some(x => /[A-Za-z]/.test(String(x.pn || '')))) {
+        if (partsCatalog.some(x => !/^\d{3}-\d{4}$/.test(String(x.pn || '')))) {
           partsCatalog = JSON.parse(JSON.stringify(DEFAULT_PARTS));
           try { localStorage.setItem('fox_ei_parts_v1', JSON.stringify(partsCatalog)); } catch (e) {}
         }
-        partsCatalog.sort((a, b) => (Number(a.pn) || 0) - (Number(b.pn) || 0));
+        partsCatalog.sort((a, b) => (Number(String(a.pn || '').replace(/-/g, '')) || 0) - (Number(String(b.pn || '').replace(/-/g, '')) || 0));
         boms = b ? JSON.parse(b) : JSON.parse(JSON.stringify(DEFAULT_BOMS));
-        if (Object.keys(boms).some(k => /[A-Za-z]/.test(String(k)))) {
+        if (Object.keys(boms).some(k => !/^\d{3}-\d{4}$/.test(String(k)))) {
           boms = JSON.parse(JSON.stringify(DEFAULT_BOMS));
           try { localStorage.setItem('fox_ei_boms_v1', JSON.stringify(boms)); } catch (e) {}
         }
@@ -3515,31 +3526,287 @@
       });
     }
 
+    function matchPartSeries(part, seriesKey) {
+      if (!seriesKey || seriesKey === 'ALL') return true;
+      const pfx = String(part.pn || '').split('-')[0];
+      const map = {
+        '100': ['100','101','102','103'],
+        '200': ['200','201','202','203'],
+        '300': ['300','301','302'],
+        '400': ['400','401','402','403'],
+        '500': ['500','501','502'],
+        '600': ['600','601'],
+        '700': ['700'],
+        '900': ['900']
+      };
+      if (map[seriesKey]) return map[seriesKey].includes(pfx);
+      return part.cat === seriesKey || pfx === seriesKey;
+    }
+
     function renderPartsCatalog() {
       const tbody = document.getElementById('partsCatalogTableBody');
       if (!tbody) return;
+      if (typeof renderPartDuplicateMonitors === 'function') renderPartDuplicateMonitors();
       tbody.innerHTML = '';
       const query = (document.getElementById('partSearchInput').value || '').toLowerCase().trim();
       const filtered = partsCatalog.filter(part => {
-        const matchesPrefix = (currentFilterPrefix === 'ALL' || part.cat === currentFilterPrefix);
-        const matchesQuery = !query || part.pn.toLowerCase().includes(query) || part.name.toLowerCase().includes(query) || (part.supplier && part.supplier.toLowerCase().includes(query));
+        const matchesPrefix = matchPartSeries(part, currentFilterPrefix);
+        const altStr = Array.isArray(part.altParts) ? part.altParts.map(a => `${a.pn || ''} ${a.supplier || ''} ${a.supplierPn || ''}`).join(' ').toLowerCase() : '';
+        const matchesQuery = !query || (part.pn || '').toLowerCase().includes(query) || (part.name || '').toLowerCase().includes(query) || (part.supplier || '').toLowerCase().includes(query) || (part.supplierPn || '').toLowerCase().includes(query) || altStr.includes(query);
         return matchesPrefix && matchesQuery;
       });
       filtered.forEach(part => {
+        const alts = Array.isArray(part.altParts) ? part.altParts : [];
+        let altHtml = '';
+        if (alts.length > 0) {
+          altHtml = alts.map(a => `<div class="mb-1 px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px]"><span class="font-mono font-bold text-emerald-800">${a.pn}</span> • ${a.supplier || ''} <span class="text-slate-500 font-mono">(${a.supplierPn || '-'})</span></div>`).join('');
+        } else if (part.altSupplier && part.altSupplier !== 'None') {
+          altHtml = `<div class="font-semibold text-emerald-800">${part.altSupplier}</div><div class="text-[10px] text-slate-500 font-mono">${part.altPn || '-'}</div>`;
+        } else {
+          altHtml = '<span class="text-slate-400">None</span>';
+        }
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
         tr.innerHTML = `
           <td class="py-2.5 px-3 font-mono font-bold text-brand-700">${part.pn}</td>
-          <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${part.name}</div><div class="text-[10px] text-slate-400">${part.mat}</div></td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-100 font-semibold">${part.type}</span></td>
-          <td class="py-2.5 px-3"><div class="font-bold text-slate-800">${part.supplier || 'In-House'}</div><div class="text-[10px] text-slate-500 font-mono">${part.supplierPn || part.mpn}</div></td>
-          <td class="py-2.5 px-3"><div class="font-semibold text-emerald-800">${part.altSupplier || 'None'}</div><div class="text-[10px] text-slate-500 font-mono">${part.altPn || '-'}</div></td>
-          <td class="py-2.5 px-3 text-slate-600">${part.makeBuy}</td>
+          <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${part.name}</div><div class="text-[10px] text-slate-400">${part.mat || ''}</div></td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-100 font-semibold">${part.type || part.cat}</span></td>
+          <td class="py-2.5 px-3"><div class="font-bold text-slate-800">${part.supplier || 'In-House'}</div><div class="text-[10px] text-slate-500 font-mono">${part.supplierPn || part.mpn || '-'}</div></td>
+          <td class="py-2.5 px-3">${altHtml}</td>
+          <td class="py-2.5 px-3 text-slate-600">${part.makeBuy || 'Buy'}</td>
           <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[11px] font-semibold">Active</span></td>
-          <td class="py-2.5 px-3 text-right"><button class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded" onclick="openDrawing('${part.pn}')">Inspect</button></td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button class="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded mr-1" onclick="openDrawing('${part.pn}')">Inspect</button>
+            <button class="px-2 py-1 text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold rounded mr-1" onclick="openRegisterPartModal({ linkToPrimaryPn: '${part.pn}' })">+ Alt</button>
+            <button class="px-2 py-1 text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded" onclick="openCanadianSupplierModal('${part.pn}')">🍁</button>
+          </td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+
+    // === VECTOR SIGMA CONSTANT DUPLICATE MONITOR, ACTIVE GATE & CANADIAN SUPPLIER MONITOR ===
+    function scanPartCatalogIssues() {
+      const issues = [];
+      const seenPn = {};
+      const seenSupPn = {};
+      (partsCatalog || []).forEach(p => {
+        const pn = String(p.pn || '').trim();
+        if (!/^\d{3}-\d{4}$/.test(pn)) {
+          issues.push({ type: 'format', msg: `Non-numeric or invalid format: ${pn} (${p.name})` });
+        }
+        if (seenPn[pn]) {
+          issues.push({ type: 'dup_pn', msg: `Duplicate Fox P/N ${pn}: "${seenPn[pn]}" vs "${p.name}"` });
+        } else {
+          seenPn[pn] = p.name;
+        }
+        const supKey = `${String(p.supplier || '').trim().toLowerCase()}|${String(p.supplierPn || '').trim().toLowerCase()}`;
+        if (p.supplier && p.supplierPn && p.supplier !== 'In-House Final Assembly') {
+          if (seenSupPn[supKey]) {
+            issues.push({ type: 'dup_sup', msg: `Duplicate Supplier+P/N (${p.supplier} / ${p.supplierPn}) on ${seenSupPn[supKey]} and ${pn}` });
+          } else {
+            seenSupPn[supKey] = pn;
+          }
+        }
+      });
+      return issues;
+    }
+
+    function renderPartDuplicateMonitors() {
+      const issues = scanPartCatalogIssues();
+      const ids = ['plmDuplicateMonitorBanner', 'partsDuplicateMonitorBanner'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (issues.length === 0) {
+          el.innerHTML = `<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"><span class="font-bold">🛡️ Vector Sigma Monitor:</span> <span>${partsCatalog.length} parts scanned • <strong>0 duplicates</strong> • All XXX-XXXX numeric rules verified.</span></div>`;
+        } else {
+          el.innerHTML = `<div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900"><div class="font-bold">⚠️ Vector Sigma Alert: ${issues.length} integrity issue(s) detected</div><ul class="list-disc pl-4 mt-1 space-y-0.5">${issues.slice(0, 4).map(i => `<li>${i.msg}</li>`).join('')}</ul></div>`;
+        }
+      });
+    }
+
+    function suggestNextFoxPn(prefix) {
+      const pfx = String(prefix || '400').padStart(3, '0');
+      let maxSeq = 100;
+      (partsCatalog || []).forEach(p => {
+        const m = String(p.pn || '').match(/^(\d{3})-(\d{4})$/);
+        if (m && m[1] === pfx) {
+          const n = parseInt(m[2], 10);
+          if (n > maxSeq && n < 9000) maxSeq = n;
+        }
+      });
+      let cand = `${pfx}-${String(maxSeq + 1).padStart(4, '0')}`;
+      while ((partsCatalog || []).some(p => p.pn === cand)) {
+        maxSeq++;
+        cand = `${pfx}-${String(maxSeq + 1).padStart(4, '0')}`;
+      }
+      return cand;
+    }
+
+    function onRegPrefixChange() {
+      const pfx = document.getElementById('regPartPrefix').value;
+      document.getElementById('regPartPn').value = suggestNextFoxPn(pfx);
+      validateNewPartForm();
+    }
+
+    function openRegisterPartModal(opts) {
+      opts = opts || {};
+      document.getElementById('regPartForm').reset();
+      document.getElementById('regLinkPrimaryPn').value = opts.linkToPrimaryPn || '';
+      const banner = document.getElementById('regPartLinkBanner');
+      if (opts.linkToPrimaryPn) {
+        const prim = partsCatalog.find(p => p.pn === opts.linkToPrimaryPn);
+        const pfx = opts.linkToPrimaryPn.split('-')[0];
+        if (document.querySelector(`#regPartPrefix option[value="${pfx}"]`)) {
+          document.getElementById('regPartPrefix').value = pfx;
+        }
+        if (prim) {
+          document.getElementById('regPartName').value = `${prim.name} (Alt)`;
+          document.getElementById('regPartMat').value = prim.mat || '';
+        }
+        banner.textContent = `🔗 Registering Alternate Part for ${opts.linkToPrimaryPn} — will auto-link into its altParts list.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+      if (opts.supplier) document.getElementById('regPartSupplier').value = opts.supplier;
+      if (opts.country) document.getElementById('regPartCountry').value = opts.country;
+      if (opts.supplierPn) document.getElementById('regPartSupplierPn').value = opts.supplierPn;
+      onRegPrefixChange();
+      document.getElementById('dtxRegisterPartModal').classList.remove('hidden');
+    }
+
+    function closeRegisterPartModal() {
+      document.getElementById('dtxRegisterPartModal').classList.add('hidden');
+    }
+
+    function validateNewPartForm() {
+      const pn = (document.getElementById('regPartPn').value || '').trim();
+      const sup = (document.getElementById('regPartSupplier').value || '').trim().toLowerCase();
+      const supPn = (document.getElementById('regPartSupplierPn').value || '').trim().toLowerCase();
+      const statusEl = document.getElementById('regPartGateStatus');
+      const btn = document.getElementById('regPartSubmitBtn');
+      const errs = [];
+      if (!/^\d{3}-\d{4}$/.test(pn)) errs.push('Fox P/N must be strictly numeric XXX-XXXX (no letters).');
+      if (partsCatalog.some(p => p.pn === pn)) errs.push(`Duplicate Fox P/N: ${pn} is already registered.`);
+      if (sup && supPn) {
+        const dupSup = partsCatalog.find(p => String(p.supplier || '').trim().toLowerCase() === sup && String(p.supplierPn || '').trim().toLowerCase() === supPn);
+        if (dupSup) errs.push(`Duplicate Supplier+P/N: ${dupSup.supplier} (${dupSup.supplierPn}) already exists as ${dupSup.pn}. Reuse ${dupSup.pn}!`);
+      }
+      if (errs.length > 0) {
+        statusEl.className = 'mb-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold';
+        statusEl.innerHTML = '⛔ Gate Blocked: ' + errs.join(' ');
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        return false;
+      }
+      statusEl.className = 'mb-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold';
+      statusEl.innerHTML = `✅ Vector Sigma Gate Clear: <strong>${pn}</strong> is unique and ready to register.`;
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      return true;
+    }
+
+    function submitRegisterPartForm(e) {
+      e.preventDefault();
+      if (!validateNewPartForm()) return;
+      const pn = document.getElementById('regPartPn').value.trim();
+      const pfx = pn.split('-')[0];
+      const name = document.getElementById('regPartName').value.trim();
+      const makeBuy = document.getElementById('regPartMakeBuy').value;
+      const supplier = document.getElementById('regPartSupplier').value.trim();
+      const supplierPn = document.getElementById('regPartSupplierPn').value.trim();
+      const country = document.getElementById('regPartCountry').value;
+      const mat = document.getElementById('regPartMat').value.trim() || 'Standard Spec';
+      const altInput = (document.getElementById('regPartAltPns').value || '').split(',').map(s => s.trim()).filter(Boolean);
+      const linkPrimPn = document.getElementById('regLinkPrimaryPn').value.trim();
+
+      const catMap = { '100':'FP','101':'FP','102':'FP','103':'FP','200':'SA','201':'SA','202':'SA','203':'SA','300':'CNC','301':'CNC','302':'CNC','400':'ELE','401':'ELE','402':'ELE','403':'BAT','500':'SIG','501':'PST','502':'PAD','600':'WIR','601':'FST','700':'PKG','900':'TLS' };
+      const altParts = altInput.map(apn => {
+        const found = partsCatalog.find(x => x.pn === apn);
+        return found ? { pn: found.pn, supplier: found.supplier, supplierPn: found.supplierPn, country: found.country || 'CA' } : { pn: apn, supplier: 'Linked Alt', supplierPn: '-' };
+      });
+
+      const newPart = {
+        pn, name, cat: catMap[pfx] || 'ELE', type: document.getElementById('regPartPrefix').selectedOptions[0].text.split('—')[1]?.trim() || 'Component',
+        makeBuy, supplier, supplierPn, country, altSupplier: altParts[0]?.supplier || 'None', altPn: altParts[0]?.pn || '-', altParts, mat, desc: name, iconType: 'pcb'
+      };
+      partsCatalog.unshift(newPart);
+
+      if (linkPrimPn) {
+        const prim = partsCatalog.find(p => p.pn === linkPrimPn);
+        if (prim) {
+          if (!Array.isArray(prim.altParts)) prim.altParts = [];
+          prim.altParts.push({ pn, supplier, supplierPn, country });
+          prim.altSupplier = supplier;
+          prim.altPn = pn;
+        }
+      }
+
+      try { localStorage.setItem('dtx_parts', JSON.stringify(partsCatalog)); } catch (err) {}
+      if (typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush();
+      renderPartsCatalog();
+      if (typeof populateWhereUsedDropdown === 'function') populateWhereUsedDropdown();
+      closeRegisterPartModal();
+    }
+
+    const NA_SUPPLIERS = [
+      { name: 'Digi-Key Canada', country: 'CA', domain: 'digikey.ca', searchUrl: q => `https://www.digikey.ca/en/products/result?keywords=${encodeURIComponent(q)}`, cats: ['400','401','402','403','600'], note: 'Canadian warehouse / GST-only, zero cross-border duty' },
+      { name: 'Mouser Electronics Canada', country: 'CA', domain: 'mouser.ca', searchUrl: q => `https://www.mouser.ca/c/?q=${encodeURIComponent(q)}`, cats: ['400','401','600'], note: 'Canadian portal, DDP shipping (no surprise brokerage)' },
+      { name: 'Fastenal Canada', country: 'CA', domain: 'fastenal.ca', searchUrl: q => `https://www.fastenal.ca/product?query=${encodeURIComponent(q)}`, cats: ['300','301','302','501','502','601','700','900'], note: 'Alberta/Canada branches, stainless fasteners & hardware' },
+      { name: 'Acklands-Grainger Canada', country: 'CA', domain: 'grainger.ca', searchUrl: q => `https://www.grainger.ca/en/search?text=${encodeURIComponent(q)}`, cats: ['300','403','600','601','700','900'], note: 'Canadian industrial MRO, shop tools & electrical' },
+      { name: 'Gregg Distributors (AB)', country: 'CA', domain: 'greggdistributors.ca', searchUrl: q => `https://www.greggdistributors.ca/search?q=${encodeURIComponent(q)}`, cats: ['600','601','700','900'], note: 'Alberta-based — fast local delivery to Medicine Hat' },
+      { name: 'Uline Canada', country: 'CA', domain: 'uline.ca', searchUrl: q => `https://www.uline.ca/Grp_0/Search?keywords=${encodeURIComponent(q)}`, cats: ['700','900'], note: 'Canadian packaging, boxes, foam & shipping supplies' },
+      { name: 'Canadian Energy', country: 'CA', domain: 'cdnenergy.com', searchUrl: q => `https://www.cdnenergy.com/?s=${encodeURIComponent(q)}`, cats: ['402','403'], note: 'Canadian AGM/Lithium batteries & solar power' },
+      { name: 'McMaster-Carr (US Backup)', country: 'US', domain: 'mcmaster.com', searchUrl: q => `https://www.mcmaster.com/${encodeURIComponent(q)}`, cats: ['300','301','302','600','601','900'], note: 'US backup — cross-border duty/brokerage applies' }
+    ];
+
+    function openCanadianSupplierModal(targetPn) {
+      const sel = document.getElementById('caMonitorPartSelect');
+      sel.innerHTML = partsCatalog.map(p => `<option value="${p.pn}">${p.pn} — ${p.name}</option>`).join('');
+      if (targetPn && partsCatalog.some(p => p.pn === targetPn)) sel.value = targetPn;
+      document.getElementById('caMonitorQuery').value = '';
+      renderCanadianSupplierResults();
+      document.getElementById('dtxCanadianSupplierModal').classList.remove('hidden');
+    }
+
+    function closeCanadianSupplierModal() {
+      document.getElementById('dtxCanadianSupplierModal').classList.add('hidden');
+    }
+
+    function renderCanadianSupplierResults() {
+      const pn = document.getElementById('caMonitorPartSelect').value;
+      const part = partsCatalog.find(p => p.pn === pn) || { pn: '', name: '', supplierPn: '' };
+      const pfx = String(part.pn || '').split('-')[0];
+      const customQ = (document.getElementById('caMonitorQuery').value || '').trim();
+      const q = customQ || part.supplierPn || part.name || 'solar traffic';
+      const sorted = [...NA_SUPPLIERS].sort((a, b) => {
+        const aHit = a.cats.includes(pfx) ? 0 : 1;
+        const bHit = b.cats.includes(pfx) ? 0 : 1;
+        if (a.country !== b.country) return a.country === 'CA' ? -1 : 1;
+        return aHit - bHit;
+      });
+      const body = document.getElementById('caSupplierResultsBody');
+      body.innerHTML = sorted.map(s => {
+        const isCa = s.country === 'CA';
+        return `
+          <div class="p-3 rounded-xl border ${isCa ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900 text-xs">${s.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isCa ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isCa ? '🇨🇦 CA Preferred (No Duty)' : '🇺🇸 US Backup (Duty Applies)'}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${s.note}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${s.searchUrl(q)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-[11px] font-bold rounded-lg">Search ${s.domain} ↗</a>
+              <button type="button" onclick="closeCanadianSupplierModal(); openRegisterPartModal({ linkToPrimaryPn: '${part.pn}', supplier: '${s.name.replace(/'/g, "\\'")}', country: '${s.country}' })" class="px-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-bold rounded-lg">+ Register Alt P/N</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function populateWhereUsedDropdown() {
@@ -3550,7 +3817,7 @@
         const opt = document.createElement('option'); opt.value = p.pn; opt.textContent = `${p.pn} - ${p.name}`;
         sel.appendChild(opt);
       });
-      renderWhereUsedForPart(sel.value || '1009');
+      renderWhereUsedForPart(sel.value || '301-0101');
     }
 
     function renderWhereUsedForPart(pn) {
@@ -4248,7 +4515,7 @@
             document.getElementById('prowlNewJobId').value = 'EI-4093';
             document.getElementById('prowlNewQuoteRef').value = 'FQ-2026-895';
             document.getElementById('prowlNewCustomer').value = 'City of Edmonton Infrastructure';
-            document.getElementById('prowlNewProductModel').value = '1001';
+            document.getElementById('prowlNewProductModel').value = '100-2111';
             document.getElementById('prowlNewDueDate').value = 'Dec 12, 2026';
           } else if (val === 'FQ-2026-912') {
             document.getElementById('prowlNewJobId').value = 'EI-4095';
@@ -4737,6 +5004,140 @@
     </div>
   </div>
 
+  <!-- Vector Sigma Active New Part Registration Gate Modal -->
+  <div id="dtxRegisterPartModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold uppercase tracking-wider">Vector Sigma Active Gate</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1" id="regPartModalTitle">Register New Fox Part Number (XXX-XXXX)</h3>
+          <p class="text-xs text-slate-500">Enforces numeric-only XXX-XXXX format, zero duplicates, and 1 Fox P/N per supplier.</p>
+        </div>
+        <button type="button" onclick="closeRegisterPartModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div id="regPartLinkBanner" class="hidden mb-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold"></div>
+      <div id="regPartGateStatus" class="mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"></div>
+
+      <form id="regPartForm" class="space-y-3" onsubmit="submitRegisterPartForm(event)">
+        <input type="hidden" id="regLinkPrimaryPn" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">1. Category Prefix (XXX)</label>
+            <select id="regPartPrefix" onchange="onRegPrefixChange()" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              <option value="100">100 — Final Product: RRFB</option>
+              <option value="101">101 — Final Product: RS-12 / FM</option>
+              <option value="102">102 — Final Product: Flashing Beacon</option>
+              <option value="103">103 — Final Product: Flashing Stop Sign</option>
+              <option value="200">200 — Sub-Assembly: Lightbar / Beacon</option>
+              <option value="201">201 — Sub-Assembly: Solar / Enclosure</option>
+              <option value="202">202 — Sub-Assembly: Pushbutton / Pedestal</option>
+              <option value="203">203 — Sub-Assembly: Display / Cabling / Pkg</option>
+              <option value="300">300 — Internal Fab: Sheet Metal / Backplates</option>
+              <option value="301">301 — Internal Fab: CNC Machined</option>
+              <option value="302">302 — Internal Fab: Brackets / Adapters</option>
+              <option value="400" selected>400 — Electronics: Controllers / PCBs</option>
+              <option value="401">401 — Electronics: LEDs / Radar / Buttons</option>
+              <option value="402">402 — Power: Solar Panels</option>
+              <option value="403">403 — Power: Batteries</option>
+              <option value="500">500 — Signage</option>
+              <option value="501">501 — Posts</option>
+              <option value="502">502 — Bases &amp; Anchors</option>
+              <option value="600">600 — Wiring &amp; Connectors</option>
+              <option value="601">601 — Fasteners &amp; Hardware</option>
+              <option value="700">700 — Consumables &amp; Packaging</option>
+              <option value="900">900 — Shop Tools &amp; Jigs</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">2. Fox Part Number (XXX-XXXX)</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="regPartPn" oninput="validateNewPartForm()" placeholder="400-0102" class="flex-1 text-xs font-mono font-bold px-3 py-2 border border-slate-300 rounded-xl" required>
+              <button type="button" onclick="onRegPrefixChange()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-xl">Auto Next</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">3. Part Name</label>
+            <input type="text" id="regPartName" oninput="validateNewPartForm()" placeholder="e.g., 12V 30A Solar Charge Relay" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl" required>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">4. Make / Buy</label>
+            <select id="regPartMakeBuy" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              <option value="Buy">Buy (External Supplier)</option>
+              <option value="Make">Make (In-House Assembly)</option>
+              <option value="Make (Internal CNC)">Make (Internal CNC / Laser)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">5. Primary Supplier</label>
+            <input type="text" id="regPartSupplier" oninput="validateNewPartForm()" placeholder="e.g., Digi-Key Canada" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl" required>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">6. Supplier / Mfr P/N</label>
+            <input type="text" id="regPartSupplierPn" oninput="validateNewPartForm()" placeholder="e.g., DK-RLY-30A" class="w-full text-xs font-mono px-3 py-2 border border-slate-300 rounded-xl" required>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">7. Supplier Country</label>
+            <select id="regPartCountry" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              <option value="CA">🇨🇦 Canada (Preferred — No Duty)</option>
+              <option value="US">🇺🇸 United States</option>
+              <option value="OTHER">🌐 Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Material / Spec</label>
+            <input type="text" id="regPartMat" placeholder="e.g., 5052-H32 Aluminum / IP67" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Linked Alternative Fox P/Ns (comma-separated)</label>
+            <input type="text" id="regPartAltPns" placeholder="e.g., 400-0105, 400-0108" class="w-full text-xs font-mono px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeRegisterPartModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+          <button type="submit" id="regPartSubmitBtn" class="px-4 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-sm">Register Part Number</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- North American / Canadian Supplier Monitor Modal -->
+  <div id="dtxCanadianSupplierModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold uppercase tracking-wider">🍁 North American Sourcing Intelligence</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Canadian-First Supplier &amp; Alternate Monitor</h3>
+          <p class="text-xs text-slate-500">Prioritizes Canadian distributors (avoiding import duties, brokerage &amp; USD FX fees) and lets you 1-click register an alternate Fox P/N.</p>
+        </div>
+        <button type="button" onclick="closeCanadianSupplierModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Target Component (from Hoist)</label>
+          <select id="caMonitorPartSelect" onchange="renderCanadianSupplierResults()" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Custom Search Keyword</label>
+          <input type="text" id="caMonitorQuery" oninput="renderCanadianSupplierResults()" placeholder="e.g., 55W solar, 16AWG, AGM..." class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+      </div>
+
+      <div id="caSupplierResultsBody" class="space-y-2.5"></div>
+    </div>
+  </div>
+
   <!-- DATATRAX COMPANY LOGIN GATE -->
   <div id="dtxLoginOverlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden text-xs">
@@ -4931,6 +5332,29 @@
         `;
       }
 
+      window.__dtxDecodePartNumber = function (pn) {
+        const m = String(pn || '').trim().match(/^(\d{3})-(\d{4})$/);
+        if (!m) return String(pn || '');
+        const pfx = m[1], sfx = m[2];
+        const pfxMap = {
+          '100': 'Final Product: RRFB', '101': 'Final Product: Radar Sign', '102': 'Final Product: Flashing Beacon', '103': 'Final Product: Flashing Stop Sign',
+          '200': 'Sub-Assy: Lightbar', '201': 'Sub-Assy: Solar/Ctrl Enclosure', '202': 'Sub-Assy: Pushbutton Station', '203': 'Sub-Assy: Display Module',
+          '300': 'Internal Prod: Sheet Metal / Backplate', '301': 'Internal Prod: CNC Machined', '302': 'Internal Prod: Cabinet / Bracket',
+          '400': 'Purchased: Controller / PCB', '401': 'Purchased: LED / Radar / Button', '402': 'Purchased: Solar Panel', '403': 'Purchased: Battery',
+          '500': 'Purchased: Sign / Plaque', '501': 'Purchased: Post / Pole', '502': 'Purchased: Post Mount',
+          '600': 'Purchased: Wire / Harness', '601': 'Purchased: Fastener / Hardware', '900': 'Shop Tool / Jig'
+        };
+        const catTxt = pfxMap[pfx] || ('Category ' + pfx);
+        if (pfx.startsWith('1')) {
+          const cfg = { '1': 'Single', '2': 'Dual', '3': 'Dual+Button', '4': 'Full Matrix/Pro' }[sfx[0]] || ('Cfg ' + sfx[0]);
+          const col = { '1': 'Yellow', '2': 'Black', '3': 'Red', '4': 'White' }[sfx[1]] || ('Color ' + sfx[1]);
+          const pwr = { '1': '35Ah AGM', '2': '50Ah LiFePO4', '3': '100Ah Solar', '4': 'AC Grid' }[sfx[2]] || ('Power ' + sfx[2]);
+          const mnt = { '1': 'Square Post', '2': 'Round Pole', '3': 'Sign-Only' }[sfx[3]] || ('Mount ' + sfx[3]);
+          return `${catTxt} | ${cfg} • ${col} • ${pwr} • ${mnt}`;
+        }
+        return `${catTxt} | Spec #${sfx}`;
+      };
+
       window.__dtxGetBuildDocs = function (buildCode, productType, quoteHint) {
         const code = String(buildCode || '').trim().toUpperCase();
         let allJobs = [];
@@ -4949,10 +5373,10 @@
         let bomKey = job && job.model && allBoms[job.model] ? job.model : '';
         if (!bomKey) {
           const low = pType.toLowerCase();
-          if (low.includes('rrfb')) bomKey = '1001';
-          else if (low.includes('rs-12') || low.includes('radar')) bomKey = '1002';
-          else if (low.includes('beacon')) bomKey = '1003';
-          else if (low.includes('stop') || low.includes('sign')) bomKey = '1004';
+          if (low.includes('rrfb')) bomKey = '100-2111';
+          else if (low.includes('rs-12') || low.includes('radar')) bomKey = '101-1122';
+          else if (low.includes('beacon')) bomKey = '102-1111';
+          else if (low.includes('stop') || low.includes('sign')) bomKey = '103-1311';
         }
         const rawBom = (bomKey && allBoms[bomKey]) ? allBoms[bomKey] : [];
         const bom = rawBom.map(row => {
@@ -6291,7 +6715,7 @@
               <table class="w-full text-left text-[11px]">
                 <thead class="bg-slate-950 text-slate-400 uppercase"><tr><th class="p-2">Lvl</th><th class="p-2">Part #</th><th class="p-2">Description</th><th class="p-2">Qty</th><th class="p-2">Supplier / P/N</th></tr></thead>
                 <tbody class="divide-y divide-slate-800 bg-slate-950/60">
-                  ${docs.bom.map(r => `<tr><td class="p-2 font-mono text-slate-400">L${r.level}</td><td class="p-2 font-mono font-bold text-cyan-300">${r.pn}</td><td class="p-2 text-slate-100">${r.name}${r.note ? `<div class="text-[10px] text-slate-400">${r.note}</div>` : ''}</td><td class="p-2 font-mono font-bold text-white">${r.qty}</td><td class="p-2 text-slate-400">${r.supplier}<div class="font-mono text-[10px]">${r.supplierPn}</div></td></tr>`).join('')}
+                  ${docs.bom.map(r => `<tr><td class="p-2 font-mono text-slate-400">L${r.level}</td><td class="p-2 font-mono font-bold text-cyan-300" title="${window.__dtxDecodePartNumber ? window.__dtxDecodePartNumber(r.pn) : r.pn}">${r.pn}</td><td class="p-2 text-slate-100">${r.name}${r.note ? `<div class="text-[10px] text-slate-400">${r.note}</div>` : ''}</td><td class="p-2 font-mono font-bold text-white">${r.qty}</td><td class="p-2 text-slate-400">${r.supplier}<div class="font-mono text-[10px]">${r.supplierPn}</div></td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
@@ -7309,11 +7733,13 @@ function doPost(e) {
               return;
             }
           }
-          if (typeof initialCloudPullPromise !== 'undefined' && initialCloudPullPromise) {
-            await Promise.race([initialCloudPullPromise, new Promise(r => setTimeout(r, 2500))]);
-          }
           if (!window.dtxCurrentUser) {
             document.getElementById('dtxLoginOverlay').classList.remove('hidden');
+          }
+          if (typeof renderLandingPage === 'function') renderLandingPage();
+          if (typeof renderPartDuplicateMonitors === 'function') renderPartDuplicateMonitors();
+          if (typeof initialCloudPullPromise !== 'undefined' && initialCloudPullPromise) {
+            await Promise.race([initialCloudPullPromise, new Promise(r => setTimeout(r, 2500))]);
           }
         } catch (e) {
           if (!window.dtxCurrentUser) {
