@@ -279,16 +279,29 @@
     <!-- VIEW 1: SENTINEL ENTRANCE KIOSK -->
     <!-- ========================================== -->
     <!-- VIEW 0: DATATRAX PIXELATED AUTOBOT LANDING PAGE -->
-    <section id="viewLanding" class="space-y-6">
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-1 rounded-md bg-red-950/60 border border-red-500/40 text-red-300 text-[11px] font-mono font-bold">AUTOBOT COMMAND MATRIX</span>
-          <span class="text-xs text-slate-500">Select a subsystem to launch</span>
+    <section id="viewLanding" class="space-y-5">
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950 border border-slate-800 p-5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-[10px] font-mono font-bold uppercase tracking-wider">Fox Canada E&amp;I • Command Matrix</span>
+            <span class="text-[11px] text-slate-400">Drag cards or use Rearrange mode to customize your layout</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Operations &amp; Engineering Workspace</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800" id="landingCatTabs">
+            <button type="button" data-lcat="ALL" onclick="setLandingCategory('ALL')" class="landing-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-600 text-white transition">All</button>
+            <button type="button" data-lcat="SHOP" onclick="setLandingCategory('SHOP')" class="landing-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">Production &amp; Shop</button>
+            <button type="button" data-lcat="ENG" onclick="setLandingCategory('ENG')" class="landing-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">Engineering &amp; BOMs</button>
+            <button type="button" data-lcat="ADMIN" onclick="setLandingCategory('ADMIN')" class="landing-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">Quality &amp; Admin</button>
+          </div>
+          <button type="button" id="btnLandingArrange" onclick="toggleLandingArrangeMode()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">✏️ Rearrange</button>
+          <button type="button" id="btnLandingResetOrder" onclick="resetLandingOrder()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-slate-300 text-xs font-semibold transition">↺ Reset</button>
         </div>
       </div>
 
       <div id="landingAutobotGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <!-- Populated by JS with Pixelated Autobot Insignia Icons -->
+        <!-- Populated by JS with modern subsystem icons & drag-to-reorder -->
       </div>
     </section>
 
@@ -837,11 +850,17 @@
           <!-- Shop Capacity & Priority Pulse -->
           <div id="tvShopPulseWidget" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[11px]"></div>
 
-          <!-- Weekly Safety Topic -->
+          <!-- Daily Safety Topic -->
           <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-extrabold text-amber-300 uppercase tracking-wider">🦺 Weekly Safety Topic</h3>
-              <button id="tvEditSafetyBtn" class="text-[11px] text-cyan-400 hover:underline">Edit</button>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-amber-300 uppercase tracking-wider">🦺 Daily Safety Topic</h3>
+                <span id="tvSafetyCatBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">DAILY</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" id="tvNextSafetyBtn" class="text-[11px] font-semibold text-amber-300 hover:text-amber-200 hover:underline">🔀 Next Topic</button>
+                <button type="button" id="tvEditSafetyBtn" class="text-[11px] font-semibold text-cyan-400 hover:underline">Change / Edit</button>
+              </div>
             </div>
             <div id="tvSafetyTitle" class="text-lg font-extrabold text-white"></div>
             <p id="tvSafetyBody" class="text-sm font-semibold text-slate-200 leading-relaxed"></p>
@@ -4946,7 +4965,15 @@
         <button id="tvCfgClose" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <form id="tvCfgForm" class="p-5 space-y-3">
-        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Weekly Safety Topic Title</label><input id="tvCfgSafetyTitle" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100" /></div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[10px] uppercase text-slate-400">Pick from Daily Safety Library (40 Topics)</label>
+            <button type="button" id="tvCfgAutoDailyBtn" class="text-[10px] text-amber-400 hover:underline font-semibold">↺ Use Auto-Daily Topic</button>
+          </div>
+          <select id="tvCfgSafetyPreset" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 mb-2"></select>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Daily Safety Topic Title</label>
+          <input id="tvCfgSafetyTitle" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100" />
+        </div>
         <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Safety Topic Details</label><textarea id="tvCfgSafetyBody" rows="3" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-slate-100"></textarea></div>
         <div>
           <label class="block text-[10px] uppercase text-slate-400 mb-1">External Services Google Calendar Embed URL</label>
@@ -5298,131 +5325,112 @@
 
       // 2. Pixelated Autobot Landing Page
       const AUTOBOT_MODULES = [
-        { bot: 'PROWL', title: 'Gantt Control & Routing', view: 'viewProduction', primary: '#3b82f6', visor: '#38bdf8', accent: '#f8fafc', desc: 'Interactive production Gantt chart tracking sub-assemblies, tech assignments, ESD schedules, and Salesforce/CSV imports.' },
-        { bot: 'METROPLEX', title: 'Work Order Engine', view: 'viewWorkOrders', primary: '#10b981', visor: '#6ee7b7', accent: '#f8fafc', desc: 'Generates shop-ready Master Travelers and Work Order packets (SP, LB, ENC, CA, PD, MA, PW, PA) with prerequisite checks.' },
-        { bot: 'PERCEPTOR', title: 'Quote-to-BOM Pick Lists', view: 'viewWorkOrders', primary: '#ef4444', visor: '#38bdf8', accent: '#cbd5e1', desc: 'Converts sales quotes into structured 4-tab Excel BOM pick lists and QuickBooks build lists.' },
-        { bot: 'VECTOR SIGMA', title: 'Engineering PLM & BOMs', view: 'viewPlm', primary: '#f59e0b', visor: '#fde68a', accent: '#fffbeb', desc: 'Manages multi-level Bills of Materials, product revisions, and engineering assembly specifications.' },
-        { bot: 'HOIST', title: 'Part Master & Suppliers', view: 'viewParts', primary: '#22c55e', visor: '#fb923c', accent: '#f8fafc', desc: 'Maintains part numbers, primary and alternate suppliers, and shop inventory stock levels.' },
-        { bot: 'SOUNDWAVE', title: 'Where-Used Tracer', view: 'viewWhereUsed', primary: '#6366f1', visor: '#ef4444', accent: '#e2e8f0', desc: 'Traces where any component, fastener, or sub-assembly is used across all active products and builds.' },
-        { bot: 'SENTINEL', title: 'Attendance Kiosk', view: 'viewKiosk', disabled: true, primary: '#0ea5e9', visor: '#bae6fd', accent: '#f8fafc', desc: 'Disabled for now — shop-floor clock-in kiosk.' },
-        { bot: 'AXALON', title: 'Safety Roll Call', view: 'viewSafety', disabled: true, primary: '#f43f5e', visor: '#fecdd3', accent: '#ffffff', desc: 'Disabled for now — emergency muster roll call.' },
-        { bot: 'TELETRAAN', title: 'Semi-Monthly Timesheets', view: 'viewEmployee', disabled: true, primary: '#8b5cf6', visor: '#ddd6fe', accent: '#f8fafc', desc: 'Disabled for now — semi-monthly timesheets.' },
-        { bot: 'JAZZ', title: 'Supervisor Audit', view: 'viewSupervisor', primary: '#eab308', visor: '#38bdf8', accent: '#f8fafc', desc: 'Reviews employee timecards, approves semi-monthly submissions, and flags floor exceptions.' },
-        { bot: 'BLASTER', title: 'Shop TV & Radio Display', view: 'viewShopTv', primary: '#f97316', visor: '#38bdf8', accent: '#fef08a', desc: 'Shop-floor TV board showing active builds, next tasks, task check-offs with activity log, external services calendar, weather, safety, and Alberta radio.' },
-        { bot: 'RATCHET', title: 'Quality, Rework & NCR', view: 'viewQuality', primary: '#e11d48', visor: '#38bdf8', accent: '#ffffff', desc: 'Logs non-conformance reports (NCRs), rework hours, damaged parts, and QC1/QC2 inspection sign-offs.' },
-        { bot: 'IACON', title: 'HR Payroll Hub', view: 'viewHr', primary: '#14b8a6', visor: '#99f6e4', accent: '#f8fafc', desc: 'Exports verified semi-monthly payroll summaries and employee compliance records.' }
+        { id: 'prowl', bot: 'PROWL', cat: 'SHOP', catLabel: 'Production', title: 'Gantt Control & Routing', view: 'viewProduction', accent: 'from-blue-500 to-cyan-400', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30', desc: 'Interactive production Gantt chart tracking sub-assemblies, tech assignments, ESD schedules, and Salesforce/CSV imports.' },
+        { id: 'blaster', bot: 'BLASTER', cat: 'SHOP', catLabel: 'Shop Floor', title: 'Shop TV & Radio Display', view: 'viewShopTv', accent: 'from-orange-500 to-amber-400', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30', desc: 'Shop-floor TV board showing active builds, next tasks, task check-offs with activity log, external services calendar, weather, and Alberta radio.' },
+        { id: 'metroplex', bot: 'METROPLEX', cat: 'SHOP', catLabel: 'Work Orders', title: 'Work Order Engine', view: 'viewWorkOrders', accent: 'from-emerald-500 to-teal-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', desc: 'Generates shop-ready Master Travelers and Work Order packets (SP, LB, ENC, CA, PD, MA, PW, PA) with prerequisite checks.' },
+        { id: 'perceptor', bot: 'PERCEPTOR', cat: 'ENG', catLabel: 'Quotes & BOM', title: 'Quote-to-BOM Pick Lists', view: 'viewWorkOrders', accent: 'from-rose-500 to-pink-400', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', desc: 'Converts sales quotes into structured 4-tab Excel BOM pick lists and QuickBooks build lists.' },
+        { id: 'vectorsigma', bot: 'VECTOR SIGMA', cat: 'ENG', catLabel: 'PLM & Governance', title: 'Engineering PLM & BOMs', view: 'viewPlm', accent: 'from-amber-500 to-yellow-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', desc: 'Manages multi-level Bills of Materials, XXX-XXXX VIN codification, constant duplicate monitoring, and active part registration.' },
+        { id: 'hoist', bot: 'HOIST', cat: 'ENG', catLabel: 'Part Master', title: 'Part Master & Suppliers', view: 'viewParts', accent: 'from-green-500 to-emerald-400', badge: 'bg-green-500/15 text-green-300 border-green-500/30', desc: 'Maintains Fox P/Ns, primary & alternate suppliers (altParts), Canadian-first sourcing monitor, and inventory specs.' },
+        { id: 'soundwave', bot: 'SOUNDWAVE', cat: 'ENG', catLabel: 'Traceability', title: 'Where-Used Tracer', view: 'viewWhereUsed', accent: 'from-indigo-500 to-violet-400', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', desc: 'Traces where any component, fastener, or sub-assembly is used across all active products and builds.' },
+        { id: 'ratchet', bot: 'RATCHET', cat: 'ADMIN', catLabel: 'Quality & QC', title: 'Quality, Rework & NCR', view: 'viewQuality', accent: 'from-rose-600 to-red-400', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', desc: 'Logs non-conformance reports (NCRs), rework hours, damaged parts, and QC1/QC2 inspection sign-offs.' },
+        { id: 'jazz', bot: 'JAZZ', cat: 'ADMIN', catLabel: 'Supervision', title: 'Supervisor Audit', view: 'viewSupervisor', accent: 'from-yellow-500 to-amber-400', badge: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30', desc: 'Reviews employee timecards, approves semi-monthly submissions, and flags floor exceptions.' },
+        { id: 'iacon', bot: 'IACON', cat: 'ADMIN', catLabel: 'Payroll & HR', title: 'HR Payroll Hub', view: 'viewHr', accent: 'from-teal-500 to-cyan-400', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30', desc: 'Exports verified semi-monthly payroll summaries and employee compliance records.' },
+        { id: 'sentinel', bot: 'SENTINEL', cat: 'ADMIN', catLabel: 'Disabled', title: 'Attendance Kiosk', view: 'viewKiosk', disabled: true, accent: 'from-sky-500 to-blue-400', badge: 'bg-slate-800 text-slate-400 border-slate-700', desc: 'Disabled for now — shop-floor clock-in kiosk.' },
+        { id: 'axalon', bot: 'AXALON', cat: 'ADMIN', catLabel: 'Disabled', title: 'Safety Roll Call', view: 'viewSafety', disabled: true, accent: 'from-rose-500 to-pink-400', badge: 'bg-slate-800 text-slate-400 border-slate-700', desc: 'Disabled for now — emergency muster roll call.' },
+        { id: 'teletraan', bot: 'TELETRAAN', cat: 'ADMIN', catLabel: 'Disabled', title: 'Semi-Monthly Timesheets', view: 'viewEmployee', disabled: true, accent: 'from-violet-500 to-purple-400', badge: 'bg-slate-800 text-slate-400 border-slate-700', desc: 'Disabled for now — semi-monthly timesheets.' }
       ];
 
-      function buildPixelAutobotIcon(m) {
+      function buildModuleIcon(m) {
+        const svgs = {
+          prowl: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h10M4 12h16M4 18h7m6-6v6m0 0l-2-2m2 2l2-2"/>',
+          blaster: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
+          metroplex: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
+          perceptor: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
+          vectorsigma: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>',
+          hoist: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
+          soundwave: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>',
+          ratchet: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+          jazz: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+          iacon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+          sentinel: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>',
+          axalon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>',
+          teletraan: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>'
+        };
+        const path = svgs[m.id] || svgs.prowl;
         return `
-          <svg viewBox="0 0 16 16" class="w-12 h-12 pixel-art shrink-0" shape-rendering="crispEdges">
-            <rect x="2" y="1" width="3" height="2" fill="${m.primary}"/>
-            <rect x="11" y="1" width="3" height="2" fill="${m.primary}"/>
-            <rect x="6" y="2" width="4" height="2" fill="${m.primary}"/>
-            <rect x="2" y="3" width="12" height="3" fill="${m.primary}"/>
-            <rect x="3" y="4" width="3" height="2" fill="${m.visor}"/>
-            <rect x="10" y="4" width="3" height="2" fill="${m.visor}"/>
-            <rect x="7" y="4" width="2" height="5" fill="${m.accent}"/>
-            <rect x="2" y="6" width="4" height="5" fill="${m.primary}" opacity="0.85"/>
-            <rect x="10" y="6" width="4" height="5" fill="${m.primary}" opacity="0.85"/>
-            <rect x="6" y="9" width="4" height="2" fill="${m.primary}"/>
-            <rect x="3" y="11" width="10" height="2" fill="${m.primary}" opacity="0.75"/>
-            <rect x="5" y="13" width="6" height="2" fill="${m.primary}"/>
-          </svg>
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${m.accent} p-[1px] shrink-0 shadow-md">
+            <div class="w-full h-full rounded-[11px] bg-slate-950/90 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">${path}</svg>
+            </div>
+          </div>
         `;
       }
 
-      window.__dtxDecodePartNumber = function (pn) {
-        const m = String(pn || '').trim().match(/^(\d{3})-(\d{4})$/);
-        if (!m) return String(pn || '');
-        const pfx = m[1], sfx = m[2];
-        const pfxMap = {
-          '100': 'Final Product: RRFB', '101': 'Final Product: Radar Sign', '102': 'Final Product: Flashing Beacon', '103': 'Final Product: Flashing Stop Sign',
-          '200': 'Sub-Assy: Lightbar', '201': 'Sub-Assy: Solar/Ctrl Enclosure', '202': 'Sub-Assy: Pushbutton Station', '203': 'Sub-Assy: Display Module',
-          '300': 'Internal Prod: Sheet Metal / Backplate', '301': 'Internal Prod: CNC Machined', '302': 'Internal Prod: Cabinet / Bracket',
-          '400': 'Purchased: Controller / PCB', '401': 'Purchased: LED / Radar / Button', '402': 'Purchased: Solar Panel', '403': 'Purchased: Battery',
-          '500': 'Purchased: Sign / Plaque', '501': 'Purchased: Post / Pole', '502': 'Purchased: Post Mount',
-          '600': 'Purchased: Wire / Harness', '601': 'Purchased: Fastener / Hardware', '900': 'Shop Tool / Jig'
-        };
-        const catTxt = pfxMap[pfx] || ('Category ' + pfx);
-        if (pfx.startsWith('1')) {
-          const cfg = { '1': 'Single', '2': 'Dual', '3': 'Dual+Button', '4': 'Full Matrix/Pro' }[sfx[0]] || ('Cfg ' + sfx[0]);
-          const col = { '1': 'Yellow', '2': 'Black', '3': 'Red', '4': 'White' }[sfx[1]] || ('Color ' + sfx[1]);
-          const pwr = { '1': '35Ah AGM', '2': '50Ah LiFePO4', '3': '100Ah Solar', '4': 'AC Grid' }[sfx[2]] || ('Power ' + sfx[2]);
-          const mnt = { '1': 'Square Post', '2': 'Round Pole', '3': 'Sign-Only' }[sfx[3]] || ('Mount ' + sfx[3]);
-          return `${catTxt} | ${cfg} • ${col} • ${pwr} • ${mnt}`;
+      const HOME_ORDER_KEY = 'dtx_home_order_v1';
+      let landingArrangeMode = false;
+      let landingCategoryFilter = 'ALL';
+      let draggedModuleId = null;
+
+      function getOrderedLandingModules() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(HOME_ORDER_KEY) || 'null'); } catch (e) {}
+        let list = [...AUTOBOT_MODULES];
+        if (Array.isArray(saved) && saved.length > 0) {
+          list.sort((a, b) => {
+            const ia = saved.indexOf(a.id);
+            const ib = saved.indexOf(b.id);
+            if (ia === -1 && ib === -1) return 0;
+            if (ia === -1) return 1;
+            if (ib === -1) return -1;
+            return ia - ib;
+          });
         }
-        return `${catTxt} | Spec #${sfx}`;
+        return list;
+      }
+
+      function saveLandingOrder(ids) {
+        try { localStorage.setItem(HOME_ORDER_KEY, JSON.stringify(ids)); } catch (e) {}
+      }
+
+      window.setLandingCategory = function (cat) {
+        landingCategoryFilter = cat || 'ALL';
+        document.querySelectorAll('.landing-cat-btn').forEach(b => {
+          const active = b.getAttribute('data-lcat') === landingCategoryFilter;
+          b.className = active
+            ? 'landing-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-600 text-white transition'
+            : 'landing-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition';
+        });
+        renderLandingPage();
       };
 
-      window.__dtxGetBuildDocs = function (buildCode, productType, quoteHint) {
-        const code = String(buildCode || '').trim().toUpperCase();
-        let allJobs = [];
-        try { allJobs = JSON.parse(localStorage.getItem('fox_ei_jobs_v1') || 'null') || DEFAULT_JOBS; } catch (e) { allJobs = DEFAULT_JOBS; }
-        let allParts = [];
-        try { allParts = JSON.parse(localStorage.getItem('fox_ei_parts_v1') || 'null') || DEFAULT_PARTS; } catch (e) { allParts = DEFAULT_PARTS; }
-        let allBoms = {};
-        try { allBoms = JSON.parse(localStorage.getItem('fox_ei_boms_v1') || 'null') || DEFAULT_BOMS; } catch (e) { allBoms = DEFAULT_BOMS; }
-
-        const job = allJobs.find(j => String(j.id || '').toUpperCase() === code) || null;
-        const gb = (typeof gBuilds !== 'undefined' ? gBuilds : []).find(x => String(x.id || '').toUpperCase() === code) || null;
-        const pList = (typeof getLiveProwlBuilds === 'function' ? getLiveProwlBuilds() : []);
-        const pb = pList.find(x => String(x.buildCode || x.id || '').toUpperCase() === code) || null;
-
-        const pType = String(productType || (pb && pb.type) || (gb && gb.product) || (job && job.modelName) || '');
-        let bomKey = job && job.model && allBoms[job.model] ? job.model : '';
-        if (!bomKey) {
-          const low = pType.toLowerCase();
-          if (low.includes('rrfb')) bomKey = '100-2111';
-          else if (low.includes('rs-12') || low.includes('radar')) bomKey = '101-1122';
-          else if (low.includes('beacon')) bomKey = '102-1111';
-          else if (low.includes('stop') || low.includes('sign')) bomKey = '103-1311';
+      window.toggleLandingArrangeMode = function () {
+        landingArrangeMode = !landingArrangeMode;
+        const btn = document.getElementById('btnLandingArrange');
+        const rst = document.getElementById('btnLandingResetOrder');
+        if (btn) {
+          btn.textContent = landingArrangeMode ? '✅ Done Arranging' : '✏️ Rearrange';
+          btn.className = landingArrangeMode
+            ? 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm'
+            : 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition';
         }
-        const rawBom = (bomKey && allBoms[bomKey]) ? allBoms[bomKey] : [];
-        const bom = rawBom.map(row => {
-          const part = allParts.find(p => p.pn === row.pn) || {};
-          return {
-            level: row.level || 1,
-            pn: row.pn,
-            qty: row.qty || 1,
-            note: row.note || '',
-            name: part.name || row.pn,
-            supplier: part.supplier || '—',
-            supplierPn: part.supplierPn || '—',
-            mat: part.mat || ''
-          };
-        });
+        if (rst) rst.classList.toggle('hidden', !landingArrangeMode);
+        renderLandingPage();
+      };
 
-        const quoteRef = quoteHint || (job && job.quoteRef) || (gb && gb.quote) || (pb && pb.quote) || '—';
-        return {
-          buildCode: code,
-          productType: pType || '—',
-          bomKey: bomKey || '—',
-          quoteRef: quoteRef,
-          customer: (pb && pb.customer) || (job && job.customer) || (gb && gb.client) || '—',
-          qty: (pb && pb.qty) || (job && job.qty) || (gb && gb.qty) || 1,
-          dueDate: (pb && pb.orderDue) || (gb && gb.due) || (job && job.dueDate) || '—',
-          shipRef: (pb && pb.esd) || (gb && gb.esd) || '—',
-          missingParts: (pb && pb.missingPartsDetail) || (gb && gb.missingItems) || '',
-          notes: (pb && pb.notes) || (gb && gb.notes) || '',
-          workOrders: (job && Array.isArray(job.workOrders) && job.workOrders.length) ? job.workOrders : (() => {
-            if (!pb) return [];
-            const subs = Array.isArray(pb.subAssemblies) ? pb.subAssemblies : [];
-            const isAssy = s => /^(main\s*)?assembly$/i.test(s.name || '');
-            const allSubsDone = subs.filter(s => !s.na && !isAssy(s)).every(s => Boolean(s.completedDate));
-            return subs.filter(s => !s.na).map((s, idx) => ({
-              code: `${code}-${String(s.name || 'WO').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || (idx + 1)}`,
-              stage: s.name,
-              type: isAssy(s) ? 'Main Assembly' : 'Sub-Assembly',
-              tech: isAssy(s) ? ((pb.mainTechs || []).join(', ') || 'Unassigned') : ((pb.subTechs || []).join(', ') || 'Unassigned'),
-              prereq: isAssy(s) ? 'All Sub-Assemblies Complete' : 'None (Parallel)',
-              status: s.completedDate ? 'Completed' : 'In Progress',
-              completedCheckpoints: s.completedDate ? [0] : [],
-              checkpoints: [`${pb.qty || 1}x ${pb.type || 'Unit'} — ${s.name} (${s.hrs || 1}h est.)${isAssy(s) && !allSubsDone ? ' [Waiting on Sub-Assemblies]' : ''}`]
-            }));
-          })(),
-          bom: bom
-        };
+      window.resetLandingOrder = function () {
+        try { localStorage.removeItem(HOME_ORDER_KEY); } catch (e) {}
+        renderLandingPage();
+      };
+
+      window.moveLandingCard = function (id, delta) {
+        const list = getOrderedLandingModules().map(m => m.id);
+        const idx = list.indexOf(id);
+        const next = idx + delta;
+        if (idx < 0 || next < 0 || next >= list.length) return;
+        const [item] = list.splice(idx, 1);
+        list.splice(next, 0, item);
+        saveLandingOrder(list);
+        renderLandingPage();
       };
 
       window.renderLandingPage = function () {
@@ -5430,29 +5438,74 @@
         if (!grid) return;
         const curU = window.dtxCurrentUser;
         const blockedList = (curU && Array.isArray(curU.blocked)) ? curU.blocked : [];
-        grid.innerHTML = AUTOBOT_MODULES.map(m => {
+        const ordered = getOrderedLandingModules().filter(m => landingCategoryFilter === 'ALL' || m.cat === landingCategoryFilter);
+
+        grid.innerHTML = ordered.map(m => {
           const isLocked = m.disabled || blockedList.includes(m.view);
-          const badgeTxt = m.disabled ? 'DISABLED' : (blockedList.includes(m.view) ? '🔒 BLOCKED' : '');
+          const badgeTxt = m.disabled ? 'DISABLED' : (blockedList.includes(m.view) ? '🔒 BLOCKED' : m.catLabel);
           return `
-          <button ${isLocked ? 'disabled' : `data-landing-jump="${m.view}"`} class="text-left rounded-2xl p-4 transition shadow-lg flex flex-col justify-between gap-3 border ${isLocked ? 'bg-slate-900 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800/90 border-slate-800 hover:border-cyan-500/60 group'}">
-            <div class="flex items-start gap-3.5">
-              <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 ${isLocked ? '' : 'group-hover:border-slate-600'} transition">
-                ${buildPixelAutobotIcon(m)}
-              </div>
+          <div draggable="true" data-mod-id="${m.id}" ${(!isLocked && !landingArrangeMode) ? `data-landing-jump="${m.view}"` : ''}
+               class="landing-card relative rounded-2xl p-4 transition-all duration-150 shadow-lg flex flex-col justify-between gap-3 border overflow-hidden select-none ${landingArrangeMode ? 'cursor-grab active:cursor-grabbing ring-2 ring-cyan-500/40 bg-slate-900 border-cyan-500/50' : (isLocked ? 'bg-slate-900/70 border-slate-800/80 opacity-55 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800/95 border-slate-800 hover:border-cyan-500/60 hover:-translate-y-0.5 cursor-pointer group')}">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${m.accent} ${isLocked ? 'opacity-30' : 'opacity-80 group-hover:opacity-100'}"></div>
+            <div class="flex items-start gap-3.5 pt-1">
+              ${buildModuleIcon(m)}
               <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center justify-between gap-1.5">
                   <span class="text-[11px] font-mono font-bold tracking-wider text-cyan-400">${m.bot}</span>
-                  ${badgeTxt ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-800 text-slate-400">${badgeTxt}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold border ${m.badge}">${badgeTxt}</span>
                 </div>
-                <div class="text-sm font-bold text-white leading-snug mt-0.5">${m.title}</div>
+                <div class="text-sm font-extrabold text-white leading-snug mt-1">${m.title}</div>
               </div>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">${m.desc}</p>
-          </button>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+              ${landingArrangeMode ? `
+                <span class="text-cyan-300 font-mono font-bold">⠿ Drag or Move</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="event.stopPropagation(); moveLandingCard('${m.id}', -1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold" title="Move Left / Up">◀</button>
+                  <button type="button" onclick="event.stopPropagation(); moveLandingCard('${m.id}', 1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold" title="Move Right / Down">▶</button>
+                </div>
+              ` : `
+                <span class="text-slate-500 font-mono">${isLocked ? 'Unavailable' : 'Ready'}</span>
+                <span class="font-bold ${isLocked ? 'text-slate-600' : 'text-cyan-400 group-hover:translate-x-0.5 transition-transform'}">${isLocked ? 'Locked' : 'Launch →'}</span>
+              `}
+            </div>
+          </div>
         `; }).join('');
-        grid.querySelectorAll('[data-landing-jump]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (typeof switchView === 'function') switchView(btn.getAttribute('data-landing-jump'));
+
+        grid.querySelectorAll('[data-landing-jump]').forEach(card => {
+          card.addEventListener('click', () => {
+            if (landingArrangeMode) return;
+            if (typeof switchView === 'function') switchView(card.getAttribute('data-landing-jump'));
+          });
+        });
+
+        grid.querySelectorAll('.landing-card').forEach(card => {
+          card.addEventListener('dragstart', (e) => {
+            draggedModuleId = card.getAttribute('data-mod-id');
+            card.classList.add('opacity-40');
+            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('opacity-40');
+            draggedModuleId = null;
+          });
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          });
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const targetId = card.getAttribute('data-mod-id');
+            if (!draggedModuleId || !targetId || draggedModuleId === targetId) return;
+            const list = getOrderedLandingModules().map(m => m.id);
+            const fromIdx = list.indexOf(draggedModuleId);
+            const toIdx = list.indexOf(targetId);
+            if (fromIdx < 0 || toIdx < 0) return;
+            const [moved] = list.splice(fromIdx, 1);
+            list.splice(toIdx, 0, moved);
+            saveLandingOrder(list);
+            renderLandingPage();
           });
         });
       };
@@ -6454,8 +6507,15 @@
           const diffD = Math.round((new Date(nextHol.d + 'T12:00:00') - new Date(TODAY + 'T12:00:00')) / 86400000);
           hdEl.textContent = `${toDMY(nextHol.d)} (${diffD === 0 ? 'Today' : diffD + 'd'})`;
         }
-        document.getElementById('tvSafetyTitle').textContent = tvCfg.safetyTitle;
-        document.getElementById('tvSafetyBody').textContent = tvCfg.safetyBody;
+        const autoTalk = getAutoDailySafetyTalk(TODAY);
+        const useCustomToday = tvCfg.safetyDate === TODAY && tvCfg.safetyTitle;
+        const activeTitle = useCustomToday ? tvCfg.safetyTitle : autoTalk.title;
+        const activeBody = useCustomToday ? tvCfg.safetyBody : autoTalk.body;
+        const activeCat = useCustomToday ? (tvCfg.safetyCat || 'Custom / Selected') : autoTalk.cat;
+        document.getElementById('tvSafetyTitle').textContent = activeTitle;
+        document.getElementById('tvSafetyBody').textContent = activeBody;
+        const catBadge = document.getElementById('tvSafetyCatBadge');
+        if (catBadge) catBadge.textContent = activeCat.toUpperCase();
         const openNcr = (typeof qIssues !== 'undefined') ? qIssues.filter(q => q.status !== 'Closed').length : 0;
         document.getElementById('tvOpenNcrCount').textContent = openNcr;
 
@@ -6874,25 +6934,124 @@
 
       document.getElementById('tvJumpProwlBtn').addEventListener('click', () => { if (typeof switchView === 'function') switchView('viewProduction'); });
 
+
+      const DAILY_SAFETY_TALKS = [
+        { cat: 'Shop & Electrical', title: '12V/24V DC Battery & Solar Short-Circuit Prevention', body: 'Always disconnect the negative terminal or inline fuse before wiring solar regulators or flasher controllers. Remove rings, watches, and conductive jewelry when working near AGM or Lithium batteries.' },
+        { cat: 'Health & Wellness', title: 'Hydration & Electrolytes — Drink Before You Feel Thirsty', body: 'Even mild dehydration drops focus and reaction speed by up to 20%. Keep a water bottle at your bench or in the service truck, and replenish electrolytes during warm shop days or outdoor installs.' },
+        { cat: 'Mental Wellness', title: 'Managing Anxiety & Stress on the Floor', body: 'Feeling overwhelmed or anxious increases rushed mistakes. Take a 2-minute breathing reset, break the build into one step at a time, and speak up to your lead or supervisor—you never have to carry it alone.' },
+        { cat: 'Fitness for Duty', title: 'Alcohol Consumption & Next-Day Impairment', body: 'Alcohol stays in your system long after you stop drinking, causing fatigue, poor judgment, and slower reflexes the next morning. Never operate CNC machines, power tools, or company vehicles if you feel hungover or impaired.' },
+        { cat: 'CNC & Fabrication', title: 'CNC Haas & Fiber Laser Eye, Hearing & Chip Safety', body: 'Wear ANSI Z87.1 side-shield safety glasses and hearing protection whenever machines are cycling. Wait for spindles to come to a complete stop before clearing aluminum chips—use a brush, never bare hands.' },
+        { cat: 'Road & Field', title: 'Roadside RRFB & Radar Sign Setup — High-Vis & Buffers', body: 'Wear Class 2/3 high-visibility vests before stepping onto any roadside shoulder. Set cones and amber beacons upstream of your work zone, and always keep an eye on approaching traffic.' },
+        { cat: 'Ergonomics', title: 'Team Lifting Enclosures, Batteries & Telespar Posts', body: 'Never twist your back while lifting 35Ah/100Ah batteries or NEMA enclosures. Bend at the knees, keep loads close to your core, and call a coworker for a two-person lift on heavy assemblies.' },
+        { cat: 'Shop & Electrical', title: 'Crimping, Soldering & Wire Strain Relief', body: 'Verify wire gauge matches your ferrule or terminal before crimping, and perform a gentle tug test on every termination. Use heat-shrink tubing and strain-relief grommets so vibration never wears through insulation.' },
+        { cat: 'Health & Wellness', title: 'Fatigue & Sleep — Watch for Micro-Distractions', body: 'Working on less than 6 hours of sleep impairs coordination similarly to alcohol. If you are exhausted, avoid solo ladder or high-risk cutting tasks and rotate to bench prep or ask for a buddy check.' },
+        { cat: 'CNC & Fabrication', title: 'Deburring Sharp Aluminum & Sheet Metal Edges', body: 'Freshly laser-cut 5052 aluminum backplates and chassis edges can slice skin instantly. Wear cut-resistant gloves when handling raw sheet metal and deburr all edges before sending parts to assembly.' },
+        { cat: 'Mental Wellness', title: 'Checking In With Your Teammates', body: 'A quick "How are you holding up today?" builds a safer, calmer shop. Look out for teammates who seem unusually quiet, rushed, or stressed—mutual support prevents accidents.' },
+        { cat: 'Shop Safety', title: 'Housekeeping, Cords & Clear Aisles', body: 'Coiled air hoses, stray zip-tie clippings, and unreturned carts cause the majority of shop slips and trips. Take 3 minutes before lunch and end-of-shift to sweep your bay and clear walkways.' },
+        { cat: 'Road & Field', title: 'Cold Weather, Windchill & Frostbite Prevention', body: 'During Alberta winter installs, dress in moisture-wicking layers, protect ears and fingers, and watch for numbness or pale skin. Take scheduled warm-up breaks inside the truck cab.' },
+        { cat: 'Shop & Electrical', title: 'ESD & Static Protection for Radar & Controller PCBs', body: 'Touch a grounded metal surface before handling exposed flasher PCBs or K-band radar modules. Store spare boards in anti-static bags—static shocks cause silent field failures weeks later.' },
+        { cat: 'Health & Wellness', title: 'Steady Nutrition & Avoiding Afternoon Crashes', body: 'Heavy sugary drinks and skipped meals cause mid-afternoon energy crashes when most shop mistakes happen. Pair water with protein and steady snacks to keep focus sharp until 5:00 PM.' },
+        { cat: 'Shop Safety', title: 'Hand Tool Inspection — Cutters, Strippers & Torque Drivers', body: 'Inspect insulated handles for cracks and jaws for dullness before starting a build. Dull wire strippers nick copper strands; damaged tools must be tagged out and replaced immediately.' },
+        { cat: 'Road & Field', title: 'Ladder & Bucket-Truck Stability on Uneven Ground', body: 'Verify all four ladder feet or outriggers sit on firm, level ground before climbing to mount lightbars or solar panels. Maintain three points of contact and never overreach past the rails.' },
+        { cat: 'CNC & Fabrication', title: 'Press Brake & Pinch-Point Awareness', body: 'Keep fingers well clear of dies, clamps, and cabinet hinges during forming and assembly. Never bypass two-hand controls or light curtains on shop equipment.' },
+        { cat: 'Fitness for Duty', title: 'Medications, Allergies & Drowsiness Warnings', body: 'Over-the-counter cold, allergy, or pain medications can cause drowsiness or blurred vision. Check labels before operating machinery or driving service trucks, and let your supervisor know if you need light duty.' },
+        { cat: 'Shop Safety', title: 'Fire Extinguisher Readiness & Flammable Storage', body: 'Know the nearest Class A/B/C extinguisher and keep a 36-inch clearance around electrical panels and exits. Store isopropyl alcohol, flux, and spray adhesives in the flammables cabinet after use.' },
+        { cat: 'Health & Wellness', title: 'Sun, UV & Heat Stress on Summer Installs', body: 'UV reflection off aluminum signs and asphalt intensifies sunburn and heat exhaustion. Wear polarized UV safety glasses, apply sunscreen, and take shaded water breaks every 45–60 minutes.' },
+        { cat: 'Ergonomics', title: 'Wrist & Shoulder Stretches Before Wiring & Crimping', body: 'Repetitive crimping, stripping, and screw-driving strains tendons over time. Spend 60 seconds stretching forearms, wrists, and shoulders before starting harness runs, and alternate tasks when possible.' },
+        { cat: 'Road & Field', title: 'Zero Distracted Driving in Company Vehicles', body: 'Set your GPS, radio, and calls before shifting out of Park. Never text or check work messages while driving—pull safely off the highway if an urgent call comes in.' },
+        { cat: 'Shop & Electrical', title: 'Battery Acid, Venting & Swollen Cell Protocol', body: 'Inspect incoming AGM batteries for cracks or bulging before installation. Never charge a visibly swollen or damaged battery, and keep baking soda / eye-wash station locations top of mind.' },
+        { cat: 'Mental Wellness', title: 'Slowing Down Under Rush & Priority Orders', body: 'Priority orders mean tight timelines, never skipped safety steps. If a deadline feels impossible to meet safely, flag it early in Prowl or to your lead so resources can be rebalanced.' },
+        { cat: 'Shop Safety', title: 'Compressed Air & Blow-Gun Discipline', body: 'Never use compressed air to dust off your clothes or skin, and never point an air nozzle toward a coworker. Keep regulator pressure under 30 PSI for bench cleaning with safety glasses on.' },
+        { cat: 'CNC & Fabrication', title: 'Torque & Fastener Security on Pole Mounts', body: 'Use calibrated torque tools and lock-nuts/threadlocker where specified on RRFB and Radar Sign brackets. Loose hardware in the field becomes a falling-object hazard over roadways.' },
+        { cat: 'Health & Wellness', title: 'Respiratory & Fume Extraction During Soldering', body: 'Always switch on the bench fume extractor before soldering harnesses or connectors. Rosin flux smoke irritates lungs and eyes—position the intake hood within 6 inches of your iron.' },
+        { cat: 'Fitness for Duty', title: 'Substance Awareness & Zero-Impairment Culture', body: 'Prescription, cannabis, or alcohol impairment on the shop floor puts every teammate at risk. If you are struggling with substance use or stress, reach out confidentially—getting support is a strength.' },
+        { cat: 'Shop Safety', title: 'Forklift, Pallet Jack & Loading Dock Awareness', body: 'Make eye contact with the operator before crossing near moving pallet jacks or forklifts. Keep loads low, watch blind corners, and never ride on pallet jacks or forks.' },
+        { cat: 'Health & Wellness', title: 'Ear Protection & Long-Term Hearing Conservation', body: 'Hearing loss from impact drivers, grinders, and CNC air blasts is permanent and painless. Keep foam plugs or earmuffs in your pocket and put them on before noisy tasks start.' },
+        { cat: 'Road & Field', title: 'Pre-Trip Service Truck & Trailer Check', body: 'Walk around the truck before leaving the yard: check tire pressure, hitch pin, safety chains, amber strobes, and that all signs and posts are strapped down tight.' },
+        { cat: 'Shop & Electrical', title: 'Multimeter Safety & Live-Circuit Testing', body: 'Inspect test leads for nicked insulation before probing energized 12V/24V or 120V AC enclosures. Confirm the meter is on the right dial setting (Volts vs Amps) before touching probes.' },
+        { cat: 'Mental Wellness', title: 'Work-Life Boundaries & Leaving Work at the Door', body: 'Constant mental replay of shop problems drains recovery overnight. Write down tomorrow’s first task before clocking out so your brain can genuinely rest at home.' },
+        { cat: 'Shop Safety', title: 'Glove Selection — Right Glove for the Job', body: 'Use cut-resistant gloves for aluminum handling, chemical gloves for battery/solvent cleanup, and bare hands or snug mechanics gloves around rotating drills—never loose gloves near spinning bits.' },
+        { cat: 'Health & Wellness', title: 'Seasonal Illness & Staying Home When Sick', body: 'Pushing through a fever or severe flu spreads illness across the whole shop and slows everyone down. Cover coughs, wash hands before eating, and notify your lead early if you need a sick day.' },
+        { cat: 'Shop Safety', title: 'First-Aid Kit & Eye-Wash Station Check', body: 'Know where the nearest first-aid kit, eye-wash station, and AED are located in your bay. Report even minor cuts or eye dust immediately so supplies stay stocked and infections are prevented.' },
+        { cat: 'CNC & Fabrication', title: 'Grinder & Cut-Off Wheel Guard & RPM Check', body: 'Never remove the safety guard from an angle grinder, and verify the wheel RPM rating meets or exceeds the tool’s speed. Stand out of the wheel’s plane of rotation during the first 10 seconds.' },
+        { cat: 'Road & Field', title: 'Underground Utility Locates Before Post Digging', body: 'Never auger or drive ground posts without confirmed utility locates (Alberta One-Call / Click Before You Dig). Hitting buried power or gas lines can be fatal.' },
+        { cat: 'Fitness for Duty', title: 'Morning Warm-Up & Situational Awareness', body: 'Take 30 seconds at the start of your shift to scan your bay for hazards, verify your PPE is ready, and set a steady pace—safe habits beat rushed speed every day.' }
+      ];
+
+      function getAutoDailySafetyTalk(dateStr) {
+        const d = new Date((dateStr || TODAY) + 'T12:00:00');
+        const dayNum = Math.floor(d.getTime() / 86400000);
+        const idx = ((dayNum % DAILY_SAFETY_TALKS.length) + DAILY_SAFETY_TALKS.length) % DAILY_SAFETY_TALKS.length;
+        return { idx, ...DAILY_SAFETY_TALKS[idx] };
+      }
+
       // Safety Topic & Gmail Calendar Config Modal
-      document.getElementById('tvEditSafetyBtn').addEventListener('click', () => {
-        document.getElementById('tvCfgSafetyTitle').value = tvCfg.safetyTitle;
-        document.getElementById('tvCfgSafetyBody').value = tvCfg.safetyBody;
-        document.getElementById('tvCfgGcalUrl').value = tvCfg.gcalUrl;
-        document.getElementById('tvConfigModal').classList.replace('hidden', 'flex');
-      });
-      const openGcalCfg = () => {
-        document.getElementById('tvCfgSafetyTitle').value = tvCfg.safetyTitle;
-        document.getElementById('tvCfgSafetyBody').value = tvCfg.safetyBody;
-        document.getElementById('tvCfgGcalUrl').value = tvCfg.gcalUrl;
+      const populateSafetyPresetDropdown = () => {
+        const sel = document.getElementById('tvCfgSafetyPreset');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">— Select a Daily Safety Topic or write custom below —</option>' +
+          DAILY_SAFETY_TALKS.map((t, i) => `<option value="${i}">[${t.cat}] ${t.title}</option>`).join('');
+      };
+      const openTvConfigModal = () => {
+        populateSafetyPresetDropdown();
+        const autoTalk = getAutoDailySafetyTalk(TODAY);
+        const useCustom = tvCfg.safetyDate === TODAY && tvCfg.safetyTitle;
+        document.getElementById('tvCfgSafetyTitle').value = useCustom ? tvCfg.safetyTitle : autoTalk.title;
+        document.getElementById('tvCfgSafetyBody').value = useCustom ? tvCfg.safetyBody : autoTalk.body;
+        document.getElementById('tvCfgGcalUrl').value = tvCfg.gcalUrl || '';
         document.getElementById('tvConfigModal').classList.replace('hidden', 'flex');
       };
-      document.getElementById('tvConfigGcalBtn').addEventListener('click', openGcalCfg);
+      document.getElementById('tvEditSafetyBtn').addEventListener('click', openTvConfigModal);
+      document.getElementById('tvConfigGcalBtn').addEventListener('click', openTvConfigModal);
+      document.getElementById('tvCfgSafetyPreset').addEventListener('change', (e) => {
+        const idx = e.target.value;
+        if (idx === '') return;
+        const t = DAILY_SAFETY_TALKS[parseInt(idx, 10)];
+        if (t) {
+          document.getElementById('tvCfgSafetyTitle').value = t.title;
+          document.getElementById('tvCfgSafetyBody').value = t.body;
+          tvCfg.safetyCat = t.cat;
+        }
+      });
+      document.getElementById('tvCfgAutoDailyBtn').addEventListener('click', () => {
+        const autoTalk = getAutoDailySafetyTalk(TODAY);
+        tvCfg.safetyDate = '';
+        tvCfg.safetyCat = autoTalk.cat;
+        tvCfg.safetyTitle = autoTalk.title;
+        tvCfg.safetyBody = autoTalk.body;
+        document.getElementById('tvCfgSafetyPreset').value = String(autoTalk.idx);
+        document.getElementById('tvCfgSafetyTitle').value = autoTalk.title;
+        document.getElementById('tvCfgSafetyBody').value = autoTalk.body;
+      });
+      document.getElementById('tvNextSafetyBtn').addEventListener('click', () => {
+        const curTitle = document.getElementById('tvSafetyTitle').textContent.trim();
+        let curIdx = DAILY_SAFETY_TALKS.findIndex(t => t.title === curTitle);
+        if (curIdx < 0) curIdx = getAutoDailySafetyTalk(TODAY).idx;
+        const nextIdx = (curIdx + 1) % DAILY_SAFETY_TALKS.length;
+        const nextT = DAILY_SAFETY_TALKS[nextIdx];
+        tvCfg.safetyDate = TODAY;
+        tvCfg.safetyCat = nextT.cat;
+        tvCfg.safetyTitle = nextT.title;
+        tvCfg.safetyBody = nextT.body;
+        saveTvCfg();
+        renderShopTv();
+      });
       document.getElementById('tvCfgClose').addEventListener('click', () => document.getElementById('tvConfigModal').classList.replace('flex', 'hidden'));
       document.getElementById('tvCfgForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        tvCfg.safetyTitle = document.getElementById('tvCfgSafetyTitle').value.trim() || tvCfg.safetyTitle;
-        tvCfg.safetyBody = document.getElementById('tvCfgSafetyBody').value.trim() || tvCfg.safetyBody;
+        const presetIdx = document.getElementById('tvCfgSafetyPreset').value;
+        const tTitle = document.getElementById('tvCfgSafetyTitle').value.trim();
+        const tBody = document.getElementById('tvCfgSafetyBody').value.trim();
+        if (tTitle) {
+          tvCfg.safetyDate = TODAY;
+          tvCfg.safetyTitle = tTitle;
+          tvCfg.safetyBody = tBody || tvCfg.safetyBody;
+          if (presetIdx !== '' && DAILY_SAFETY_TALKS[parseInt(presetIdx, 10)]) {
+            tvCfg.safetyCat = DAILY_SAFETY_TALKS[parseInt(presetIdx, 10)].cat;
+          } else if (!tvCfg.safetyCat) {
+            tvCfg.safetyCat = 'Custom';
+          }
+        }
         tvCfg.gcalUrl = document.getElementById('tvCfgGcalUrl').value.trim();
         saveTvCfg();
         document.getElementById('tvConfigModal').classList.replace('flex', 'hidden');
