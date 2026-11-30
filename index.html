@@ -7067,39 +7067,31 @@
       const audioEl = document.getElementById('tvAudioEl');
       audioEl.volume = 0.7;
 
-      const MED_HAT_WEB = [
-        { name: 'JACK 102.1 (CJCY-FM) — Medicine Hat [Web Player]', url: 'web:https://www.seekyoursounds.com/radio/jack1021' },
-        { name: 'WILD 94.5 (CHAT-FM) — Medicine Hat [Web Player]', url: 'web:https://wild945.ca/' },
-        { name: 'MY 96 FM (CFMY-FM) — Medicine Hat [Web Player]', url: 'web:https://my96fm.com/' },
-        { name: '105.3 ROCK (CKMH-FM) — Medicine Hat [Web Player]', url: 'web:https://www.seekyoursounds.com/radio/1053rock' }
+      const AB_FALLBACK_STREAMS = [
+        { name: 'CKUA Radio Network — Alberta (MP3)', url: 'https://ais-sa1.streamon.fm/7004_128k.aac' },
+        { name: 'CBC Radio One Calgary (CBR-FM)', url: 'https://cbcliveradio-lh.akamaihd.net/i/CBCR1_CGY@380477/master.m3u8' },
+        { name: 'CBC Radio One Edmonton (CBX-FM)', url: 'https://cbcliveradio-lh.akamaihd.net/i/CBCR1_EDM@382829/master.m3u8' }
       ];
 
       async function loadAlbertaRadios() {
         radioStatus.textContent = 'Loading AB...';
-        const mirrors = [
-          'https://all.api.radio-browser.info/json/stations/search?countrycode=CA&hidebroken=true&order=votes&reverse=true&limit=1000',
-          'https://de1.api.radio-browser.info/json/stations/search?countrycode=CA&hidebroken=true&order=votes&reverse=true&limit=1000',
+        const endpoints = [
+          'https://de1.api.radio-browser.info/json/stations/search?countrycode=CA&state=Alberta&hidebroken=true&order=votes&reverse=true&limit=200',
+          'https://all.api.radio-browser.info/json/stations/search?countrycode=CA&name=Medicine%20Hat&hidebroken=true&limit=30',
           'https://fi1.api.radio-browser.info/json/stations/search?countrycode=CA&hidebroken=true&order=votes&reverse=true&limit=1000'
         ];
         let stations = [];
-        for (const url of mirrors) {
+        for (const url of endpoints) {
           try {
             const res = await fetch(url);
             if (!res.ok) continue;
             const data = await res.json();
-            if (Array.isArray(data) && data.length) { stations = data; break; }
+            if (Array.isArray(data) && data.length) stations = stations.concat(data);
           } catch (e) {}
         }
-        try {
-          const mhRes = await fetch('https://all.api.radio-browser.info/json/stations/search?countrycode=CA&name=Medicine%20Hat&limit=25');
-          if (mhRes.ok) {
-            const mhData = await mhRes.json();
-            if (Array.isArray(mhData)) stations = mhData.concat(stations);
-          }
-        } catch (e) {}
 
         const seen = new Set();
-        const abCities = ['alberta', 'medicine hat', 'calgary', 'edmonton', 'lethbridge', 'red deer', 'banff', 'grande prairie', 'fort mcmurray', 'okotoks', 'airdrie', 'st. albert', 'ckua', 'cjcy', 'chat', 'cfmy', 'ckmh'];
+        const abCities = ['alberta', 'medicine hat', 'calgary', 'edmonton', 'lethbridge', 'red deer', 'banff', 'grande prairie', 'fort mcmurray', 'okotoks', 'airdrie', 'st. albert', 'ckua', 'cjcy', 'chat', 'cfmy', 'ckmh', 'cjwe', 'cfwe'];
         const ab = stations.filter(s => {
           if (!s || (s.countrycode || '').toUpperCase() !== 'CA') return false;
           if (s.lastcheckok === 0 || s.ssl_error === 1) return false;
@@ -7124,12 +7116,17 @@
         };
         ab.sort((a, b) => (rank(a) - rank(b)) || (a.name || '').localeCompare(b.name || ''));
 
+        const list = ab.map(s => ({ name: `${(s.name || 'Alberta Station').trim()} (AB)`, url: s.url_resolved.trim() }));
+        AB_FALLBACK_STREAMS.forEach(fb => {
+          if (!list.some(x => x.url === fb.url)) list.push(fb);
+        });
+
         const savedUrl = (() => { try { return localStorage.getItem('dtx_tv_radio_url') || ''; } catch (e) { return ''; } })();
-        const mhOpts = MED_HAT_WEB.map(m => `<option value="${m.url}">${m.name}</option>`).join('');
-        const abOpts = ab.map(s => `<option value="${s.url_resolved.replace(/"/g, '&quot;')}">${(s.name || 'Alberta Station').trim()} (AB)</option>`).join('');
-        radioSel.innerHTML = mhOpts + abOpts + '<option value="custom">Custom Stream URL...</option>';
-        if (savedUrl && (ab.some(s => s.url_resolved === savedUrl) || MED_HAT_WEB.some(m => m.url === savedUrl))) radioSel.value = savedUrl;
-        radioStatus.textContent = `${MED_HAT_WEB.length + ab.length} AB stations ready`;
+        radioSel.innerHTML = list.map(s => `<option value="${s.url.replace(/"/g, '&quot;')}">${s.name}</option>`).join('') + '<option value="custom">Custom Stream URL...</option>';
+        if (savedUrl && !savedUrl.startsWith('web:') && list.some(s => s.url === savedUrl)) {
+          radioSel.value = savedUrl;
+        }
+        radioStatus.textContent = `${list.length} AB streams ready`;
       }
       loadAlbertaRadios();
 
@@ -7137,13 +7134,8 @@
       async function playSelectedRadio() {
         const val = radioSel.value;
         if (!val) return;
-        if (val.startsWith('web:')) {
-          window.open(val.slice(4), '_blank', 'noopener');
-          radioStatus.textContent = 'Opened station player';
-          return;
-        }
         const streamUrl = (val === 'custom') ? radioCustom.value.trim() : val;
-        if (!streamUrl) { radioStatus.textContent = 'Enter stream URL'; return; }
+        if (!streamUrl || streamUrl.startsWith('web:')) { radioStatus.textContent = 'Select a direct stream'; return; }
         try { localStorage.setItem('dtx_tv_radio_url', streamUrl); } catch (e) {}
         radioStatus.textContent = 'Connecting...';
         if (_hlsInstance) { try { _hlsInstance.destroy(); } catch (e) {} _hlsInstance = null; }
@@ -7162,6 +7154,11 @@
               _hlsInstance = new window.Hls();
               _hlsInstance.loadSource(streamUrl);
               _hlsInstance.attachMedia(audioEl);
+              await new Promise((resolve, reject) => {
+                _hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, resolve);
+                _hlsInstance.on(window.Hls.Events.ERROR, (_, data) => { if (data && data.fatal) reject(new Error('HLS error')); });
+                setTimeout(resolve, 2500);
+              });
             } else {
               audioEl.src = streamUrl;
             }
@@ -7180,7 +7177,7 @@
 
       radioSel.addEventListener('change', () => {
         radioCustom.classList.toggle('hidden', radioSel.value !== 'custom');
-        if (!audioEl.paused && radioSel.value !== 'custom') playSelectedRadio();
+        if (radioSel.value !== 'custom') playSelectedRadio();
       });
       radioVol.addEventListener('input', () => { audioEl.volume = Number(radioVol.value); });
 
