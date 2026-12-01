@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #019</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #020</span>
               </span>
             </div>
 
@@ -11236,6 +11236,15 @@ function doPost(e) {
         &lt;div class=&quot;pill-select-group&quot; id=&quot;modalMainTechPills&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
 
+      &lt;!-- Full Build Lifecycle Pipeline (Pre-Build Procurement + Shop Floor) --&gt;
+      &lt;div class=&quot;form-group&quot; style=&quot;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;&quot;&gt;
+        &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;&quot;&gt;
+          &lt;label style=&quot;margin:0;font-weight:800;color:#0f172a;&quot;&gt;🔄 Build Lifecycle Pipeline (Independent Pre-Build Dates • Shop ESD/Due on Main &amp;amp; Pack)&lt;/label&gt;
+          &lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;BOM (24h) → Pick/Order (24h) → Parts Wait → Sub-Assy → Main → QC1 → QC2 → Pack&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;modalLifecyclePipeline&quot; style=&quot;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
       &lt;!-- Sub-Assemblies BOM &amp; Completion Dates --&gt;
       &lt;div class=&quot;form-group&quot;&gt;
         &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;&gt;
@@ -11623,6 +11632,63 @@ function doPost(e) {
   var timelineDays = 60;
   var modalSubAssys = [];
   var modalSelectedStage = 1;
+  var LIFECYCLE_STEPS = [
+    { key: &#x27;bom&#x27;, label: &#x27;1. BOM Created (24h SLA)&#x27;, phase: &#x27;Pre-Build&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;pick&#x27;, label: &#x27;2. Parts Picked &amp; Ordered (24h)&#x27;, phase: &#x27;Pre-Build&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;wait&#x27;, label: &#x27;3. Parts Received (Wait Gate)&#x27;, phase: &#x27;Procurement&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;sub&#x27;, label: &#x27;4. Sub-Assemblies Prepped&#x27;, phase: &#x27;Shop Floor&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;main&#x27;, label: &#x27;5. Main Assembly (Start→Finish)&#x27;, phase: &#x27;Shop (Due/ESD)&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;qc1&#x27;, label: &#x27;6. QC1 (Same Main Tech)&#x27;, phase: &#x27;Quality&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;qc2&#x27;, label: &#x27;7. QC2 (Final Sign-Off)&#x27;, phase: &#x27;Quality&#x27;, defaultTech: &#x27;&#x27; },
+    { key: &#x27;pack&#x27;, label: &#x27;8. Packaging (Due/ESD)&#x27;, phase: &#x27;Shipping&#x27;, defaultTech: &#x27;&#x27; }
+  ];
+  var modalLifecycle = [];
+
+  function ensureBuildLifecycle(b) {
+    if (!Array.isArray(b.lifecycle) || b.lifecycle.length !== LIFECYCLE_STEPS.length) {
+      var existing = Array.isArray(b.lifecycle) ? b.lifecycle : [];
+      b.lifecycle = LIFECYCLE_STEPS.map(function(st) {
+        var found = existing.find(function(x){ return x &amp;&amp; x.key === st.key; });
+        return found ? { key: st.key, done: Boolean(found.done), date: found.date || &#x27;&#x27;, tech: found.tech || &#x27;&#x27; } : { key: st.key, done: false, date: &#x27;&#x27;, tech: &#x27;&#x27; };
+      });
+    }
+    return b.lifecycle;
+  }
+
+  function renderModalLifecycle() {
+    var box = document.getElementById(&#x27;modalLifecyclePipeline&#x27;);
+    if (!box) return;
+    box.innerHTML = LIFECYCLE_STEPS.map(function(st, i) {
+      var rec = modalLifecycle[i] || { key: st.key, done: false, date: &#x27;&#x27;, tech: &#x27;&#x27; };
+      var bg = rec.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;;
+      var bd = rec.done ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;;
+      return &#x27;&lt;div style=&quot;background:&#x27; + bg + &#x27;;border:1px solid &#x27; + bd + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;display:flex;flex-direction:column;gap:4px;&quot;&gt;&#x27; +
+        &#x27;&lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;gap:4px;&quot;&gt;&#x27; +
+          &#x27;&lt;label style=&quot;display:flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&#x27; +
+            &#x27;&lt;input type=&quot;checkbox&quot; &#x27; + (rec.done ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;toggleModalLifecycleDone(&#x27; + i + &#x27;, this.checked)&quot; /&gt;&#x27; +
+            &#x27;&lt;span&gt;&#x27; + st.label + &#x27;&lt;/span&gt;&#x27; +
+          &#x27;&lt;/label&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27; +
+        &#x27;&lt;div style=&quot;display:flex;gap:4px;align-items:center;&quot;&gt;&#x27; +
+          &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(rec.date || &#x27;&#x27;) + &#x27;&quot; onchange=&quot;setModalLifecycleField(&#x27; + i + &#x27;, &#x27;date&#x27;, this.value)&quot; style=&quot;flex:1;font-size:10px;padding:2px 4px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;&quot; title=&quot;&#x27; + st.phase + &#x27; Date&quot; /&gt;&#x27; +
+          &#x27;&lt;select onchange=&quot;setModalLifecycleField(&#x27; + i + &#x27;, &#x27;tech&#x27;, this.value)&quot; style=&quot;width:82px;font-size:10px;padding:2px 4px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;&quot;&gt;&#x27; +
+            &#x27;&lt;option value=&quot;&quot;&gt;Tech...&lt;/option&gt;&#x27; +
+            techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (rec.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
+          &#x27;&lt;/select&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;/div&gt;&#x27;;
+    }).join(&#x27;&#x27;);
+  }
+  window.toggleModalLifecycleDone = function(i, val) {
+    if (!modalLifecycle[i]) return;
+    modalLifecycle[i].done = Boolean(val);
+    if (val &amp;&amp; !modalLifecycle[i].date) modalLifecycle[i].date = todayISO();
+    renderModalLifecycle();
+  };
+  window.setModalLifecycleField = function(i, field, val) {
+    if (!modalLifecycle[i]) return;
+    modalLifecycle[i][field] = val;
+  };
   var modalMainTechs = [];
   var modalSubTechs = [];
   var kpiQuickFilter = &quot;all&quot;;
@@ -13314,6 +13380,8 @@ function doPost(e) {
     }
 
     renderModalStageStepper();
+    modalLifecycle = b ? JSON.parse(JSON.stringify(ensureBuildLifecycle(b))) : LIFECYCLE_STEPS.map(function(st){ return { key: st.key, done: false, date: &#x27;&#x27;, tech: &#x27;&#x27; }; });
+    renderModalLifecycle();
     renderModalTechPills();
     renderModalSubAssyList();
     document.getElementById(&quot;buildModalBackdrop&quot;).classList.add(&quot;open&quot;);
@@ -14852,7 +14920,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #019 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #020 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14865,9 +14933,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 19;
+    window.DTX_BUILD_NUM = 20;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #019 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #020 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
