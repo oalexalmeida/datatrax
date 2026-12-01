@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #010</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #011</span>
               </span>
             </div>
 
@@ -8410,7 +8410,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         }
         await window.downloadModelBomXlsx({
           jobId, quoteNum, client: customer, qty, productPn, productLabel,
-          battery: bat, post: includePost, date: todayStr
+          battery: bat, post: includePost, postHardware: 'Telespar Bolts (Kit)', date: todayStr
         });
         if (typeof showToast === 'function') showToast(`✅ Created ${jobId} (${productPn}, ${bat}) & downloaded Salesforce BOM!`, 'success');
       };
@@ -8441,7 +8441,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const dualSingle = opts.dualSingle || (/single/i.test(String(opts.productLabel || '')) ? 'Single' : 'Dual');
         const ontarioVal = opts.ontario || (productPn === '100-2121' ? 'Yes' : 'No');
         const colorVal = opts.color || 'Yellow ';
-        const postHw = post ? 'Telespar Bolts (Kit)' : 'None';
+        const postHw = (opts.postHardware && opts.postHardware !== 'None') ? opts.postHardware : (opts.postHardware === 'None' ? 'None' : 'Telespar Bolts (Kit)');
 
         // Convert YYYY-MM-DD to Excel serial date
         let excelSerial = 46357;
@@ -8544,6 +8544,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             productLabel: prodText,
             battery: bat,
             post: hasPost,
+            postHardware: job.postHardware || 'Telespar Bolts (Kit)',
             date: new Date().toISOString().slice(0, 10)
           });
           if (typeof showToast === 'function') showToast(`✅ Downloaded Salesforce BOM for ${job.id}`, 'success');
@@ -14475,7 +14476,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #010 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #011 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14488,9 +14489,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 10;
+    window.DTX_BUILD_NUM = 11;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #010 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #011 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
