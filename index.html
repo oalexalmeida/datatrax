@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #003</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #005</span>
               </span>
             </div>
 
@@ -3004,6 +3004,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       { btn: 'navSupervisor', view: 'viewSupervisor' },
       { btn: 'navProduction', view: 'viewProduction' },
       { btn: 'navWorkOrders', view: 'viewWorkOrders' },
+      { btn: 'navPerceptor', view: 'viewPerceptor' },
       { btn: 'navShopTv', view: 'viewShopTv' },
       { btn: 'navQuality', view: 'viewQuality' },
       { btn: 'navPlm', view: 'viewPlm' },
@@ -3037,12 +3038,12 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const elBtn = document.getElementById(item.btn);
 
         if (item.view === viewId) {
-          elView.classList.remove('hidden');
-          elBtn.className = 'nav-tab px-3 py-1.5 rounded-lg flex items-center space-x-1.5 bg-brand-600 text-white shadow-sm transition whitespace-nowrap';
+          if (elView) elView.classList.remove('hidden');
+          if (elBtn) elBtn.className = 'nav-tab px-3 py-1.5 rounded-lg flex items-center space-x-1.5 bg-brand-600 text-white shadow-sm transition whitespace-nowrap';
         } else {
-          elView.classList.add('hidden');
+          if (elView) elView.classList.add('hidden');
           const disabledTabs = ['navKiosk', 'navSafety', 'navEmployee'];
-          elBtn.className = 'nav-tab ' + (disabledTabs.includes(item.btn) ? 'hidden ' : '') + 'px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap';
+          if (elBtn) elBtn.className = 'nav-tab ' + (disabledTabs.includes(item.btn) ? 'hidden ' : '') + 'px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap';
         }
       });
 
@@ -3418,7 +3419,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
       // Navigation routing
       navItems.forEach(item => {
-        document.getElementById(item.btn).addEventListener('click', () => switchView(item.view));
+        const navBtnEl = document.getElementById(item.btn);
+        if (navBtnEl) navBtnEl.addEventListener('click', () => switchView(item.view));
       });
 
       document.getElementById('btnQuickSafetyRollCall').addEventListener('click', () => switchView('viewSafety'));
@@ -8267,6 +8269,34 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         a.download = safeName;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      window.downloadCurrentJobBomXlsx = async function () {
+        try {
+          const list = (typeof jobs !== 'undefined' && Array.isArray(jobs)) ? jobs : [];
+          const job = list.find(j => j.id === (typeof activeJobId !== 'undefined' ? activeJobId : '')) || list[0];
+          if (!job) {
+            if (typeof showToast === 'function') showToast('No active job selected to export BOM.', 'error');
+            return;
+          }
+          const prodText = String(job.product || job.model || '');
+          const bat = job.battery || (/100|50|lifepo4/i.test(prodText) ? '100Ah' : '18Ah');
+          const hasPost = Array.isArray(job.workOrders) && job.workOrders.some(w => w.code && w.code.endsWith('-PD'));
+          await window.downloadModelBomXlsx({
+            jobId: job.id,
+            quoteNum: job.quote || String(job.id || '').replace(/^EI-/i, ''),
+            client: job.client || job.customer || 'Customer',
+            qty: job.qty || 1,
+            productPn: job.productPn || (/pro/i.test(prodText) ? '100-4111' : '100-2111'),
+            productLabel: prodText,
+            battery: bat,
+            post: hasPost,
+            date: new Date().toISOString().slice(0, 10)
+          });
+          if (typeof showToast === 'function') showToast(`✅ Downloaded Salesforce BOM for ${job.id}`, 'success');
+        } catch (err) {
+          console.error('downloadCurrentJobBomXlsx error:', err);
+          if (typeof showToast === 'function') showToast('BOM export error: ' + err.message, 'error');
+        }
       };
       window.openToolboxMeetingGenerator = function () {
         const pBuilds = (typeof getLiveProwlBuilds === 'function') ? getLiveProwlBuilds() : [];
@@ -14120,7 +14150,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #003 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #005 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14133,9 +14163,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 3;
+    window.DTX_BUILD_NUM = 5;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #003 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #005 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
