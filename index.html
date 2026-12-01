@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #008</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #009</span>
               </span>
             </div>
 
@@ -4315,8 +4315,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       if (q.length > 200) q = q.slice(0, 200);
       try { localStorage.setItem(EMAIL_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
 
-      const users = (typeof dtxUsers !== 'undefined' && Array.isArray(dtxUsers)) ? dtxUsers : [];
-      const rtRecipients = users.filter(u => u.email && (u.notifyMode === 'realtime' || u.notifyMode === 'both')).map(u => u.email);
+      const users = (typeof window.getDtxUsers === 'function' ? window.getDtxUsers() : null) || (() => { try { return JSON.parse(localStorage.getItem('datatrax_users_v1') || '[]'); } catch (e) { return []; } })();
+      const rtRecipients = [...new Set(users.filter(u => u.email && (u.notifyMode === 'realtime' || u.notifyMode === 'both')).map(u => u.email.trim()))];
       if (!rtRecipients.length) return;
 
       const syncUrl = (() => { try { return localStorage.getItem('datatrax_cloud_sync_url_v1') || ''; } catch (e) { return ''; } })();
@@ -4330,8 +4330,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     };
 
     window.sendEodDigestNow = async function () {
-      const users = (typeof dtxUsers !== 'undefined' && Array.isArray(dtxUsers)) ? dtxUsers : [];
-      const eodRecipients = users.filter(u => u.email && (u.notifyMode === 'eod' || u.notifyMode === 'both')).map(u => u.email);
+      const users = (typeof window.getDtxUsers === 'function' ? window.getDtxUsers() : null) || (() => { try { return JSON.parse(localStorage.getItem('datatrax_users_v1') || '[]'); } catch (e) { return []; } })();
+      const eodRecipients = [...new Set(users.filter(u => u.email && (u.notifyMode === 'eod' || u.notifyMode === 'both')).map(u => u.email.trim()))];
       if (!eodRecipients.length) {
         alert('No users have an email configured for End-of-Day Digest. Edit a user above to add their email and select EOD Digest.');
         return;
@@ -9245,7 +9245,9 @@ function doPost(e) {
         }
         saveDtxUsers(true);
       }
+      window.getDtxUsers = () => dtxUsers;
       function saveDtxUsers(skipCloud) {
+        window.dtxUsers = dtxUsers;
         try { localStorage.setItem(USERS_KEY, JSON.stringify(dtxUsers)); } catch (e) {}
         if (!skipCloud && typeof window.dtxTriggerCloudPush === 'function') {
           window.dtxTriggerCloudPush(true);
@@ -14290,7 +14292,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #008 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #009 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14303,9 +14305,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 8;
+    window.DTX_BUILD_NUM = 9;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #008 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #009 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
