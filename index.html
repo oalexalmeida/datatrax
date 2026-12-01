@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #002</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #003</span>
               </span>
             </div>
 
@@ -345,7 +345,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pb-1.5">Production &amp; Engineering</div>
     <div class="grid grid-cols-1 gap-1 mb-2.5">
       <button data-jump-view="viewProduction" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-blue-300 font-semibold"><span>🎯 PROWL — Gantt &amp; Routing</span><span class="text-[10px] text-slate-500">PM</span></button>
-      <button data-jump-view="viewWorkOrders" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-emerald-300 font-semibold"><span>📋 METROPLEX / PERCEPTOR</span><span class="text-[10px] text-slate-500">WO &amp; BOM</span></button>
+      <button data-jump-view="viewWorkOrders" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-emerald-300 font-semibold"><span>📋 METROPLEX</span><span class="text-[10px] text-slate-500">Work Orders</span></button>
+      <button data-jump-view="viewPerceptor" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-rose-300 font-semibold"><span>🧾 PERCEPTOR</span><span class="text-[10px] text-slate-500">Quote-to-BOM</span></button>
       <button data-jump-view="viewPlm" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>📦 VECTOR SIGMA — PLM</span><span class="text-[10px] text-slate-500">BOM</span></button>
       <button data-jump-view="viewParts" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>🏷️ HOIST — Part Master</span><span class="text-[10px] text-slate-500">Parts</span></button>
       <button data-jump-view="viewWhereUsed" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>🔍 SOUNDWAVE — Where-Used</span><span class="text-[10px] text-slate-500">Trace</span></button>
@@ -1275,6 +1276,142 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             </thead>
             <tbody id="workOrderTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 5B: PERCEPTOR QUOTE-TO-BOM ENGINE      -->
+    <!-- ========================================== -->
+    <section id="viewPerceptor" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-pink-950 rounded-2xl p-6 text-white shadow-xl border border-rose-800/40 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-semibold mb-2 border border-rose-400/30">
+              <span>Fox Canada E&amp;I Engineering Intake &amp; Salesforce BOMs</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Perceptor // Quote-to-BOM &amp; Pick List Engine</h2>
+            <p class="text-slate-300 text-sm mt-1 max-w-2xl">
+              Converts Salesforce quotes or active builds into exact 4-tab <code>RRFB_BOM V15.xlsx</code> files (Master - Cost, Pick List, QB, Data) ready for Salesforce upload.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openQuoteImportWizard()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-md transition border border-rose-400">📥 Import Salesforce Quote PDF</button>
+            <button type="button" onclick="switchView('viewWorkOrders')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl shadow-md transition border border-slate-600">📋 Open Metroplex (Work Orders)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left 2 cols: Header C1..C17 Editor -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">1. RRFB Pick List Header (C1–C17)</h3>
+              <p class="text-xs text-slate-500">Only these header cells and optional Single QTY overrides are modified in the V15 Excel model.</p>
+            </div>
+            <select id="percLoadActiveBuild" onchange="loadActiveBuildIntoPerceptor()" class="text-xs font-semibold text-slate-900 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 max-w-xs">
+              <option value="">Load from Active Build...</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">SF Quote # (C1)</label>
+              <input type="text" id="percQuoteNum" value="33947" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono bg-white text-slate-900">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Client / Bill To Name (C2)</label>
+              <input type="text" id="percClient" placeholder="e.g., Northumberland County" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Date (C3)</label>
+              <input type="date" id="percDate" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Order QTY (C4)</label>
+              <input type="number" id="percQty" min="1" value="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Dual / Single (C5)</label>
+              <select id="percDualSingle" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="Dual">Dual</option>
+                <option value="Single">Single</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ontario Dual Indicator (C8)</label>
+              <select id="percOntario" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Color (C9)</label>
+              <select id="percColor" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="Yellow ">Yellow</option>
+                <option value="Black">Black</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Battery Type (C10)</label>
+              <select id="percBattery" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="18Ah">18Ahr AGM Battery (REV3)</option>
+                <option value="100Ah">100Ah DuoHeat LiFePO4 (REV3.5)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Solar Panel (C12)</label>
+              <select id="percSolarPanel" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="50W Solar Panel, SP">50W Solar Panel, SP</option>
+                <option value="50W Solar Panel, Renogy ">50W Solar Panel, Renogy</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Charge Controller (C13)</label>
+              <select id="percController" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="Blue Solar">Blue Solar</option>
+                <option value="Smart Solar ">Smart Solar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Post Hardware (C15/C16)</label>
+              <select id="percPostHw" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="Yes">Telespar Bolts (Kit)</option>
+                <option value="No">None</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">RRFB Pro (C17)</label>
+              <select id="percRrfbPro" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
+                <option value="No">No</option>
+                <option value="Yes">Yes (includes Micro-SD)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right col: Single QTY Overrides & Export -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-2">2. Single QTY (Col E) &amp; Export</h3>
+            <p class="text-xs text-slate-500">Optional overrides for Column E (<code>Single QTY</code>) on <strong>RRFB Master - Cost</strong>. Leave blank to keep V15 defaults.</p>
+            <div class="space-y-2 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Custom Col E Overrides (Row:Qty)</label>
+                <input type="text" id="percColEOverrides" placeholder="e.g., 6:2, 10:8" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono bg-white text-slate-900">
+                <p class="text-[10px] text-slate-400 mt-1">Example: <code>6:2</code> sets Row 6 (50W Solar Panel, SP) Single QTY to 2.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                <div class="font-bold text-slate-800">Included V15 Tabs (Unchanged):</div>
+                <div>• <code>RRFB Master - Cost</code></div>
+                <div>• <code>RRFB Pick List</code></div>
+                <div>• <code>RRFB QB</code></div>
+                <div>• <code>Data</code></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="downloadPerceptorBom()" class="w-full py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold rounded-xl shadow-md transition">💾 Download Salesforce BOM (.xlsx)</button>
         </div>
       </div>
     </section>
@@ -2914,6 +3051,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       if (viewId === 'viewQuality' && typeof renderQualityModule === 'function') renderQualityModule();
       if (viewId === 'viewShopTv' && typeof renderShopTv === 'function') renderShopTv();
       if (viewId === 'viewWorkOrders') renderWorkOrderEngine();
+      if (viewId === 'viewPerceptor' && typeof window.renderPerceptorView === 'function') window.renderPerceptorView();
       if (viewId === 'viewPlm') { renderBomExplorer(); if (typeof updatePlmVinBuilder === 'function') updatePlmVinBuilder(true); }
       if (viewId === 'viewParts') renderPartsCatalog();
       if (viewId === 'viewWhereUsed') populateWhereUsedDropdown();
@@ -6058,7 +6196,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         { id: 'prowl', bot: 'PROWL', cat: 'SHOP', catLabel: 'Production', title: 'Gantt Control & Routing', view: 'viewProduction', accent: 'from-blue-500 to-cyan-400', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30', desc: 'Interactive production Gantt chart tracking sub-assemblies, tech assignments, ESD schedules, and Salesforce/CSV imports.' },
         { id: 'blaster', bot: 'BLASTER', cat: 'SHOP', catLabel: 'Shop Floor', title: 'Shop TV & Radio Display', view: 'viewShopTv', accent: 'from-orange-500 to-amber-400', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30', desc: 'Shop-floor TV board showing active builds, next tasks, task check-offs with activity log, external services calendar, weather, and Alberta radio.' },
         { id: 'metroplex', bot: 'METROPLEX', cat: 'SHOP', catLabel: 'Work Orders', title: 'Work Order Engine', view: 'viewWorkOrders', accent: 'from-emerald-500 to-teal-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', desc: 'Generates shop-ready Master Travelers and Work Order packets (SP, LB, ENC, CA, PD, MA, PW, PA) with prerequisite checks.' },
-        { id: 'perceptor', bot: 'PERCEPTOR', cat: 'ENG', catLabel: 'Quotes & BOM', title: 'Quote-to-BOM Pick Lists', view: 'viewWorkOrders', accent: 'from-rose-500 to-pink-400', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', desc: 'Converts sales quotes into structured 4-tab Excel BOM pick lists and QuickBooks build lists.' },
+        { id: 'perceptor', bot: 'PERCEPTOR', cat: 'ENG', catLabel: 'Quotes & BOM', title: 'Quote-to-BOM Pick Lists', view: 'viewPerceptor', accent: 'from-rose-500 to-pink-400', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', desc: 'Converts sales quotes into structured 4-tab Excel BOM pick lists and QuickBooks build lists.' },
         { id: 'vectorsigma', bot: 'VECTOR SIGMA', cat: 'ENG', catLabel: 'PLM & Governance', title: 'Engineering PLM & BOMs', view: 'viewPlm', accent: 'from-amber-500 to-yellow-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', desc: 'Manages multi-level Bills of Materials, XXX-XXXX VIN codification, constant duplicate monitoring, and active part registration.' },
         { id: 'hoist', bot: 'HOIST', cat: 'ENG', catLabel: 'Part Master', title: 'Part Master & Suppliers', view: 'viewParts', accent: 'from-green-500 to-emerald-400', badge: 'bg-green-500/15 text-green-300 border-green-500/30', desc: 'Maintains Fox P/Ns, primary & alternate suppliers (altParts), Canadian-first sourcing monitor, and inventory specs.' },
         { id: 'soundwave', bot: 'SOUNDWAVE', cat: 'ENG', catLabel: 'Traceability', title: 'Where-Used Tracer', view: 'viewWhereUsed', accent: 'from-indigo-500 to-violet-400', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', desc: 'Traces where any component, fastener, or sub-assembly is used across all active products and builds.' },
@@ -8897,7 +9035,8 @@ function doPost(e) {
       const SESSION_KEY = 'datatrax_session_user_v1';
       const MODULES_FOR_ACL = [
         { view: 'viewProduction', label: 'PROWL (Gantt)' },
-        { view: 'viewWorkOrders', label: 'METROPLEX / PERCEPTOR' },
+        { view: 'viewWorkOrders', label: 'METROPLEX (Work Orders)' },
+        { view: 'viewPerceptor', label: 'PERCEPTOR (Quote-to-BOM)' },
         { view: 'viewPlm', label: 'VECTOR SIGMA (PLM)' },
         { view: 'viewParts', label: 'HOIST (Parts)' },
         { view: 'viewWhereUsed', label: 'SOUNDWAVE (Where-Used)' },
@@ -13981,7 +14120,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #002 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #003 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -13994,9 +14133,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 2;
+    window.DTX_BUILD_NUM = 3;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #002 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #003 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -14028,6 +14167,60 @@ function doPost(e) {
       setTimeout(() => window.checkDatatraxVersion(false), 1200);
       setInterval(() => window.checkDatatraxVersion(false), 180000);
     });
+  </script>
+
+  <script>
+    window.renderPerceptorView = function () {
+      const dEl = document.getElementById('percDate');
+      if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+      const sel = document.getElementById('percLoadActiveBuild');
+      if (sel && typeof window.getLiveProwlBuilds === 'function') {
+        const active = (window.getLiveProwlBuilds() || []).filter(b => !b.archived);
+        sel.innerHTML = '<option value="">Load from Active Build...</option>' +
+          active.map(b => `<option value="${b.buildCode || b.id}">${b.buildCode || b.id} — ${b.customer || 'Customer'} (${b.qty || 1}x)</option>`).join('');
+      }
+    };
+    window.loadActiveBuildIntoPerceptor = function () {
+      const sel = document.getElementById('percLoadActiveBuild');
+      if (!sel || !sel.value || typeof window.getLiveProwlBuilds !== 'function') return;
+      const b = (window.getLiveProwlBuilds() || []).find(x => (x.buildCode || x.id) === sel.value);
+      if (!b) return;
+      document.getElementById('percQuoteNum').value = String(b.buildCode || b.id).replace(/^EI-/i, '');
+      document.getElementById('percClient').value = b.customer || '';
+      document.getElementById('percQty').value = b.qty || 1;
+      document.getElementById('percBattery').value = /100|50|lifepo4/i.test(String(b.type || '') + String(b.notes || '')) ? '100Ah' : '18Ah';
+      document.getElementById('percRrfbPro').value = /pro/i.test(String(b.type || '')) ? 'Yes' : 'No';
+    };
+    window.downloadPerceptorBom = function () {
+      const overrides = {};
+      const rawOv = (document.getElementById('percColEOverrides')?.value || '').trim();
+      if (rawOv) {
+        rawOv.split(',').forEach(pair => {
+          const [r, q] = pair.split(':').map(s => s.trim());
+          if (r && q && !isNaN(Number(r)) && !isNaN(Number(q))) overrides[r] = Number(q);
+        });
+      }
+      const qNum = (document.getElementById('percQuoteNum')?.value || '33947').trim();
+      const client = (document.getElementById('percClient')?.value || 'Customer').trim();
+      const rrfbPro = document.getElementById('percRrfbPro')?.value || 'No';
+      window.downloadModelBomXlsx({
+        jobId: 'Q' + qNum,
+        quoteNum: qNum,
+        client,
+        date: document.getElementById('percDate')?.value || new Date().toISOString().slice(0, 10),
+        qty: Number(document.getElementById('percQty')?.value || 1),
+        dualSingle: document.getElementById('percDualSingle')?.value || 'Dual',
+        ontario: document.getElementById('percOntario')?.value || 'No',
+        color: document.getElementById('percColor')?.value || 'Yellow ',
+        battery: document.getElementById('percBattery')?.value || '18Ah',
+        solarPanel: document.getElementById('percSolarPanel')?.value || '50W Solar Panel, SP',
+        chargeController: document.getElementById('percController')?.value || 'Blue Solar',
+        post: (document.getElementById('percPostHw')?.value || 'Yes') === 'Yes',
+        rrfbPro,
+        productPn: rrfbPro === 'Yes' ? '100-4111' : '100-2111',
+        singleQtyOverrides: overrides
+      });
+    };
   </script>
 </body>
 </html>
