@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #011</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #014</span>
               </span>
             </div>
 
@@ -1357,7 +1357,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <label class="block font-bold text-slate-700 mb-1">Battery Type (C10)</label>
               <select id="percBattery" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
                 <option value="18Ah">18Ahr AGM Battery (REV3)</option>
-                <option value="100Ah">100Ah DuoHeat LiFePO4 (REV3.5)</option>
+                <option value="24Ah">24Ahr AGM Battery (Heavy Duty)</option>
+                <option value="100Ah">12V 100Ah DuoHeat LiFePO4 (REV3.5)</option>
               </select>
             </div>
             <div>
@@ -8434,14 +8435,18 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const dateStr = String(opts.date || new Date().toISOString().slice(0, 10)).trim();
 
         const is100Ah = /100|50|lifepo4/i.test(bat);
+        const is24Ah = /24|heavy/i.test(bat);
         const quoteVal = String(opts.quoteNum || jobId.replace(/^EI-/i, '') || jobId).trim();
-        const batLabel = is100Ah ? '100Ah DuoHeat LiFePO4' : '18Ahr AGM Battery';
+        const batLabel = is100Ah
+          ? '12V 100Ah DuoHeat Tech LiFePO4 Battery'
+          : (is24Ah ? '24Ahr AGM Battery' : '18Ahr AGM Battery');
         const encLabel = is100Ah ? 'REV3.5 50W 100Ahr Solar Enclosure' : 'REV3-50W Enclosure';
         const rrfbPro = (productPn === '100-4111' || String(opts.rrfbPro || '').toLowerCase() === 'yes') ? 'Yes' : 'No';
         const dualSingle = opts.dualSingle || (/single/i.test(String(opts.productLabel || '')) ? 'Single' : 'Dual');
         const ontarioVal = opts.ontario || (productPn === '100-2121' ? 'Yes' : 'No');
         const colorVal = opts.color || 'Yellow ';
         const postHw = (opts.postHardware && opts.postHardware !== 'None') ? opts.postHardware : (opts.postHardware === 'None' ? 'None' : 'Telespar Bolts (Kit)');
+        const adapterVal = (opts.adapter !== undefined && opts.adapter !== '') ? opts.adapter : (/telespar/i.test(postHw) ? 'None' : '2" Square to 2 3/8 Round Adapter');
 
         // Convert YYYY-MM-DD to Excel serial date
         let excelSerial = 46357;
@@ -8486,7 +8491,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         s2 = setXmlCell(s2, 'C11', encLabel, false);
         s2 = setXmlCell(s2, 'C12', opts.solarPanel || '50W Solar Panel, SP', false);
         s2 = setXmlCell(s2, 'C13', opts.chargeController || 'Blue Solar', false);
-        s2 = setXmlCell(s2, 'C14', opts.adapter || '2" Square to 2 3/8 Round Adapter', false);
+        s2 = setXmlCell(s2, 'C14', adapterVal, false);
         s2 = setXmlCell(s2, 'C15', postHw, false);
         s2 = setXmlCell(s2, 'C16', postHw, false);
         s2 = setXmlCell(s2, 'C17', rrfbPro, false);
@@ -10503,6 +10508,17 @@ function doPost(e) {
   .gantt-day-cell.idle-day { background: #fef3c7; color: #92400e; font-weight: 800; box-shadow: inset 0 -2px 0 #f59e0b; }
   .gantt-day-cell.today.idle-day { background: #fde68a; color: #92400e; box-shadow: inset 0 -2px 0 #d97706; }
   .gantt-grid-col.idle-day { background: rgba(254, 243, 199, 0.55); }
+  .build-table thead th { position: relative; user-select: none; }
+  .prowl-th-label { cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+  .prowl-th-label:hover { color: #1d4ed8; }
+  .prowl-col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 25; }
+  .prowl-col-resizer:hover, .prowl-col-resizer.resizing { background: rgba(37, 99, 235, 0.35); }
+  .prowl-filter-row th { padding: 3px 4px !important; background: #f1f5f9 !important; border-bottom: 2px solid #cbd5e1 !important; }
+  .prowl-col-filter-inp { width: 100%; min-width: 42px; font-size: 10px; padding: 2px 5px; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; color: #0f172a; box-sizing: border-box; }
+  .prowl-col-filter-inp:focus { outline: none; border-color: #2563eb; }
+  #prowlColModal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); }
+  #prowlColModal.open { display: flex; }
+  .prowl-col-card { background: #ffffff; color: #0f172a; border-radius: 12px; width: 420px; max-width: 94vw; max-height: 82vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid #cbd5e1; overflow: hidden; }
   #btnIdleDays.active-idle { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 700; }
   .advisor-badge {
     display: inline-flex; align-items: center; justify-content: center;
@@ -11064,6 +11080,8 @@ function doPost(e) {
       &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;fitTimeline()&quot;&gt;Fit All&lt;/button&gt;
       &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;scrollToToday()&quot;&gt;Today&lt;/button&gt;
       &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnIdleDays&quot; onclick=&quot;toggleIdleDays()&quot; title=&quot;Highlight working days where one or more techs have no scheduled builds&quot;&gt;⚡ Idle Tech Days&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnColFilters&quot; onclick=&quot;toggleProwlColFilters()&quot; title=&quot;Show/hide per-column search filters&quot;&gt;🔍 Col Filters&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnColManager&quot; onclick=&quot;openProwlColManager()&quot; title=&quot;Show, hide, reorder &amp; reset table columns&quot;&gt;⚙️ Columns&lt;/button&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
@@ -11405,6 +11423,23 @@ function doPost(e) {
   &lt;/div&gt;
 &lt;/div&gt;
 
+
+  &lt;div id=&quot;prowlColModal&quot; onclick=&quot;if(event.target===this)closeProwlColManager()&quot;&gt;
+    &lt;div class=&quot;prowl-col-card&quot;&gt;
+      &lt;div style=&quot;padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;&quot;&gt;
+        &lt;div style=&quot;font-weight:800;font-size:13px;&quot;&gt;⚙️ Organize &amp;amp; Filter Columns&lt;/div&gt;
+        &lt;button onclick=&quot;closeProwlColManager()&quot; style=&quot;border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;&quot;&gt;&amp;times;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div style=&quot;padding:10px 14px;font-size:11px;color:#475569;border-bottom:1px solid #f1f5f9;&quot;&gt;
+        Check columns to show/hide, use ↑/↓ to reorder, or drag column edges in the table to resize.
+      &lt;/div&gt;
+      &lt;div id=&quot;prowlColManagerList&quot; style=&quot;padding:10px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px;&quot;&gt;&lt;/div&gt;
+      &lt;div style=&quot;padding:10px 14px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;background:#f8fafc;&quot;&gt;
+        &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;resetProwlColumnPrefs()&quot;&gt;↺ Reset All Columns&lt;/button&gt;
+        &lt;button class=&quot;btn btn-xs btn-primary&quot; onclick=&quot;closeProwlColManager()&quot;&gt;Done&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
 &lt;script&gt;
 (function() {
   &quot;use strict&quot;;
@@ -12029,11 +12064,11 @@ function doPost(e) {
     return builds.filter(function(b) {
       if (fArchived &amp;&amp; !b.archived) return false;
       if (!fArchived &amp;&amp; b.archived) return false;
-      if (fTech &amp;&amp; b.mainTechs.indexOf(fTech) === -1 &amp;&amp; b.subTechs.indexOf(fTech) === -1) return false;
-      if (fStage &amp;&amp; String(b.stage) !== fStage) return false;
-      if (fType &amp;&amp; b.type !== fType) return false;
+      if (fTech &amp;&amp; (b.mainTechs || []).indexOf(fTech) === -1 &amp;&amp; (b.subTechs || []).indexOf(fTech) === -1) return false;
+      if (fStage &amp;&amp; String(b.stage || 1) !== String(fStage)) return false;
+      if (fType &amp;&amp; String(b.type || &quot;&quot;).trim().toLowerCase() !== String(fType).trim().toLowerCase()) return false;
       if (fMissing &amp;&amp; !b.hasMissingParts) return false;
-      if (fStatus !== &quot;ALL&quot; &amp;&amp; (b.buildStatus || &quot;In Progress&quot;) !== fStatus) return false;
+      if (fStatus !== &quot;ALL&quot; &amp;&amp; String(b.buildStatus || &quot;Queued&quot;).trim() !== String(fStatus).trim()) return false;
       if (fPri &amp;&amp; !b.isPriority) return false;
       if (fInst &amp;&amp; !b.includesInstall) return false;
 
@@ -12065,9 +12100,22 @@ function doPost(e) {
 
     var fType = document.getElementById(&quot;filterType&quot;);
     var curType = fType.value;
+    var typeSet = {};
+    Object.keys(rates).forEach(function(k) { if (k) typeSet[k] = true; });
+    builds.forEach(function(b) { if (b.type) typeSet[String(b.type).trim()] = true; });
     fType.innerHTML = &#x27;&lt;option value=&quot;&quot;&gt;All Product Types&lt;/option&gt;&#x27; +
-      Object.keys(rates).map(function(k) { return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(k) + &#x27;&quot;&gt;&#x27; + escapeHtml(k) + &#x27;&lt;/option&gt;&#x27;; }).join(&quot;&quot;);
+      Object.keys(typeSet).sort().map(function(k) { return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(k) + &#x27;&quot;&gt;&#x27; + escapeHtml(k) + &#x27;&lt;/option&gt;&#x27;; }).join(&quot;&quot;);
     fType.value = curType;
+
+    var fStat = document.getElementById(&quot;filterBuildStatus&quot;);
+    if (fStat) {
+      var curStat = fStat.value || &quot;ALL&quot;;
+      var statSet = { &quot;MA in progress&quot;: 1, &quot;Sub in progress&quot;: 1, &quot;Queued&quot;: 1, &quot;Ready for MA&quot;: 1, &quot;In Progress&quot;: 1, &quot;Complete&quot;: 1, &quot;Waiting&quot;: 1, &quot;On Hold&quot;: 1 };
+      builds.forEach(function(b) { if (b.buildStatus) statSet[String(b.buildStatus).trim()] = true; });
+      fStat.innerHTML = &#x27;&lt;option value=&quot;ALL&quot;&gt;All Statuses&lt;/option&gt;&#x27; +
+        Object.keys(statSet).map(function(s) { return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(s) + &#x27;&quot;&gt;&#x27; + escapeHtml(s) + &#x27;&lt;/option&gt;&#x27;; }).join(&quot;&quot;);
+      fStat.value = curStat;
+    }
   }
 
   function renderKPIs() {
@@ -12293,7 +12341,9 @@ function doPost(e) {
     var gridHtml = &quot;&quot;;
 
     var fTechVal = document.getElementById(&quot;filterTech&quot;) ? document.getElementById(&quot;filterTech&quot;).value : &quot;&quot;;
-    var checkTechNames = fTechVal ? [fTechVal] : techs.map(function(t) { return t.name; });
+    var checkTechNames = fTechVal
+      ? (function() { var ft = techs.find(function(x){return x.name===fTechVal;}); return (ft &amp;&amp; (ft.role || &#x27;tech3&#x27;) === &#x27;tech1&#x27;) ? [] : [fTechVal]; })()
+      : techs.filter(function(t) { return (t.role || &#x27;tech3&#x27;) !== &#x27;tech1&#x27;; }).map(function(t) { return t.name; });
 
     var curMonthKey = &quot;&quot;;
     var monthStartIdx = 0;
@@ -12544,12 +12594,286 @@ function doPost(e) {
     clearBulkSelection();
   };
 
+  var PROWL_COL_DEFS = [
+    { idx: 1, key: 'build', label: 'Build', sortVal: function(b){ return String(b.buildCode || b.id || ''); }, textVal: function(b){ return String(b.buildCode || b.id || ''); } },
+    { idx: 2, key: 'pct', label: '% Done', sortVal: function(b){ return Number(b.pct) || 0; }, textVal: function(b){ return String(b.pct || 0) + '%'; } },
+    { idx: 3, key: 'customer', label: 'Customer', sortVal: function(b){ return String(b.customer || ''); }, textVal: function(b){ return String(b.customer || ''); } },
+    { idx: 4, key: 'type', label: 'Type', sortVal: function(b){ return String(b.type || ''); }, textVal: function(b){ return String(b.type || ''); } },
+    { idx: 5, key: 'qty', label: 'Qty / Days', sortVal: function(b){ return Number(b.qty) || 0; }, textVal: function(b){ return String(b.qty || ''); } },
+    { idx: 6, key: 'status', label: 'Status', sortVal: function(b){ return String(b.buildStatus || ''); }, textVal: function(b){ return String(b.buildStatus || ''); } },
+    { idx: 7, key: 'stage', label: 'Stage', sortVal: function(b){ return Number(b.stage) || 0; }, textVal: function(b){ var s = STAGES.find(function(x){return x.id===b.stage;}); return s ? s.name : String(b.stage || ''); } },
+    { idx: 8, key: 'subassy', label: 'Sub-Assy', sortVal: null, textVal: function(b){ return (b.subAssemblies||[]).map(function(s){return s.name;}).join(' '); } },
+    { idx: 9, key: 'assembly', label: 'Assembly', sortVal: null, textVal: function(b){ return String(b.buildStatus || ''); } },
+    { idx: 10, key: 'subtechs', label: 'Sub-Assy Tech(s)', sortVal: function(b){ return (b.subTechs||[]).join(','); }, textVal: function(b){ return (b.subTechs||[]).join(' '); } },
+    { idx: 11, key: 'maintechs', label: 'Main Tech(s)', sortVal: function(b){ return (b.mainTechs||[]).join(','); }, textVal: function(b){ return (b.mainTechs||[]).join(' '); } },
+    { idx: 12, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
+    { idx: 13, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
+    { idx: 14, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
+    { idx: 15, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
+    { idx: 16, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
+  ];
+  var prowlColOrder = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_order_v1')||'null'); if(Array.isArray(r)&amp;&amp;r.length===16) return r; } catch(e){} return PROWL_COL_DEFS.map(function(c){return c.idx;}); })();
+  var prowlHiddenCols = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_hidden_v1')||'[]'); if(Array.isArray(r)) return r; } catch(e){} return []; })();
+  var prowlColWidths = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_widths_v1')||'{}'); if(r &amp;&amp; typeof r==='object') return r; } catch(e){} return {}; })();
+  var prowlColFilters = {};
+  var prowlShowColFilters = false;
+  var prowlSortCol = null;
+  var prowlSortDir = 1;
+
+  function saveProwlColPrefs() {
+    try {
+      localStorage.setItem('prowl_col_order_v1', JSON.stringify(prowlColOrder));
+      localStorage.setItem('prowl_col_hidden_v1', JSON.stringify(prowlHiddenCols));
+      localStorage.setItem('prowl_col_widths_v1', JSON.stringify(prowlColWidths));
+    } catch(e) {}
+  }
+
+  window.toggleProwlColFilters = function() {
+    prowlShowColFilters = !prowlShowColFilters;
+    var btn = document.getElementById('btnColFilters');
+    if (btn) btn.classList.toggle('btn-primary', prowlShowColFilters);
+    renderAll();
+  };
+
+  window.openProwlColManager = function() {
+    var list = document.getElementById('prowlColManagerList');
+    if (!list) return;
+    list.innerHTML = prowlColOrder.map(function(origIdx, pos) {
+      var def = PROWL_COL_DEFS.find(function(c){return c.idx===origIdx;});
+      if (!def) return '';
+      var vis = prowlHiddenCols.indexOf(origIdx) === -1;
+      return '&lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;background:' + (vis ? '#ffffff' : '#f8fafc') + ';&quot;&gt;' +
+        '&lt;label style=&quot;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;' +
+          '&lt;input type=&quot;checkbox&quot; ' + (vis ? 'checked' : '') + ' onchange=&quot;toggleProwlColVis(' + origIdx + ', this.checked)&quot; /&gt;' +
+          '&lt;span&gt;' + def.label + '&lt;/span&gt;' +
+        '&lt;/label&gt;' +
+        '&lt;div style=&quot;display:flex;gap:4px;&quot;&gt;' +
+          '&lt;button class=&quot;btn btn-xs&quot; ' + (pos===0?'disabled':'') + ' onclick=&quot;moveProwlCol(' + pos + ',-1)&quot;&gt;↑&lt;/button&gt;' +
+          '&lt;button class=&quot;btn btn-xs&quot; ' + (pos===prowlColOrder.length-1?'disabled':'') + ' onclick=&quot;moveProwlCol(' + pos + ',1)&quot;&gt;↓&lt;/button&gt;' +
+        '&lt;/div&gt;' +
+      '&lt;/div&gt;';
+    }).join('');
+    var m = document.getElementById('prowlColModal');
+    if (m) m.classList.add('open');
+  };
+
+  window.closeProwlColManager = function() {
+    var m = document.getElementById('prowlColModal');
+    if (m) m.classList.remove('open');
+  };
+
+  window.toggleProwlColVis = function(origIdx, isVis) {
+    if (isVis) prowlHiddenCols = prowlHiddenCols.filter(function(x){return x!==origIdx;});
+    else if (prowlHiddenCols.indexOf(origIdx)===-1) prowlHiddenCols.push(origIdx);
+    saveProwlColPrefs();
+    renderAll();
+    openProwlColManager();
+  };
+
+  window.moveProwlCol = function(pos, delta) {
+    var target = pos + delta;
+    if (target &lt; 0 || target &gt;= prowlColOrder.length) return;
+    var tmp = prowlColOrder[pos];
+    prowlColOrder[pos] = prowlColOrder[target];
+    prowlColOrder[target] = tmp;
+    saveProwlColPrefs();
+    renderAll();
+    openProwlColManager();
+  };
+
+  window.resetProwlColumnPrefs = function() {
+    prowlColOrder = PROWL_COL_DEFS.map(function(c){return c.idx;});
+    prowlHiddenCols = [];
+    prowlColWidths = {};
+    prowlColFilters = {};
+    prowlSortCol = null;
+    saveProwlColPrefs();
+    renderAll();
+    openProwlColManager();
+  };
+
+  function applyProwlColumnLayout() {
+    var tbl = document.querySelector('.build-table');
+    if (!tbl || !tbl.tHead || !tbl.tHead.rows.length) return;
+    var hdrRow = tbl.tHead.rows[0];
+    var origThs = Array.from(hdrRow.cells);
+    if (origThs.length &gt;= 17) {
+      // Tag each th with its original column index once
+      origThs.forEach(function(th, i) {
+        if (!th.dataset.origCol) th.dataset.origCol = String(i);
+      });
+    }
+    var seq = [0].concat(prowlColOrder);
+    // Reorder header cells
+    var thMap = {};
+    Array.from(hdrRow.cells).forEach(function(th){ thMap[Number(th.dataset.origCol)] = th; });
+    seq.forEach(function(origIdx) {
+      var th = thMap[origIdx];
+      if (!th) return;
+      hdrRow.appendChild(th);
+      var isHidden = origIdx !== 0 &amp;&amp; prowlHiddenCols.indexOf(origIdx) !== -1;
+      th.style.display = isHidden ? 'none' : '';
+      var w = prowlColWidths[origIdx];
+      if (w) {
+        th.style.width = w + 'px';
+        th.style.minWidth = w + 'px';
+        th.style.maxWidth = w + 'px';
+      } else if (origIdx !== 0) {
+        th.style.width = '';
+        th.style.minWidth = '';
+        th.style.maxWidth = '';
+      }
+      // Attach sort &amp; resize handle once
+      if (origIdx !== 0 &amp;&amp; !th.dataset.colWired) {
+        th.dataset.colWired = '1';
+        var def = PROWL_COL_DEFS.find(function(c){return c.idx===origIdx;});
+        var labelTxt = th.textContent.trim();
+        th.innerHTML = '&lt;span class=&quot;prowl-th-label&quot;&gt;' + escapeHtml(labelTxt) + '&lt;/span&gt;&lt;span class=&quot;prowl-col-resizer&quot; title=&quot;Drag to resize • Double-click to reset&quot;&gt;&lt;/span&gt;';
+        var lbl = th.querySelector('.prowl-th-label');
+        if (lbl &amp;&amp; def &amp;&amp; def.sortVal) {
+          lbl.onclick = function() {
+            if (prowlSortCol === origIdx) prowlSortDir = -prowlSortDir;
+            else { prowlSortCol = origIdx; prowlSortDir = 1; }
+            renderAll();
+          };
+        }
+        var resizer = th.querySelector('.prowl-col-resizer');
+        if (resizer) {
+          resizer.ondblclick = function(ev) {
+            ev.stopPropagation();
+            delete prowlColWidths[origIdx];
+            saveProwlColPrefs();
+            applyProwlColumnLayout();
+          };
+          resizer.onmousedown = function(ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            resizer.classList.add('resizing');
+            var startX = ev.clientX;
+            var startW = th.getBoundingClientRect().width;
+            function onMove(mv) {
+              var newW = Math.max(48, Math.round(startW + (mv.clientX - startX)));
+              prowlColWidths[origIdx] = newW;
+              th.style.width = newW + 'px'; th.style.minWidth = newW + 'px'; th.style.maxWidth = newW + 'px';
+              Array.from(tbl.tBodies[0] ? tbl.tBodies[0].rows : []).forEach(function(tr) {
+                var td = Array.from(tr.cells).find(function(c){return Number(c.dataset.origCol)===origIdx;});
+                if (td) { td.style.width = newW + 'px'; td.style.minWidth = newW + 'px'; td.style.maxWidth = newW + 'px'; }
+              });
+            }
+            function onUp() {
+              resizer.classList.remove('resizing');
+              document.removeEventListener('mousemove', onMove);
+              document.removeEventListener('mouseup', onUp);
+              saveProwlColPrefs();
+            }
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+          };
+        }
+      }
+      // Update sort indicator
+      var lblSpan = th.querySelector('.prowl-th-label');
+      if (lblSpan) {
+        var def = PROWL_COL_DEFS.find(function(c){return c.idx===origIdx;});
+        if (def) lblSpan.textContent = def.label + (prowlSortCol === origIdx ? (prowlSortDir === 1 ? ' ▲' : ' ▼') : '');
+      }
+    });
+
+    // Reorder &amp; hide/resize body cells
+    var tbody = tbl.tBodies[0];
+    if (tbody) {
+      Array.from(tbody.rows).forEach(function(tr) {
+        var tds = Array.from(tr.cells);
+        if (tds.length &lt; 17) return;
+        tds.forEach(function(td, i){ if (!td.dataset.origCol) td.dataset.origCol = String(i); });
+        var tdMap = {};
+        Array.from(tr.cells).forEach(function(td){ tdMap[Number(td.dataset.origCol)] = td; });
+        seq.forEach(function(origIdx) {
+          var td = tdMap[origIdx];
+          if (!td) return;
+          tr.appendChild(td);
+          var isHidden = origIdx !== 0 &amp;&amp; prowlHiddenCols.indexOf(origIdx) !== -1;
+          td.style.display = isHidden ? 'none' : '';
+          var w = prowlColWidths[origIdx];
+          if (w) { td.style.width = w + 'px'; td.style.minWidth = w + 'px'; td.style.maxWidth = w + 'px'; }
+          else if (origIdx !== 0) { td.style.width = ''; td.style.minWidth = ''; td.style.maxWidth = ''; }
+        });
+      });
+    }
+
+    // Per-column filter row
+    var existingFilterRow = document.getElementById('prowlColFilterRow');
+    if (!prowlShowColFilters) {
+      if (existingFilterRow) existingFilterRow.remove();
+    } else {
+      var activeCol = document.activeElement &amp;&amp; document.activeElement.dataset ? document.activeElement.dataset.filterCol : null;
+      var caretPos = (document.activeElement &amp;&amp; typeof document.activeElement.selectionStart === 'number') ? document.activeElement.selectionStart : null;
+      if (!existingFilterRow) {
+        existingFilterRow = document.createElement('tr');
+        existingFilterRow.id = 'prowlColFilterRow';
+        existingFilterRow.className = 'prowl-filter-row';
+        tbl.tHead.appendChild(existingFilterRow);
+      }
+      existingFilterRow.innerHTML = '';
+      seq.forEach(function(origIdx) {
+        var fth = document.createElement('th');
+        var isHidden = origIdx !== 0 &amp;&amp; prowlHiddenCols.indexOf(origIdx) !== -1;
+        fth.style.display = isHidden ? 'none' : '';
+        if (origIdx === 0 || origIdx === 16) {
+          fth.innerHTML = origIdx === 16 ? '&lt;button class=&quot;btn btn-xs&quot; style=&quot;font-size:10px;padding:1px 5px;&quot; onclick=&quot;prowlColFilters={};renderAll();&quot; title=&quot;Clear column filters&quot;&gt;✕&lt;/button&gt;' : '';
+        } else {
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'prowl-col-filter-inp';
+          inp.placeholder = 'Filter...';
+          inp.dataset.filterCol = String(origIdx);
+          inp.value = prowlColFilters[origIdx] || '';
+          inp.oninput = function() {
+            prowlColFilters[origIdx] = inp.value;
+            renderAll();
+          };
+          fth.appendChild(inp);
+        }
+        existingFilterRow.appendChild(fth);
+      });
+      if (activeCol) {
+        var refInp = existingFilterRow.querySelector('input[data-filter-col=&quot;' + activeCol + '&quot;]');
+        if (refInp) {
+          refInp.focus();
+          if (caretPos !== null) try { refInp.setSelectionRange(caretPos, caretPos); } catch(e){}
+        }
+      }
+    }
+  }
+
   function renderAll() {
     var visible = getFilteredBuilds();
+    // Apply per-column filters
+    var activeFilterKeys = Object.keys(prowlColFilters).filter(function(k){ return (prowlColFilters[k]||'').trim() !== ''; });
+    if (activeFilterKeys.length) {
+      visible = visible.filter(function(b) {
+        return activeFilterKeys.every(function(k) {
+          var def = PROWL_COL_DEFS.find(function(c){return c.idx === Number(k);});
+          if (!def) return true;
+          return def.textVal(b).toLowerCase().indexOf(prowlColFilters[k].trim().toLowerCase()) !== -1;
+        });
+      });
+    }
+    // Apply column sorting
+    if (prowlSortCol !== null) {
+      var sDef = PROWL_COL_DEFS.find(function(c){return c.idx === prowlSortCol;});
+      if (sDef &amp;&amp; sDef.sortVal) {
+        visible = visible.slice().sort(function(a, b) {
+          var va = sDef.sortVal(a), vb = sDef.sortVal(b);
+          if (typeof va === 'number' &amp;&amp; typeof vb === 'number') return (va - vb) * prowlSortDir;
+          return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: 'base' }) * prowlSortDir;
+        });
+      }
+    }
     renderKPIs();
     renderTechRosterStrip();
     renderAdvisor();
     renderTable(visible);
+    applyProwlColumnLayout();
     renderGantt(visible);
   }
 
@@ -13325,6 +13649,11 @@ function doPost(e) {
             &#x27;&lt;strong&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/strong&gt; &lt;span style=&quot;font-size:11px;color:var(--text-muted);&quot;&gt;(&#x27; + count + &#x27; builds)&lt;/span&gt;&#x27; +
           &#x27;&lt;/div&gt;&#x27; +
           &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:6px;&quot;&gt;&#x27; +
+            &#x27;&lt;select class=&quot;select&quot; style=&quot;height:26px;font-size:11px;&quot; onchange=&quot;updateTechRole(&#x27; + idx + &#x27;, this.value)&quot; title=&quot;Tech Skill Tier&quot;&gt;&#x27; +
+              &#x27;&lt;option value=&quot;tech1&quot;&#x27; + ((t.role||&#x27;tech3&#x27;)===&#x27;tech1&#x27;?&#x27; selected&#x27;:&#x27;&#x27;) + &#x27;&gt;Tech 1 (Basic: Help &amp; Pack)&lt;/option&gt;&#x27; +
+              &#x27;&lt;option value=&quot;tech2&quot;&#x27; + ((t.role||&#x27;tech3&#x27;)===&#x27;tech2&#x27;?&#x27; selected&#x27;:&#x27;&#x27;) + &#x27;&gt;Tech 2 (Sub-Assemblies + All)&lt;/option&gt;&#x27; +
+              &#x27;&lt;option value=&quot;tech3&quot;&#x27; + ((t.role||&#x27;tech3&#x27;)===&#x27;tech3&#x27;?&#x27; selected&#x27;:&#x27;&#x27;) + &#x27;&gt;Tech 3 (Main Assemblies + All)&lt;/option&gt;&#x27; +
+            &#x27;&lt;/select&gt;&#x27; +
             &#x27;&lt;select class=&quot;select&quot; style=&quot;height:26px;font-size:11px;&quot; onchange=&quot;setTechStatusQuick(&#x27; + idx + &#x27;, this.value);renderTechRoster();&quot;&gt;&#x27; +
               &#x27;&lt;option value=&quot;In Shop&quot;&#x27; + (st === &quot;In Shop&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🏢 In Shop&lt;/option&gt;&#x27; +
               &#x27;&lt;option value=&quot;External Job&quot;&#x27; + (st === &quot;External Job&quot; ? &quot; selected&quot; : &quot;&quot;) + &#x27;&gt;🚐 External Job&lt;/option&gt;&#x27; +
@@ -14107,11 +14436,31 @@ function doPost(e) {
     var paneW = document.getElementById(&quot;rightPane&quot;).clientWidth || 600;
     setZoom(Math.floor(paneW / Math.max(14, timelineDays)));
   };
+  window.updateTechRole = function(idx, roleVal) {
+    if (!techs[idx]) return;
+    techs[idx].role = roleVal || &#x27;tech3&#x27;;
+    persistState();
+    renderTechRoster();
+    renderAll();
+  };
+  window.canTechDoRole = function(techName, kind) {
+    var t = techs.find(function(x){ return x.name === techName; });
+    var r = (t &amp;&amp; t.role) ? t.role : &#x27;tech3&#x27;;
+    if (kind === &#x27;main&#x27; &amp;&amp; r !== &#x27;tech3&#x27;) {
+      alert(techName + &#x27; is &#x27; + (r === &#x27;tech1&#x27; ? &#x27;Tech 1 (Basic: Help &amp; Pack only)&#x27; : &#x27;Tech 2 (Sub-Assemblies only)&#x27;) + &#x27; and cannot be assigned as Main Assembly lead.&#x27;);
+      return false;
+    }
+    if (kind === &#x27;sub&#x27; &amp;&amp; r === &#x27;tech1&#x27;) {
+      alert(techName + &#x27; is Tech 1 (Basic: Help &amp; Pack only) and cannot lead Sub-Assemblies.&#x27;);
+      return false;
+    }
+    return true;
+  };
   window.toggleIdleDays = function() {
     highlightIdleDays = !highlightIdleDays;
     var btn = document.getElementById(&quot;btnIdleDays&quot;);
     if (btn) btn.classList.toggle(&quot;active-idle&quot;, highlightIdleDays);
-    renderGantt(getFilteredBuilds());
+    renderAll();
   };
 
   window.scrollToToday = function() {
@@ -14476,7 +14825,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #011 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #014 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14489,9 +14838,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 11;
+    window.DTX_BUILD_NUM = 14;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #011 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #014 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -14544,7 +14893,7 @@ function doPost(e) {
       document.getElementById('percQuoteNum').value = String(b.buildCode || b.id).replace(/^EI-/i, '');
       document.getElementById('percClient').value = b.customer || '';
       document.getElementById('percQty').value = b.qty || 1;
-      document.getElementById('percBattery').value = /100|50|lifepo4/i.test(String(b.type || '') + String(b.notes || '')) ? '100Ah' : '18Ah';
+      const btStr = String(b.type || '') + ' ' + String(b.notes || ''); document.getElementById('percBattery').value = /100|50|lifepo4/i.test(btStr) ? '100Ah' : (/24|heavy/i.test(btStr) ? '24Ah' : '18Ah');
       document.getElementById('percRrfbPro').value = /pro/i.test(String(b.type || '')) ? 'Yes' : 'No';
     };
     window.downloadPerceptorBom = function () {
