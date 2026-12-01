@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #014</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #018</span>
               </span>
             </div>
 
@@ -878,7 +878,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     <!-- VIEW 4.5: PROWL PRODUCTION CONTROL & PROJECT MANAGER -->
     <!-- ========================================== -->
     <section id="viewProduction" class="hidden">
-      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 96px); min-height: 680px;"></iframe>
+      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 134px); min-height: 500px;"></iframe>
     </section>
 
     <!-- VIEW: BLASTER SHOP TV & RADIO DISPLAY -->
@@ -3015,18 +3015,32 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       { btn: 'navDeployment', view: 'viewDeployment' }
     ];
 
+    window.getInitialDatatraxView = function () {
+      const valid = new Set(navItems.map(n => n.view));
+      const hashView = (window.location.hash || '').replace(/^#/, '').trim();
+      if (hashView && valid.has(hashView)) return hashView;
+      try {
+        const saved = localStorage.getItem('dtx_last_view_v1');
+        if (saved && valid.has(saved)) return saved;
+      } catch (e) {}
+      return 'viewLanding';
+    };
+
     try {
+      const initV = window.getInitialDatatraxView();
       if (!window.history.state || !window.history.state.view) {
-        window.history.replaceState({ view: 'viewLanding', root: true }, '', '#viewLanding');
+        window.history.replaceState({ view: initV, root: initV === 'viewLanding' }, '', '#' + initV);
       }
     } catch (e) {}
     window.addEventListener('popstate', (e) => {
-      const target = (e.state && e.state.view) ? e.state.view : 'viewLanding';
+      const hashV = (window.location.hash || '').replace(/^#/, '').trim();
+      const target = (e.state && e.state.view) ? e.state.view : (hashV || 'viewLanding');
       if (typeof window.switchView === 'function') window.switchView(target, true);
       else switchView(target, true);
     });
 
     function switchView(viewId, fromPopState) {
+      try { localStorage.setItem('dtx_last_view_v1', viewId); } catch (e) {}
       if (!fromPopState) {
         try {
           if (!window.history.state || window.history.state.view !== viewId) {
@@ -9837,8 +9851,11 @@ function doPost(e) {
       const hdrHomeBtn = document.getElementById('btnHeaderHome');
       if (hdrHomeBtn) hdrHomeBtn.addEventListener('click', () => { if (typeof switchView === 'function') switchView('viewLanding'); });
 
-      // Initialize Landing Page as default view
-      if (typeof switchView === 'function') switchView('viewLanding');
+      // Restore current view from URL hash or last visited page on refresh
+      if (typeof switchView === 'function') {
+        const startView = (typeof window.getInitialDatatraxView === 'function') ? window.getInitialDatatraxView() : 'viewLanding';
+        switchView(startView, true);
+      }
     })();
   </script>
   <textarea id="prowlHtmlSource" class="hidden">&lt;!DOCTYPE html&gt;
@@ -10117,7 +10134,9 @@ function doPost(e) {
   /* Left Table Scroll &amp; Grid */
   .table-scroll {
     flex: 1;
-    overflow: auto;
+    overflow-x: scroll;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
     position: relative;
   }
   table.build-table {
@@ -10172,16 +10191,18 @@ function doPost(e) {
     left: 0;
     z-index: 6;
     background: inherit;
-    width: 34px;
-    min-width: 34px;
-    max-width: 34px;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
     text-align: center;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
   }
   thead th.sticky-col-0 { z-index: 12; background: #f8fafc; }
 
   .sticky-col-1 {
     position: sticky;
-    left: 34px;
+    left: 48px;
     z-index: 6;
     background: inherit;
     width: 102px;
@@ -10192,7 +10213,7 @@ function doPost(e) {
 
   .sticky-col-2 {
     position: sticky;
-    left: 136px;
+    left: 150px;
     z-index: 6;
     background: inherit;
     min-width: 102px;
@@ -11210,15 +11231,9 @@ function doPost(e) {
       &lt;/div&gt;
 
       &lt;!-- Tech Assignments --&gt;
-      &lt;div class=&quot;form-grid&quot; style=&quot;grid-template-columns: 1fr 1fr;&quot;&gt;
-        &lt;div class=&quot;form-group&quot;&gt;
-          &lt;label&gt;Sub-Assembly Tech(s)&lt;/label&gt;
-          &lt;div class=&quot;pill-select-group&quot; id=&quot;modalSubTechPills&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;form-group&quot;&gt;
-          &lt;label&gt;Main Assembly Tech(s)&lt;/label&gt;
-          &lt;div class=&quot;pill-select-group&quot; id=&quot;modalMainTechPills&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
+      &lt;div class=&quot;form-group&quot;&gt;
+        &lt;label&gt;Assigned Tech(s)&lt;/label&gt;
+        &lt;div class=&quot;pill-select-group&quot; id=&quot;modalMainTechPills&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
 
       &lt;!-- Sub-Assemblies BOM &amp; Completion Dates --&gt;
@@ -12954,19 +12969,31 @@ function doPost(e) {
     document.addEventListener(&quot;mouseup&quot;, onMouseUp);
   };
 
-  // Left Table Drag Grip Reordering
+  // Left Table Drag Grip Reordering (moves across visible rows, skipping archived/filtered builds)
   window.startRowReorder = function(e, buildId) {
     e.preventDefault();
+    e.stopPropagation();
+    if (typeof prowlSortCol !== &#x27;undefined&#x27; &amp;&amp; prowlSortCol !== null) prowlSortCol = null;
     var startY = e.clientY;
+    var rowEl = e.target &amp;&amp; e.target.closest ? e.target.closest(&#x27;tr&#x27;) : null;
+    var rowH = rowEl ? Math.max(36, Math.round(rowEl.getBoundingClientRect().height)) : 48;
+    if (rowEl) rowEl.style.outline = &#x27;2px solid #2563eb&#x27;;
     function onMove(ev) {
       var dy = ev.clientY - startY;
-      var steps = Math.round(dy / 54);
+      var steps = Math.trunc(dy / (rowH * 0.75));
       if (steps !== 0) {
-        var idx = builds.findIndex(function(x) { return x.id === buildId; });
-        var next = Math.min(builds.length - 1, Math.max(0, idx + steps));
-        if (next !== idx) {
-          var item = builds.splice(idx, 1)[0];
-          builds.splice(next, 0, item);
+        var vis = getFilteredBuilds();
+        var vIdx = vis.findIndex(function(x) { return x.id === buildId; });
+        if (vIdx === -1) return;
+        var vNext = Math.min(vis.length - 1, Math.max(0, vIdx + steps));
+        if (vNext !== vIdx) {
+          var targetId = vis[vNext].id;
+          var fromIdx = builds.findIndex(function(x) { return x.id === buildId; });
+          if (fromIdx === -1) return;
+          var item = builds.splice(fromIdx, 1)[0];
+          var toIdx = builds.findIndex(function(x) { return x.id === targetId; });
+          if (toIdx === -1) builds.push(item);
+          else builds.splice(steps &gt; 0 ? toIdx + 1 : toIdx, 0, item);
           startY = ev.clientY;
           renderAll();
         }
@@ -12976,6 +13003,7 @@ function doPost(e) {
       document.removeEventListener(&quot;mousemove&quot;, onMove);
       document.removeEventListener(&quot;mouseup&quot;, onUp);
       persistState();
+      renderAll();
     }
     document.addEventListener(&quot;mousemove&quot;, onMove);
     document.addEventListener(&quot;mouseup&quot;, onUp);
@@ -13421,12 +13449,13 @@ function doPost(e) {
   };
 
   function renderModalTechPills() {
-    document.getElementById(&quot;modalSubTechPills&quot;).innerHTML = techs.map(function(t) {
-      var sel = modalSubTechs.indexOf(t.name) &gt; -1;
-      return &#x27;&lt;span class=&quot;tech-pill-opt&#x27; + (sel ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;&#x27; + (sel ? &#x27;background:&#x27; + t.color : &#x27;&#x27;) + &#x27;&quot; onclick=&quot;toggleModalTech(\&#x27;sub\&#x27;, \&#x27;&#x27; + escapeHtml(t.name) + &#x27;\&#x27;)&quot;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/span&gt;&#x27;;
-    }).join(&quot;&quot;);
-
-    document.getElementById(&quot;modalMainTechPills&quot;).innerHTML = techs.map(function(t) {
+    if (Array.isArray(modalSubTechs) &amp;&amp; modalSubTechs.length) {
+      modalSubTechs.forEach(function(n) { if (modalMainTechs.indexOf(n) === -1) modalMainTechs.push(n); });
+      modalSubTechs = [];
+    }
+    var mainEl = document.getElementById(&quot;modalMainTechPills&quot;);
+    if (!mainEl) return;
+    mainEl.innerHTML = techs.map(function(t) {
       var sel = modalMainTechs.indexOf(t.name) &gt; -1;
       return &#x27;&lt;span class=&quot;tech-pill-opt&#x27; + (sel ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;&#x27; + (sel ? &#x27;background:&#x27; + t.color : &#x27;&#x27;) + &#x27;&quot; onclick=&quot;toggleModalTech(\&#x27;main\&#x27;, \&#x27;&#x27; + escapeHtml(t.name) + &#x27;\&#x27;)&quot;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/span&gt;&#x27;;
     }).join(&quot;&quot;);
@@ -14825,7 +14854,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #014 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #018 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14838,9 +14867,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 14;
+    window.DTX_BUILD_NUM = 18;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #014 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #018 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
