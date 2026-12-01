@@ -205,7 +205,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #018</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #019</span>
               </span>
             </div>
 
@@ -10284,9 +10284,10 @@ function doPost(e) {
     border-radius: 6px;
     background: var(--surface);
     cursor: pointer;
-    min-width: 96px;
-    max-width: 165px;
-    overflow: hidden;
+    min-width: 110px;
+    max-width: 240px;
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .tech-trigger:hover { border-color: var(--primary); background: var(--primary-soft); }
   .tech-badge {
@@ -11124,8 +11125,7 @@ function doPost(e) {
               &lt;th&gt;Stage&lt;/th&gt;
               &lt;th&gt;Sub-Assy&lt;/th&gt;
               &lt;th&gt;Assembly&lt;/th&gt;
-              &lt;th&gt;Sub-Assy Tech(s)&lt;/th&gt;
-              &lt;th&gt;Main Tech(s)&lt;/th&gt;
+              &lt;th&gt;Assigned Tech(s)&lt;/th&gt;
               &lt;th&gt;Start Date&lt;/th&gt;
               &lt;th&gt;Due Date (All Stages)&lt;/th&gt;
               &lt;th&gt;Shipping Date (Ref)&lt;/th&gt;
@@ -12231,8 +12231,7 @@ function doPost(e) {
             &#x27;&lt;/button&gt;&#x27;
           ) : &#x27;—&#x27;) +
         &#x27;&lt;/td&gt;&#x27; +
-        &#x27;&lt;td&gt;&#x27; + renderTechTriggerHtml(b.id, &quot;subTechs&quot;, b.subTechs) + &#x27;&lt;/td&gt;&#x27; +
-        &#x27;&lt;td&gt;&#x27; + renderTechTriggerHtml(b.id, &quot;mainTechs&quot;, b.mainTechs) + &#x27;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&#x27; + renderTechTriggerHtml(b.id, &quot;mainTechs&quot;, (function(){ if(Array.isArray(b.subTechs)&amp;&amp;b.subTechs.length){ b.mainTechs = Array.isArray(b.mainTechs)?b.mainTechs:[]; b.subTechs.forEach(function(n){ if(b.mainTechs.indexOf(n)===-1) b.mainTechs.push(n); }); b.subTechs = []; } return b.mainTechs; })()) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDate&quot;, b.orderDate, false) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDue&quot;, b.orderDue, risk) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;esd&quot;, b.esd, false) + &#x27;&lt;/td&gt;&#x27; +
@@ -12619,16 +12618,15 @@ function doPost(e) {
     { idx: 7, key: 'stage', label: 'Stage', sortVal: function(b){ return Number(b.stage) || 0; }, textVal: function(b){ var s = STAGES.find(function(x){return x.id===b.stage;}); return s ? s.name : String(b.stage || ''); } },
     { idx: 8, key: 'subassy', label: 'Sub-Assy', sortVal: null, textVal: function(b){ return (b.subAssemblies||[]).map(function(s){return s.name;}).join(' '); } },
     { idx: 9, key: 'assembly', label: 'Assembly', sortVal: null, textVal: function(b){ return String(b.buildStatus || ''); } },
-    { idx: 10, key: 'subtechs', label: 'Sub-Assy Tech(s)', sortVal: function(b){ return (b.subTechs||[]).join(','); }, textVal: function(b){ return (b.subTechs||[]).join(' '); } },
-    { idx: 11, key: 'maintechs', label: 'Main Tech(s)', sortVal: function(b){ return (b.mainTechs||[]).join(','); }, textVal: function(b){ return (b.mainTechs||[]).join(' '); } },
-    { idx: 12, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
-    { idx: 13, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
-    { idx: 14, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
-    { idx: 15, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
-    { idx: 16, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
+    { idx: 10, key: 'assignedtechs', label: 'Assigned Tech(s)', sortVal: function(b){ return (b.mainTechs||[]).join(','); }, textVal: function(b){ return (b.mainTechs||[]).concat(b.subTechs||[]).join(' '); } },
+    { idx: 11, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
+    { idx: 12, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
+    { idx: 13, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
+    { idx: 14, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
+    { idx: 15, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
   ];
-  var prowlColOrder = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_order_v1')||'null'); if(Array.isArray(r)&amp;&amp;r.length===16) return r; } catch(e){} return PROWL_COL_DEFS.map(function(c){return c.idx;}); })();
-  var prowlHiddenCols = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_hidden_v1')||'[]'); if(Array.isArray(r)) return r; } catch(e){} return []; })();
+  var prowlColOrder = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_order_v2')||'null'); if(Array.isArray(r)&amp;&amp;r.length===15) return r; } catch(e){} return PROWL_COL_DEFS.map(function(c){return c.idx;}); })();
+  var prowlHiddenCols = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_hidden_v2')||'[]'); if(Array.isArray(r)) return r; } catch(e){} return []; })();
   var prowlColWidths = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_widths_v1')||'{}'); if(r &amp;&amp; typeof r==='object') return r; } catch(e){} return {}; })();
   var prowlColFilters = {};
   var prowlShowColFilters = false;
@@ -12637,8 +12635,8 @@ function doPost(e) {
 
   function saveProwlColPrefs() {
     try {
-      localStorage.setItem('prowl_col_order_v1', JSON.stringify(prowlColOrder));
-      localStorage.setItem('prowl_col_hidden_v1', JSON.stringify(prowlHiddenCols));
+      localStorage.setItem('prowl_col_order_v2', JSON.stringify(prowlColOrder));
+      localStorage.setItem('prowl_col_hidden_v2', JSON.stringify(prowlHiddenCols));
       localStorage.setItem('prowl_col_widths_v1', JSON.stringify(prowlColWidths));
     } catch(e) {}
   }
@@ -12712,7 +12710,7 @@ function doPost(e) {
     if (!tbl || !tbl.tHead || !tbl.tHead.rows.length) return;
     var hdrRow = tbl.tHead.rows[0];
     var origThs = Array.from(hdrRow.cells);
-    if (origThs.length &gt;= 17) {
+    if (origThs.length &gt;= 16) {
       // Tag each th with its original column index once
       origThs.forEach(function(th, i) {
         if (!th.dataset.origCol) th.dataset.origCol = String(i);
@@ -12798,7 +12796,7 @@ function doPost(e) {
     if (tbody) {
       Array.from(tbody.rows).forEach(function(tr) {
         var tds = Array.from(tr.cells);
-        if (tds.length &lt; 17) return;
+        if (tds.length &lt; 16) return;
         tds.forEach(function(td, i){ if (!td.dataset.origCol) td.dataset.origCol = String(i); });
         var tdMap = {};
         Array.from(tr.cells).forEach(function(td){ tdMap[Number(td.dataset.origCol)] = td; });
@@ -12833,8 +12831,8 @@ function doPost(e) {
         var fth = document.createElement('th');
         var isHidden = origIdx !== 0 &amp;&amp; prowlHiddenCols.indexOf(origIdx) !== -1;
         fth.style.display = isHidden ? 'none' : '';
-        if (origIdx === 0 || origIdx === 16) {
-          fth.innerHTML = origIdx === 16 ? '&lt;button class=&quot;btn btn-xs&quot; style=&quot;font-size:10px;padding:1px 5px;&quot; onclick=&quot;prowlColFilters={};renderAll();&quot; title=&quot;Clear column filters&quot;&gt;✕&lt;/button&gt;' : '';
+        if (origIdx === 0 || origIdx === 15) {
+          fth.innerHTML = origIdx === 15 ? '&lt;button class=&quot;btn btn-xs&quot; style=&quot;font-size:10px;padding:1px 5px;&quot; onclick=&quot;prowlColFilters={};renderAll();&quot; title=&quot;Clear column filters&quot;&gt;✕&lt;/button&gt;' : '';
         } else {
           var inp = document.createElement('input');
           inp.type = 'text';
@@ -13072,7 +13070,7 @@ function doPost(e) {
     var b = builds.find(function(x) { return x.id === buildId; });
     if (!b) return;
     var pop = document.getElementById(&quot;activePopover&quot;);
-    var title = (field === &quot;subTechs&quot;) ? &quot;Assign Sub-Assembly Tech(s)&quot; : &quot;Assign Main Assembly Tech(s)&quot;;
+    var title = &quot;Assign Tech(s)&quot;;
 
     function renderPop() {
       var list = b[field] || [];
@@ -14594,7 +14592,7 @@ function doPost(e) {
         '&lt;td&gt;' + escapeHtml(b.hasMissingParts ? ('MISSING: ' + b.missingPartsDetail) : (b.notes || '')) + '&lt;/td&gt;' +
       '&lt;/tr&gt;';
     }).join('');
-    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Sub Techs&lt;/th&gt;&lt;th&gt;Main Techs&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
+    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Assigned Tech(s)&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
     w.document.close();
   };
 
@@ -14854,7 +14852,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #018 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #019 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14867,9 +14865,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 18;
+    window.DTX_BUILD_NUM = 19;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #018 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #019 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
