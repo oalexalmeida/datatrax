@@ -217,7 +217,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #024</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #027</span>
               </span>
             </div>
 
@@ -3121,16 +3121,11 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         if (!bid) return;
         let existing = jobs.find(j => j.id === bid || j.id === b.id);
         if (!existing) {
-          const wos = [
-            { code: `${bid}-SP`, stage: 'Solar Panel (SP)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Inspect PV panel & frame', 'Install MC4 / DT leads & polarity test'] },
-            { code: `${bid}-ENC`, stage: 'Solar Enclosure (ENC)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Mount controller & DIN rail', 'Install battery harness & fuse'] },
-            { code: `${bid}-LB`, stage: 'Lightbar Assembly (LB)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Assemble LED lightbars', 'Bench test flash pattern'] },
-            { code: `${bid}-CA`, stage: 'Cable Harnesses (CA)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Cut & crimp harnesses', 'Continuity check'] },
-            { code: `${bid}-PD`, stage: 'Post Drilling (PD)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Drill pole mounting holes', 'Deburr & inspect'] },
-            { code: `${bid}-MA`, stage: 'Main Assembly (MA)', type: 'Main Assembly', tech: 'Unassigned', prereq: 'SP+LB+ENC+CA', prereqMet: false, status: 'Pending Queue', isMainAssembly: true, checkpoints: ['Mount enclosure & solar panel', 'System integration & functional test'] },
-            { code: `${bid}-PW`, stage: 'Post Wiring (PW)', type: 'Post Wiring', tech: 'Unassigned', prereq: 'PD+MA', prereqMet: false, status: 'Pending Queue', checkpoints: ['Feed-through wiring & strain relief', 'QC2 final burn-in'] },
-            { code: `${bid}-PA`, stage: 'Packaging (PA)', type: 'Packaging', tech: 'Unassigned', prereq: 'PW', prereqMet: false, status: 'Pending Queue', checkpoints: ['Instapack foam, manual & hardware kit', 'Label & palletize'] }
-          ];
+          const hasPd = !Array.isArray(b.subAssemblies) || b.subAssemblies.some(sa => /post drill/i.test(sa.name) && !sa.na);
+          const batGuess = /100|50|lifepo4/i.test(String(b.type||'')+String(b.notes||'')) ? '100Ah' : (/24|heavy/i.test(String(b.type||'')+String(b.notes||'')) ? '24Ah' : '18Ah');
+          const wos = (typeof window.buildFoxWorkOrders === 'function')
+            ? window.buildFoxWorkOrders(bid, { battery: batGuess, includePost: hasPd, postSpec: b.notes || 'Verify Post Type, Length, Pushbutton & Breakaway per Quote', productLabel: b.type || 'Custom Build', qty: b.qty || 1 })
+            : [];
           existing = {
             id: bid,
             client: b.customer || 'Customer',
@@ -3350,6 +3345,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       const job = jobs.find(j => j.id === activeJobId);
       if (!job) return;
       const wo = job.workOrders.find(w => w.code === woCode) || job.workOrders[0];
+      if (wo && wo.code && wo.code.endsWith('-PD') && Array.isArray(wo.checkpoints) && wo.checkpoints.length <= 2 && typeof window.buildFoxWorkOrders === 'function') {
+        const freshPd = window.buildFoxWorkOrders(job.id, { battery: job.battery || '18Ah', includePost: true, postSpec: job.postSpec || 'Verify Post Type (Round 2-3/8" vs Telespar 2" Sq), Length & Breakaway per Quote', productLabel: job.product || job.model || 'Build', qty: job.qty || 1 }).find(x => x.code.endsWith('-PD'));
+        if (freshPd) wo.checkpoints = freshPd.checkpoints;
+      }
 
       document.getElementById('woDocTitle').textContent = `WORK ORDER: ${wo.code}`;
       document.getElementById('woDocSubtitle').textContent = `${wo.stage.toUpperCase()} // SHOP TRAVELER`;
@@ -8343,6 +8342,100 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       };
 
 
+      window.buildFoxWorkOrders = function (jobId, opts) {
+        opts = opts || {};
+        const bat = opts.battery || '18Ah';
+        const includePost = opts.includePost !== false;
+        const postSpec = opts.postSpec || 'Per Quote (Verify Round 2-3/8" SS40 vs Telespar 2" Sq, Length & Breakaway)';
+        const prod = opts.productLabel || opts.product || 'Solar System';
+        const qty = opts.qty || 1;
+        const wos = [
+          {
+            code: `${jobId}-SP`, stage: 'Solar Panel (SP)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
+            checkpoints: [
+              'PV panel glass, frame & junction box inspected for damage',
+              'Bracket riveted/mounted per SOP diagram and torque verified',
+              'MC4 / DT solar lead polarity & open-circuit voltage verified'
+            ]
+          },
+          {
+            code: `${jobId}-ENC`, stage: `Enclosure Prep (ENC • ${bat})`, type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
+            checkpoints: [
+              'Top bulb weather seal installed & perimeter rolled cleanly',
+              'Scribe/punch lip tape & OEM Grade Foam Tape verified',
+              'All 7 adhesive square cable tie mount anchors verified',
+              'Internal yellow solar enclosure specification sticker verified',
+              '"CONNECT LAST" sticker placed directly above solar cable connection',
+              'External small serial sticker verified to EXACTLY MATCH internal yellow serial'
+            ]
+          },
+          {
+            code: `${jobId}-LB`, stage: 'Lightbar / Display (LB)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
+            checkpoints: [
+              `LED lightbars / display modules verified against quote (${qty}x ${prod})`,
+              'Endcaps, access plate & 4-way DT harness polarity verified',
+              'Bench functional & flash-pattern verification passed'
+            ]
+          },
+          {
+            code: `${jobId}-CA`, stage: 'Cable Harnesses (CA)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
+            checkpoints: [
+              'Harness lengths & wire gauges verified against quote configuration',
+              'DT/MLX connectors crimped, wedgelocked & pull-tested',
+              'End-to-end continuity & pinout verification passed'
+            ]
+          }
+        ];
+        if (includePost) {
+          wos.push({
+            code: `${jobId}-PD`, stage: 'Post Drilling (PD)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
+            checkpoints: [
+              `Quote Post Spec verified: ${postSpec}`,
+              `System variation confirmed on quote (${qty}x ${prod}) before marking drill layout`,
+              'Top solar enclosure / slip-fitter wire exit hole height & orientation verified',
+              'Lightbar / Beacon / Sign mounting & wire pass-through holes verified per quote',
+              'Pushbutton station & pedestrian sign mounting height (42"-48" ADA) & feed-through verified (if sold)',
+              'Breakaway base / anchor bolt pattern & hardware fitment verified (if sold)',
+              'All wire feed-through holes deburred, chamfered & cold-galv / grommet checked'
+            ]
+          });
+        }
+        wos.push({
+          code: `${jobId}-MA`, stage: 'Main Assembly (MA)', type: 'Main Assembly', tech: 'Unassigned', prereq: 'SP+LB+ENC+CA', prereqMet: false, status: 'Pending Queue', isMainAssembly: true,
+          subAssemblyRoutingCheck: [
+            { sub: 'Solar Panel (SP)', wo: `${jobId}-SP`, verifiedBy: '____' },
+            { sub: 'Enclosure Prep (ENC)', wo: `${jobId}-ENC`, verifiedBy: '____' },
+            { sub: 'Lightbar / Display (LB)', wo: `${jobId}-LB`, verifiedBy: '____' },
+            { sub: 'Cable Harnesses (CA)', wo: `${jobId}-CA`, verifiedBy: '____' }
+          ],
+          checkpoints: [
+            'Sub-Assembly Intake (SP, LB, ENC, CA) physically verified & received',
+            'Slip fitter mounted with 5/16" hex bolts at 60 deg tilt',
+            'External antenna installed (adhesive removed, 1/2" wrench gentle torque)',
+            `Controller, battery (${bat}) & optocoupler interface (if applicable) verified`,
+            'Settings: [ ] Default • QC1 functional & flash verification passed'
+          ]
+        });
+        if (includePost) {
+          wos.push({
+            code: `${jobId}-PW`, stage: 'Post Wiring (PW)', type: 'Post Wiring', tech: 'Unassigned', prereq: 'PD+MA', prereqMet: false, status: 'Pending Queue',
+            checkpoints: [
+              'PD (Post Drilling) and MA (Main Assembly) prerequisites verified complete',
+              'Internal mast wiring routed cleanly with strain relief & grommet protection',
+              'Pushbutton / lightbar terminal block continuity & polarity verified'
+            ]
+          });
+        }
+        wos.push({
+          code: `${jobId}-PA`, stage: 'Packaging (PA)', type: 'Packaging', tech: 'Unassigned', prereq: includePost ? 'MA+PW' : 'MA', prereqMet: false, status: 'Pending Queue',
+          checkpoints: [
+            'QC2 Final Intake & Receiving sign-off verified',
+            'Instapack foam, manuals, USB/SD kit & post hardware kit packed per quote',
+            'Skid strapped, shipping placard & destination BOL affixed'
+          ]
+        });
+        return wos;
+      };
       window.submitQuoteImportWizard = async function (e) {
         e.preventDefault();
         const jobId = (document.getElementById('qiJobId')?.value || '').trim() || (typeof suggestNextJobId === 'function' ? suggestNextJobId() : 'EI-0510');
@@ -8363,21 +8456,9 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const qMatch = rawTxt.match(/Quote\s*(?:Number|#|No\.?)\s*[:#]?\s*([A-Za-z0-9-]+)/i);
         const quoteNum = qMatch ? qMatch[1].trim() : jobId.replace(/^EI-/i, '');
 
-        const newWos = [
-          { code: `${jobId}-SP`, stage: 'Solar Panel (SP)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Inspect PV panel & frame', 'Install MC4 / DT leads & polarity test'] },
-          { code: `${jobId}-ENC`, stage: `Solar Enclosure (ENC • ${bat})`, type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Mount controller & DIN rail', 'Install battery harness & fuse'] },
-          { code: `${jobId}-LB`, stage: 'Lightbar Assembly (LB)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Assemble LED lightbars', 'Bench test flash pattern'] },
-          { code: `${jobId}-CA`, stage: 'Cable Harnesses (CA)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Cut & crimp harnesses', 'Continuity check'] }
-        ];
-        if (includePost) {
-          newWos.push({ code: `${jobId}-PD`, stage: 'Post Drilling (PD)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None', prereqMet: true, status: 'Pending Queue', checkpoints: ['Drill pole mounting holes', 'Deburr & inspect'] });
-        }
-        newWos.push({ code: `${jobId}-MA`, stage: 'Main Assembly (MA)', type: 'Main Assembly', tech: 'Unassigned', prereq: 'SP+LB+ENC+CA', prereqMet: false, status: 'Pending Queue', isMainAssembly: true, checkpoints: ['Mount enclosure & solar panel', 'System integration & functional test'] });
-        if (includePost) {
-          newWos.push({ code: `${jobId}-PW`, stage: 'Post Wiring (PW)', type: 'Post Wiring', tech: 'Unassigned', prereq: 'PD+MA', prereqMet: false, status: 'Pending Queue', checkpoints: ['Feed-through wiring & strain relief', 'Terminal block torque check'] });
-        }
-        newWos.push({ code: `${jobId}-PA`, stage: 'Packaging (PA)', type: 'Packaging', tech: 'Unassigned', prereq: includePost ? 'PW' : 'MA', prereqMet: false, status: 'Pending Queue', checkpoints: ['Instapack foam, manual & USB kit', 'Label & palletize'] });
-
+        const postSpecMatch = rawTxt.match(/(?:Telespar|2-3\/8|Round Post|SS40|Breakaway|10'|12'|14')[^\n]{0,60}/i);
+        const postSpec = postSpecMatch ? postSpecMatch[0].trim() : 'Verify Post Type (Round 2-3/8" vs Telespar 2" Sq), Length & Breakaway per Quote';
+        const newWos = window.buildFoxWorkOrders(jobId, { battery: bat, includePost, postSpec, productLabel, qty });
         const newJob = {
           id: jobId,
           quote: quoteNum,
@@ -11152,7 +11233,6 @@ function doPost(e) {
               &lt;th&gt;Stage&lt;/th&gt;
               &lt;th&gt;Sub-Assy&lt;/th&gt;
               &lt;th&gt;Assembly&lt;/th&gt;
-              &lt;th&gt;Assigned Tech(s)&lt;/th&gt;
               &lt;th&gt;Start Date&lt;/th&gt;
               &lt;th&gt;Due Date (All Stages)&lt;/th&gt;
               &lt;th&gt;Shipping Date (Ref)&lt;/th&gt;
@@ -11257,8 +11337,8 @@ function doPost(e) {
         &lt;div class=&quot;stepper&quot; id=&quot;modalStageStepper&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
 
-      &lt;!-- Tech Assignments --&gt;
-      &lt;div class=&quot;form-group&quot;&gt;
+      &lt;!-- Tech Assignments (handled per stage block) --&gt;
+      &lt;div class=&quot;form-group&quot; style=&quot;display:none;&quot;&gt;
         &lt;label&gt;Assigned Tech(s)&lt;/label&gt;
         &lt;div class=&quot;pill-select-group&quot; id=&quot;modalMainTechPills&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
@@ -11267,13 +11347,13 @@ function doPost(e) {
       &lt;div class=&quot;form-group&quot; style=&quot;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;&quot;&gt;
         &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;&quot;&gt;
           &lt;label style=&quot;margin:0;font-weight:800;color:#0f172a;&quot;&gt;📊 5-Block Stage Timeline (Fixed Days • Pushing Any Block Cascades Downstream)&lt;/label&gt;
-          &lt;span id=&quot;modalBlocksShipBadge&quot; style=&quot;font-size:11px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:999px;&quot;&gt;Shipping: —&lt;/span&gt;
+          &lt;div style=&quot;display:flex;gap:6px;align-items:center;&quot;&gt;&lt;span id=&quot;modalBlocksPctBadge&quot; style=&quot;font-size:11px;font-weight:800;color:#1d4ed8;background:#dbeafe;padding:2px 8px;border-radius:999px;&quot;&gt;Total: 0%&lt;/span&gt;&lt;span id=&quot;modalBlocksShipBadge&quot; style=&quot;font-size:11px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:999px;&quot;&gt;Shipping: —&lt;/span&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;div id=&quot;modalStageBlocks&quot; style=&quot;display:flex;flex-direction:column;gap:6px;&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
 
-      &lt;!-- Sub-Assemblies BOM &amp; Completion Dates --&gt;
-      &lt;div class=&quot;form-group&quot;&gt;
+      &lt;!-- Sub-Assemblies BOM &amp; Completion Dates (hidden; replaced by Stage Timeline) --&gt;
+      &lt;div class=&quot;form-group&quot; style=&quot;display:none;&quot;&gt;
         &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;&gt;
           &lt;label&gt;Sub-Assemblies (Qty auto-scales; mark N/A or set Completion Date)&lt;/label&gt;
           &lt;div style=&quot;display:flex;gap:6px;&quot;&gt;
@@ -11729,41 +11809,186 @@ function doPost(e) {
     }
   }
 
+  var RRFB_SUB_KEYS = [
+    { key: &#x27;lb&#x27;, label: &#x27;Lightbars&#x27; },
+    { key: &#x27;sp&#x27;, label: &#x27;Solar Panels&#x27; },
+    { key: &#x27;enc&#x27;, label: &#x27;Enclosures&#x27; },
+    { key: &#x27;ca&#x27;, label: &#x27;Cables&#x27; }
+  ];
+  var modalPostBlocks = {
+    pd: { na: false, tech: &#x27;&#x27;, days: 1, start: &#x27;&#x27;, pct: 0, done: false },
+    pw: { na: false, tech: &#x27;&#x27;, days: 1, start: &#x27;&#x27;, pct: 0, done: false }
+  };
+
+  function ensurePostBlocks(b) {
+    var blks = ensureBuildBlocks(b);
+    if (!b.postBlocks || !b.postBlocks.pd || !b.postBlocks.pw) {
+      var hasPd = !Array.isArray(b.subAssemblies) || b.subAssemblies.some(function(s){ return /post drill/i.test(s.name) &amp;&amp; !s.na; });
+      b.postBlocks = {
+        pd: { na: !hasPd, tech: &#x27;&#x27;, days: 1, start: blks[1].start, pct: 0, done: false },
+        pw: { na: !hasPd, tech: &#x27;&#x27;, days: 1, start: nextWorkdayISO(addWorkingSpanEndISO(blks[2].start, blks[2].days)), pct: 0, done: false }
+      };
+    }
+    // Enforce Main Assy + PD prerequisite for Post Wiring
+    if (!b.postBlocks.pw.na) {
+      var mainEnd = addWorkingSpanEndISO(blks[2].start, blks[2].days);
+      var minPw = nextWorkdayISO(mainEnd);
+      if (!b.postBlocks.pd.na &amp;&amp; b.postBlocks.pd.start) {
+        var pdEnd = addWorkingSpanEndISO(b.postBlocks.pd.start, b.postBlocks.pd.days);
+        var minFromPd = nextWorkdayISO(pdEnd);
+        if (minFromPd &gt; minPw) minPw = minFromPd;
+      }
+      if (!b.postBlocks.pw.start || b.postBlocks.pw.start &lt; minPw) b.postBlocks.pw.start = minPw;
+    }
+    return b.postBlocks;
+  }
+
+  function ensureSubPartsOnBlock(blk) {
+    if (!Array.isArray(blk.subParts) || blk.subParts.length !== 4) {
+      var initP = Number(blk.pct) || (blk.done ? 100 : 0);
+      blk.subParts = RRFB_SUB_KEYS.map(function(sk){
+        return { key: sk.key, label: sk.label, pct: initP, na: false };
+      });
+    }
+    return blk.subParts;
+  }
+
+  function calcBlocksTotalPct(blks, postBlks) {
+    var vals = [];
+    (blks || []).forEach(function(blk, idx) {
+      if (idx === 1) {
+        var parts = ensureSubPartsOnBlock(blk).filter(function(p){ return !p.na; });
+        var subAvg = parts.length ? Math.round(parts.reduce(function(a,p){ return a + (Number(p.pct)||0); }, 0) / parts.length) : (Number(blk.pct)||0);
+        blk.pct = subAvg;
+        blk.done = subAvg &gt;= 100;
+        vals.push(subAvg);
+      } else {
+        var p = Number(blk.pct);
+        if (isNaN(p)) p = blk.done ? 100 : 0;
+        vals.push(p);
+      }
+    });
+    if (postBlks) {
+      if (postBlks.pd &amp;&amp; !postBlks.pd.na) vals.push(Number(postBlks.pd.pct) || (postBlks.pd.done ? 100 : 0));
+      if (postBlks.pw &amp;&amp; !postBlks.pw.na) vals.push(Number(postBlks.pw.pct) || (postBlks.pw.done ? 100 : 0));
+    }
+    return vals.length ? Math.round(vals.reduce(function(a,v){ return a + v; }, 0) / vals.length) : 0;
+  }
+
+  function countWorkdaysInclusive(startIso, endIso) {
+    if (!startIso || !endIso || endIso &lt;= startIso) return 1;
+    var cur = parseISODate(startIso);
+    var end = parseISODate(endIso);
+    var count = 0, guard = 0;
+    while (cur &lt;= end &amp;&amp; guard &lt; 120) {
+      if (!isNonWorkDay(cur)) count++;
+      cur.setDate(cur.getDate() + 1);
+      guard++;
+    }
+    return Math.max(1, count);
+  }
+
   function renderModalStageBlocks() {
     var box = document.getElementById(&#x27;modalStageBlocks&#x27;);
     if (!box) return;
     cascadeBlocksFrom(modalBlocks, 0, null);
+    // Enforce Main Assy + PD prerequisite for Post Wiring
+    if (modalPostBlocks &amp;&amp; modalPostBlocks.pw &amp;&amp; !modalPostBlocks.pw.na &amp;&amp; modalBlocks[2]) {
+      var minPw = nextWorkdayISO(addWorkingSpanEndISO(modalBlocks[2].start, modalBlocks[2].days));
+      if (modalPostBlocks.pd &amp;&amp; !modalPostBlocks.pd.na &amp;&amp; modalPostBlocks.pd.start) {
+        var minFromPd = nextWorkdayISO(addWorkingSpanEndISO(modalPostBlocks.pd.start, modalPostBlocks.pd.days));
+        if (minFromPd &gt; minPw) minPw = minFromPd;
+      }
+      if (!modalPostBlocks.pw.start || modalPostBlocks.pw.start &lt; minPw) modalPostBlocks.pw.start = minPw;
+    }
+
+    var totalPct = calcBlocksTotalPct(modalBlocks, modalPostBlocks);
+    var pctBadge = document.getElementById(&#x27;modalBlocksPctBadge&#x27;);
+    if (pctBadge) pctBadge.textContent = &#x27;Total: &#x27; + totalPct + &#x27;%&#x27;;
+
     var finalShip = modalBlocks.length === 5 ? addWorkingSpanEndISO(modalBlocks[4].start, modalBlocks[4].days) : &#x27;&#x27;;
     var shipBadge = document.getElementById(&#x27;modalBlocksShipBadge&#x27;);
     if (shipBadge) shipBadge.textContent = finalShip ? (&#x27;Final Shipping Date: &#x27; + isoToMetric(finalShip)) : &#x27;Shipping: —&#x27;;
 
-    box.innerHTML = STAGE_BLOCK_DEFS.map(function(def, i) {
-      var blk = modalBlocks[i] || { key: def.key, start: todayISO(), days: def.defaultDays, tech: &#x27;&#x27;, done: false };
+    function renderPostCard(key, title, prereqNote, color) {
+      var pb = modalPostBlocks[key];
+      var kIdx = (key === &#x27;pd&#x27;) ? 0 : 1;
+      var endIso = addWorkingSpanEndISO(pb.start || todayISO(), pb.days || 1);
+      var pctVal = Number(pb.pct) || (pb.done ? 100 : 0);
+      return &#x27;&lt;div style=&quot;background:&#x27; + (pb.na ? &#x27;#f1f5f9&#x27; : (pb.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;)) + &#x27;;border:1px solid &#x27; + (pb.done &amp;&amp; !pb.na ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;) + &#x27;;border-left:4px solid &#x27; + color + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;opacity:&#x27; + (pb.na ? &#x27;0.65&#x27; : &#x27;1&#x27;) + &#x27;;&quot;&gt;&#x27; +
+        &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.25fr 100px 58px 118px 118px 52px;gap:5px;align-items:center;&quot;&gt;&#x27; +
+          &#x27;&lt;div&gt;&lt;div style=&quot;font-weight:800;color:#0f172a;&quot;&gt;&#x27; + title + &#x27;&lt;/div&gt;&lt;div style=&quot;font-size:9px;color:#64748b;&quot;&gt;&#x27; + prereqNote + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+          &#x27;&lt;select &#x27; + (pb.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;onchange=&quot;setPostBlockTech(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;&quot;&gt;&#x27; +
+            &#x27;&lt;option value=&quot;&quot;&gt;Unassigned&lt;/option&gt;&#x27; +
+            techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (pb.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
+          &#x27;&lt;/select&gt;&#x27; +
+          &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:2px;&quot;&gt;&lt;input &#x27; + (pb.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;type=&quot;number&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;&#x27; + (Number(pb.days)||1) + &#x27;&quot; onchange=&quot;setPostBlockDays(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;width:40px;font-size:11px;font-weight:700;padding:3px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;&quot; /&gt;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;d&lt;/span&gt;&lt;/div&gt;&#x27; +
+          &#x27;&lt;input &#x27; + (pb.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(pb.start || todayISO()) + &#x27;&quot; onchange=&quot;setPostBlockStart(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;Start Date&quot; /&gt;&#x27; +
+          &#x27;&lt;input &#x27; + (pb.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(endIso) + &#x27;&quot; onchange=&quot;setPostBlockEnd(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;End Date&quot; /&gt;&#x27; +
+          &#x27;&lt;label style=&quot;display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (pb.na ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;setPostBlockNa(&#x27; + kIdx + &#x27;,this.checked)&quot; /&gt;N/A&lt;/label&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27; +
+        (!pb.na ? &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:5px;border-top:1px dashed #e2e8f0;&quot;&gt;&lt;span style=&quot;font-size:10px;font-weight:700;color:#475569;min-width:60px;&quot;&gt;Progress:&lt;/span&gt;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;&#x27; + pctVal + &#x27;&quot; oninput=&quot;setPostBlockPct(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;flex:1;accent-color:&#x27; + color + &#x27;;cursor:pointer;&quot; /&gt;&lt;span style=&quot;font-size:11px;font-weight:800;color:#0f172a;min-width:34px;text-align:right;&quot;&gt;&#x27; + pctVal + &#x27;%&lt;/span&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+      &#x27;&lt;/div&gt;&#x27;;
+    }
+
+    var htmlParts = [];
+    STAGE_BLOCK_DEFS.forEach(function(def, i) {
+      var blk = modalBlocks[i] || { key: def.key, start: todayISO(), days: def.defaultDays, tech: &#x27;&#x27;, pct: 0, done: false };
       var endIso = addWorkingSpanEndISO(blk.start, blk.days);
-      var waitHtml = &#x27;&#x27;;
+      var pctVal = Number(blk.pct);
+      if (isNaN(pctVal)) pctVal = blk.done ? 100 : 0;
+
       if (i === 1 &amp;&amp; modalBlocks[0]) {
         var b0End = addWorkingSpanEndISO(modalBlocks[0].start, modalBlocks[0].days);
         var waitDays = Math.max(0, diffDaysISO(b0End, blk.start) - 1);
-        waitHtml = &#x27;&lt;div style=&quot;font-size:10px;color:#64748b;font-weight:700;padding:2px 8px;border-left:2px dashed #94a3b8;margin-left:10px;&quot;&gt;⏳ Waiting Period for Parts: &#x27; + waitDays + &#x27; day(s)&lt;/div&gt;&#x27;;
+        htmlParts.push(&#x27;&lt;div style=&quot;font-size:10px;color:#64748b;font-weight:700;padding:2px 8px;border-left:2px dashed #94a3b8;margin-left:10px;&quot;&gt;⏳ Waiting Period for Parts: &#x27; + waitDays + &#x27; day(s)&lt;/div&gt;&#x27;);
       }
-      return waitHtml +
-        &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.3fr 110px 70px 125px 95px 52px;gap:6px;align-items:center;background:&#x27; + (blk.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;) + &#x27;;border:1px solid &#x27; + (blk.done ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;) + &#x27;;border-left:4px solid &#x27; + def.color + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;&quot;&gt;&#x27; +
-          &#x27;&lt;div style=&quot;font-weight:800;color:#0f172a;&quot;&gt;&#x27; + def.label + &#x27;&lt;/div&gt;&#x27; +
-          &#x27;&lt;select onchange=&quot;setModalBlockTech(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;&quot;&gt;&#x27; +
-            &#x27;&lt;option value=&quot;&quot;&gt;Unassigned&lt;/option&gt;&#x27; +
-            techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (blk.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
-          &#x27;&lt;/select&gt;&#x27; +
-          &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:3px;&quot;&gt;&#x27; +
-            &#x27;&lt;input type=&quot;number&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;&#x27; + (Number(blk.days)||1) + &#x27;&quot; onchange=&quot;setModalBlockDays(&#x27; + i + &#x27;, this.value)&quot; style=&quot;width:44px;font-size:11px;font-weight:700;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;&quot; title=&quot;Fixed Days&quot; /&gt;&#x27; +
-            &#x27;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;d&lt;/span&gt;&#x27; +
-          &#x27;&lt;/div&gt;&#x27; +
-          &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(blk.start) + &#x27;&quot; onchange=&quot;setModalBlockStart(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;&quot; /&gt;&#x27; +
-          &#x27;&lt;div style=&quot;font-size:10px;font-family:monospace;color:#334155;text-align:right;&quot;&gt;→ &#x27; + isoToMetric(endIso) + &#x27;&lt;/div&gt;&#x27; +
-          &#x27;&lt;label style=&quot;display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (blk.done ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;setModalBlockDone(&#x27; + i + &#x27;, this.checked)&quot; /&gt;Done&lt;/label&gt;&#x27; +
+
+      var subBreakdownHtml = &#x27;&#x27;;
+      if (i === 1) {
+        var parts = ensureSubPartsOnBlock(blk);
+        subBreakdownHtml = &#x27;&lt;div style=&quot;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;&quot;&gt;&#x27; +
+          parts.map(function(sp, si) {
+            return &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:4px 7px;opacity:&#x27; + (sp.na?&#x27;0.55&#x27;:&#x27;1&#x27;) + &#x27;;&quot;&gt;&#x27; +
+              &#x27;&lt;span style=&quot;font-weight:700;font-size:10px;min-width:74px;color:#0f172a;&quot;&gt;&#x27; + sp.label + &#x27;&lt;/span&gt;&#x27; +
+              &#x27;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;&#x27; + (Number(sp.pct)||0) + &#x27;&quot; &#x27; + (sp.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;oninput=&quot;setSubPartPct(&#x27; + si + &#x27;,this.value)&quot; style=&quot;flex:1;accent-color:#0284c7;cursor:pointer;&quot; /&gt;&#x27; +
+              &#x27;&lt;span style=&quot;font-size:10px;font-weight:800;min-width:30px;text-align:right;&quot;&gt;&#x27; + (sp.na?&#x27;N/A&#x27;:((Number(sp.pct)||0)+&#x27;%&#x27;)) + &#x27;&lt;/span&gt;&#x27; +
+              &#x27;&lt;label style=&quot;font-size:9px;display:flex;align-items:center;gap:2px;margin:0;cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (sp.na?&#x27;checked &#x27;:&#x27;&#x27;) + &#x27;onchange=&quot;setSubPartNa(&#x27; + si + &#x27;,this.checked)&quot; /&gt;N/A&lt;/label&gt;&#x27; +
+            &#x27;&lt;/div&gt;&#x27;;
+          }).join(&#x27;&#x27;) +
         &#x27;&lt;/div&gt;&#x27;;
-    }).join(&#x27;&#x27;);
+      }
+
+      htmlParts.push(
+        &#x27;&lt;div style=&quot;background:&#x27; + (blk.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;) + &#x27;;border:1px solid &#x27; + (blk.done ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;) + &#x27;;border-left:4px solid &#x27; + def.color + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;&quot;&gt;&#x27; +
+          &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.25fr 100px 58px 118px 118px 52px;gap:5px;align-items:center;&quot;&gt;&#x27; +
+            &#x27;&lt;div style=&quot;font-weight:800;color:#0f172a;&quot;&gt;&#x27; + def.label + &#x27;&lt;/div&gt;&#x27; +
+            &#x27;&lt;select onchange=&quot;setModalBlockTech(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;&quot;&gt;&#x27; +
+              &#x27;&lt;option value=&quot;&quot;&gt;Unassigned&lt;/option&gt;&#x27; +
+              techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (blk.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
+            &#x27;&lt;/select&gt;&#x27; +
+            &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:2px;&quot;&gt;&#x27; +
+              &#x27;&lt;input type=&quot;number&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;&#x27; + (Number(blk.days)||1) + &#x27;&quot; onchange=&quot;setModalBlockDays(&#x27; + i + &#x27;, this.value)&quot; style=&quot;width:40px;font-size:11px;font-weight:700;padding:3px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;&quot; title=&quot;Fixed Days&quot; /&gt;&#x27; +
+              &#x27;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;d&lt;/span&gt;&#x27; +
+            &#x27;&lt;/div&gt;&#x27; +
+            &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(blk.start) + &#x27;&quot; onchange=&quot;setModalBlockStart(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;Start Date&quot; /&gt;&#x27; +
+            &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(endIso) + &#x27;&quot; onchange=&quot;setModalBlockEnd(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;End Date&quot; /&gt;&#x27; +
+            &#x27;&lt;label style=&quot;display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (blk.done ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;setModalBlockDone(&#x27; + i + &#x27;, this.checked)&quot; /&gt;Done&lt;/label&gt;&#x27; +
+          &#x27;&lt;/div&gt;&#x27; +
+          (i !== 1 ? &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:5px;border-top:1px dashed #e2e8f0;&quot;&gt;&lt;span style=&quot;font-size:10px;font-weight:700;color:#475569;min-width:60px;&quot;&gt;Progress:&lt;/span&gt;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;&#x27; + pctVal + &#x27;&quot; oninput=&quot;setModalBlockPct(&#x27; + i + &#x27;,this.value)&quot; style=&quot;flex:1;accent-color:&#x27; + def.color + &#x27;;cursor:pointer;&quot; /&gt;&lt;span style=&quot;font-size:11px;font-weight:800;color:#0f172a;min-width:34px;text-align:right;&quot;&gt;&#x27; + pctVal + &#x27;%&lt;/span&gt;&lt;/div&gt;&#x27; : subBreakdownHtml) +
+        &#x27;&lt;/div&gt;&#x27;
+      );
+
+      // Independent Post Drilling block right after Sub-Assemblies (not a prerequisite for Main Assy!)
+      if (i === 1) htmlParts.push(renderPostCard(&#x27;pd&#x27;, &#x27;🔩 Post Drilling (PD)&#x27;, &#x27;Independent / Parallel — NOT required for Main Assembly&#x27;, &#x27;#0ea5e9&#x27;));
+      // Post Wiring block right after Main Assembly + QC1 (requires Main Assy + PD!)
+      if (i === 2) htmlParts.push(renderPostCard(&#x27;pw&#x27;, &#x27;⚡ Post Wiring (PW)&#x27;, &#x27;Prerequisite: Requires Main Assembly + Post Drilling&#x27;, &#x27;#ec4899&#x27;));
+    });
+
+    box.innerHTML = htmlParts.join(&#x27;&#x27;);
   }
-  window.setModalBlockTech = function(i, val) { if (modalBlocks[i]) { modalBlocks[i].tech = val; } };
+
+  window.setModalBlockTech = function(i, val) { if (modalBlocks[i]) modalBlocks[i].tech = val; };
   window.setModalBlockDays = function(i, val) {
     if (!modalBlocks[i]) return;
     modalBlocks[i].days = Math.max(1, parseInt(val, 10) || 1);
@@ -11776,12 +12001,51 @@ function doPost(e) {
     cascadeBlocksFrom(modalBlocks, i, null);
     renderModalStageBlocks();
   };
+  window.setModalBlockEnd = function(i, val) {
+    if (!modalBlocks[i] || !val) return;
+    modalBlocks[i].days = countWorkdaysInclusive(modalBlocks[i].start, val);
+    cascadeBlocksFrom(modalBlocks, i, null);
+    renderModalStageBlocks();
+  };
+  window.setModalBlockPct = function(i, val) {
+    if (!modalBlocks[i]) return;
+    var p = Math.min(100, Math.max(0, Number(val) || 0));
+    modalBlocks[i].pct = p;
+    modalBlocks[i].done = p &gt;= 100;
+    renderModalStageBlocks();
+  };
   window.setModalBlockDone = function(i, val) {
     if (!modalBlocks[i]) return;
     modalBlocks[i].done = Boolean(val);
+    modalBlocks[i].pct = val ? 100 : 0;
+    if (i === 1) ensureSubPartsOnBlock(modalBlocks[i]).forEach(function(sp){ if(!sp.na) sp.pct = val ? 100 : 0; });
     renderModalStageBlocks();
   };
-
+  window.setSubPartPct = function(si, val) {
+    if (!modalBlocks[1]) return;
+    var parts = ensureSubPartsOnBlock(modalBlocks[1]);
+    if (parts[si]) parts[si].pct = Math.min(100, Math.max(0, Number(val) || 0));
+    renderModalStageBlocks();
+  };
+  window.setSubPartNa = function(si, val) {
+    if (!modalBlocks[1]) return;
+    var parts = ensureSubPartsOnBlock(modalBlocks[1]);
+    if (parts[si]) parts[si].na = Boolean(val);
+    renderModalStageBlocks();
+  };
+  window.setPostBlockTech = function(ki, v) { var k = ki===0?&#x27;pd&#x27;:&#x27;pw&#x27;; if (modalPostBlocks[k]) modalPostBlocks[k].tech = v; };
+  window.setPostBlockDays = function(ki, v) { var k = ki===0?&#x27;pd&#x27;:&#x27;pw&#x27;; if (modalPostBlocks[k]) { modalPostBlocks[k].days = Math.max(1, parseInt(v,10)||1); renderModalStageBlocks(); } };
+  window.setPostBlockStart = function(ki, v) { var k = ki===0?&#x27;pd&#x27;:&#x27;pw&#x27;; if (modalPostBlocks[k] &amp;&amp; v) { modalPostBlocks[k].start = v; renderModalStageBlocks(); } };
+  window.setPostBlockEnd = function(ki, v) { var k = ki===0?&#x27;pd&#x27;:&#x27;pw&#x27;; if (modalPostBlocks[k] &amp;&amp; v) { modalPostBlocks[k].days = countWorkdaysInclusive(modalPostBlocks[k].start || todayISO(), v); renderModalStageBlocks(); } };
+  window.setPostBlockNa = function(ki, v) { var k = ki===0?&#x27;pd&#x27;:&#x27;pw&#x27;; if (modalPostBlocks[k]) { modalPostBlocks[k].na = Boolean(v); renderModalStageBlocks(); } };
+  window.setPostBlockPct = function(ki, v) {
+    var k = ki===0?&#x27;pd&#x27;:&#x27;pw&#x27;;
+    if (!modalPostBlocks[k]) return;
+    var p = Math.min(100, Math.max(0, Number(v) || 0));
+    modalPostBlocks[k].pct = p;
+    modalPostBlocks[k].done = p &gt;= 100;
+    renderModalStageBlocks();
+  };
   window.startStageBlockDrag = function(e, buildId, blockIdx) {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -12442,7 +12706,7 @@ function doPost(e) {
             &#x27;&lt;/button&gt;&#x27;
           ) : &#x27;—&#x27;) +
         &#x27;&lt;/td&gt;&#x27; +
-        &#x27;&lt;td&gt;&#x27; + renderTechTriggerHtml(b.id, &quot;mainTechs&quot;, (function(){ if(Array.isArray(b.subTechs)&amp;&amp;b.subTechs.length){ b.mainTechs = Array.isArray(b.mainTechs)?b.mainTechs:[]; b.subTechs.forEach(function(n){ if(b.mainTechs.indexOf(n)===-1) b.mainTechs.push(n); }); b.subTechs = []; } return b.mainTechs; })()) + &#x27;&lt;/td&gt;&#x27; +
+
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDate&quot;, b.orderDate, false) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;orderDue&quot;, b.orderDue, risk) + &#x27;&lt;/td&gt;&#x27; +
         &#x27;&lt;td&gt;&#x27; + renderDateInputHtml(b.id, &quot;esd&quot;, b.esd, false) + &#x27;&lt;/td&gt;&#x27; +
@@ -12806,15 +13070,14 @@ function doPost(e) {
     { idx: 7, key: 'stage', label: 'Stage', sortVal: function(b){ return Number(b.stage) || 0; }, textVal: function(b){ var s = STAGES.find(function(x){return x.id===b.stage;}); return s ? s.name : String(b.stage || ''); } },
     { idx: 8, key: 'subassy', label: 'Sub-Assy', sortVal: null, textVal: function(b){ return (b.subAssemblies||[]).map(function(s){return s.name;}).join(' '); } },
     { idx: 9, key: 'assembly', label: 'Assembly', sortVal: null, textVal: function(b){ return String(b.buildStatus || ''); } },
-    { idx: 10, key: 'assignedtechs', label: 'Assigned Tech(s)', sortVal: function(b){ return (b.mainTechs||[]).join(','); }, textVal: function(b){ return (b.mainTechs||[]).concat(b.subTechs||[]).join(' '); } },
-    { idx: 11, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
-    { idx: 12, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
-    { idx: 13, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
-    { idx: 14, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
-    { idx: 15, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
+    { idx: 10, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
+    { idx: 11, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
+    { idx: 12, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
+    { idx: 13, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
+    { idx: 14, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
   ];
-  var prowlColOrder = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_order_v2')||'null'); if(Array.isArray(r)&amp;&amp;r.length===15) return r; } catch(e){} return PROWL_COL_DEFS.map(function(c){return c.idx;}); })();
-  var prowlHiddenCols = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_hidden_v2')||'[]'); if(Array.isArray(r)) return r; } catch(e){} return []; })();
+  var prowlColOrder = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_order_v3')||'null'); if(Array.isArray(r)&amp;&amp;r.length===14) return r; } catch(e){} return PROWL_COL_DEFS.map(function(c){return c.idx;}); })();
+  var prowlHiddenCols = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_hidden_v3')||'[]'); if(Array.isArray(r)) return r; } catch(e){} return []; })();
   var prowlColWidths = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_widths_v1')||'{}'); if(r &amp;&amp; typeof r==='object') return r; } catch(e){} return {}; })();
   var prowlColFilters = {};
   var prowlShowColFilters = false;
@@ -12823,8 +13086,8 @@ function doPost(e) {
 
   function saveProwlColPrefs() {
     try {
-      localStorage.setItem('prowl_col_order_v2', JSON.stringify(prowlColOrder));
-      localStorage.setItem('prowl_col_hidden_v2', JSON.stringify(prowlHiddenCols));
+      localStorage.setItem('prowl_col_order_v3', JSON.stringify(prowlColOrder));
+      localStorage.setItem('prowl_col_hidden_v3', JSON.stringify(prowlHiddenCols));
       localStorage.setItem('prowl_col_widths_v1', JSON.stringify(prowlColWidths));
     } catch(e) {}
   }
@@ -12898,7 +13161,7 @@ function doPost(e) {
     if (!tbl || !tbl.tHead || !tbl.tHead.rows.length) return;
     var hdrRow = tbl.tHead.rows[0];
     var origThs = Array.from(hdrRow.cells);
-    if (origThs.length &gt;= 16) {
+    if (origThs.length &gt;= 15) {
       // Tag each th with its original column index once
       origThs.forEach(function(th, i) {
         if (!th.dataset.origCol) th.dataset.origCol = String(i);
@@ -12984,7 +13247,7 @@ function doPost(e) {
     if (tbody) {
       Array.from(tbody.rows).forEach(function(tr) {
         var tds = Array.from(tr.cells);
-        if (tds.length &lt; 16) return;
+        if (tds.length &lt; 15) return;
         tds.forEach(function(td, i){ if (!td.dataset.origCol) td.dataset.origCol = String(i); });
         var tdMap = {};
         Array.from(tr.cells).forEach(function(td){ tdMap[Number(td.dataset.origCol)] = td; });
@@ -13019,8 +13282,8 @@ function doPost(e) {
         var fth = document.createElement('th');
         var isHidden = origIdx !== 0 &amp;&amp; prowlHiddenCols.indexOf(origIdx) !== -1;
         fth.style.display = isHidden ? 'none' : '';
-        if (origIdx === 0 || origIdx === 15) {
-          fth.innerHTML = origIdx === 15 ? '&lt;button class=&quot;btn btn-xs&quot; style=&quot;font-size:10px;padding:1px 5px;&quot; onclick=&quot;prowlColFilters={};renderAll();&quot; title=&quot;Clear column filters&quot;&gt;✕&lt;/button&gt;' : '';
+        if (origIdx === 0 || origIdx === 14) {
+          fth.innerHTML = origIdx === 14 ? '&lt;button class=&quot;btn btn-xs&quot; style=&quot;font-size:10px;padding:1px 5px;&quot; onclick=&quot;prowlColFilters={};renderAll();&quot; title=&quot;Clear column filters&quot;&gt;✕&lt;/button&gt;' : '';
         } else {
           var inp = document.createElement('input');
           inp.type = 'text';
@@ -13503,6 +13766,7 @@ function doPost(e) {
 
     renderModalStageStepper();
     modalBlocks = b ? JSON.parse(JSON.stringify(ensureBuildBlocks(b))) : ensureBuildBlocks({ orderDate: todayISO(), type: &quot;RRFB&quot;, qty: 1, mainTechs: [] });
+    modalPostBlocks = b ? JSON.parse(JSON.stringify(ensurePostBlocks(b))) : { pd: { na: false, tech: &quot;&quot;, days: 1, start: modalBlocks[1].start, pct: 0, done: false }, pw: { na: false, tech: &quot;&quot;, days: 1, start: nextWorkdayISO(addWorkingSpanEndISO(modalBlocks[2].start, modalBlocks[2].days)), pct: 0, done: false } };
     renderModalStageBlocks();
     renderModalTechPills();
     renderModalSubAssyList();
@@ -13765,7 +14029,16 @@ function doPost(e) {
       qty: Math.max(1, Number(document.getElementById(&quot;fQty&quot;).value) || 1),
       stage: modalSelectedStage,
       subTechs: modalSubTechs.slice(),
-      mainTechs: modalMainTechs.slice(),
+      mainTechs: (function(){
+        var set = {};
+        (modalBlocks || []).forEach(function(bk){ if (bk &amp;&amp; bk.tech) set[bk.tech] = true; });
+        if (modalPostBlocks) {
+          if (modalPostBlocks.pd &amp;&amp; !modalPostBlocks.pd.na &amp;&amp; modalPostBlocks.pd.tech) set[modalPostBlocks.pd.tech] = true;
+          if (modalPostBlocks.pw &amp;&amp; !modalPostBlocks.pw.na &amp;&amp; modalPostBlocks.pw.tech) set[modalPostBlocks.pw.tech] = true;
+        }
+        var arr = Object.keys(set);
+        return arr.length ? arr : modalMainTechs.slice();
+      })(),
       orderDate: oDate,
       orderDue: oDue,
       esd: oEsd,
@@ -13773,7 +14046,8 @@ function doPost(e) {
       buildStatus: (document.getElementById(&quot;fBuildStatus&quot;) ? document.getElementById(&quot;fBuildStatus&quot;).value : &quot;In Progress&quot;),
       isPriority: Boolean(document.getElementById(&quot;fIsPriority&quot;) &amp;&amp; document.getElementById(&quot;fIsPriority&quot;).checked),
       includesInstall: Boolean(document.getElementById(&quot;fIncludesInstall&quot;) &amp;&amp; document.getElementById(&quot;fIncludesInstall&quot;).checked),
-      pct: calcBuildAutoPct({ type: document.getElementById(&quot;fType&quot;).value, subAssemblies: modalSubAssys }),
+      pct: calcBlocksTotalPct(modalBlocks, modalPostBlocks),
+      postBlocks: JSON.parse(JSON.stringify(modalPostBlocks)),
       hasMissingParts: document.getElementById(&quot;fHasMissing&quot;).checked,
       missingPartsDetail: document.getElementById(&quot;fHasMissing&quot;).checked ? document.getElementById(&quot;fMissingDetail&quot;).value.trim() : &quot;&quot;,
       missingPartsEta: (document.getElementById(&quot;fHasMissing&quot;).checked &amp;&amp; document.getElementById(&quot;fMissingEta&quot;)) ? document.getElementById(&quot;fMissingEta&quot;).value : &quot;&quot;,
@@ -14782,7 +15056,7 @@ function doPost(e) {
         '&lt;td&gt;' + escapeHtml(b.hasMissingParts ? ('MISSING: ' + b.missingPartsDetail) : (b.notes || '')) + '&lt;/td&gt;' +
       '&lt;/tr&gt;';
     }).join('');
-    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Assigned Tech(s)&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
+    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
     w.document.close();
   };
 
@@ -15042,7 +15316,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #024 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #027 • 2026-12-02</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15055,9 +15329,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 24;
+    window.DTX_BUILD_NUM = 27;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #024 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #027 • 2026-12-02';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
