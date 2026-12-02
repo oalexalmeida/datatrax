@@ -59,6 +59,7 @@
       body.printing-toolbox #tvToolboxPrintArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 0.25in 0.35in !important; background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
     }
     @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       @page { size: landscape; margin: 10mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
       header, footer, #dtxActiveUsersBar, #dtxUserJoinToast, #modulesDropdownMenu, #toastContainer, .no-print, button { display: none !important; }
@@ -217,7 +218,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #028</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #029</span>
               </span>
             </div>
 
@@ -8147,7 +8148,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const m = document.getElementById('tvToolboxModal');
         if (m) m.classList.add('hidden');
       };
-      const TOOLBOX_PRINT_CSS = `
+      const TOOLBOX_PRINT_CSS = `* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } 
         @page { size: letter portrait; margin: 0.32in 0.4in; }
         * { box-sizing: border-box; }
         html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; color: #000000 !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 9pt !important; line-height: 1.25 !important; zoom: 1 !important; }
@@ -15345,7 +15346,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #028 • 2026-12-02</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #029 • 2026-12-02</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15358,9 +15359,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 28;
+    window.DTX_BUILD_NUM = 29;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #028 • 2026-12-02';
+    window.DTX_BUILD_TAG = 'Build #029 • 2026-12-02';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
