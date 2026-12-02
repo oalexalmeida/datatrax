@@ -218,7 +218,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #033</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #035</span>
               </span>
             </div>
 
@@ -7630,6 +7630,15 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         if (!file) return;
         const st = document.getElementById('qiParseStatus');
         st.textContent = `Reading ${file.name}...`;
+        window._qiUploadedFilenameJobId = '';
+        const baseName = file.name.replace(/\.[^.]+$/, '').replace(/\s*\(\d+\)\s*$/, '').trim();
+        const fnMatch = baseName.match(/(EI[-\s]?\d{3,6})/i) || baseName.match(/^([A-Z0-9-]{3,16})/i);
+        if (fnMatch) {
+          const cleanId = fnMatch[1].toUpperCase().replace(/\s+/g, '').replace(/^EI(\d)/, 'EI-$1');
+          window._qiUploadedFilenameJobId = cleanId;
+          const jEl = document.getElementById('qiJobId');
+          if (jEl) jEl.value = cleanId;
+        }
         try {
           if (file.name.toLowerCase().endsWith('.pdf')) {
             if (!window.pdfjsLib) {
@@ -10534,6 +10543,19 @@ function doPost(e) {
     .left-pane, .right-pane { width: 100% !important; min-width: 100% !important; max-width: 100% !important; height: 340px !important; flex: none !important; }
     .splitter { display: none !important; }
   }
+
+  .prowl-ribbon-tabs { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 12px; background: #0f172a; color: #e2e8f0; border-bottom: 1px solid #334155; flex-wrap: wrap; }
+  .prowl-ribbon-left { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .prowl-rtab { background: transparent; color: #cbd5e1; border: none; border-bottom: 2px solid transparent; padding: 5px 11px; font-size: 11px; font-weight: 700; cursor: pointer; border-radius: 6px 6px 0 0; transition: all .15s; }
+  .prowl-rtab:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+  .prowl-rtab.active { background: #ffffff; color: #0f172a; border-bottom-color: #2563eb; }
+  .prowl-ribbon-body { background: #ffffff; border-bottom: 1px solid var(--border-strong); padding: 6px 14px; }
+  .prowl-ribbon-body.collapsed { display: none !important; }
+  .prowl-rpanel { display: none; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .prowl-rpanel.active { display: flex; }
+  .prowl-rpanel .kpi-bar { padding: 0 !important; border: none !important; background: transparent !important; width: 100%; }
+  .prowl-rpanel .kpi-card { padding: 4px 10px !important; }
+  .prowl-rpanel #techRosterStrip { padding: 0 !important; border: none !important; background: transparent !important; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -10541,31 +10563,94 @@ function doPost(e) {
   &lt;div id=&quot;errorBanner&quot; class=&quot;error-banner&quot;&gt;&lt;/div&gt;
 
   &lt;!-- Top Navigation --&gt;
-  &lt;header class=&quot;topbar&quot;&gt;
-    &lt;div class=&quot;brand&quot;&gt;
-      &lt;span class=&quot;brand-badge&quot;&gt;DATATRAX // PROWL&lt;/span&gt;
-      &lt;h1&gt;E&amp;amp;I Production Schedule &amp;amp; Sub-Assembly Gantt&lt;/h1&gt;
-      &lt;span id=&quot;storagePill&quot; class=&quot;storage-pill&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span id=&quot;storageText&quot;&gt;Initializing...&lt;/span&gt;&lt;/span&gt;
+    &lt;!-- MS Excel-Style Menu Ribbon --&gt;
+  &lt;div class=&quot;prowl-ribbon-tabs&quot;&gt;
+    &lt;div class=&quot;prowl-ribbon-left&quot;&gt;
+      &lt;span class=&quot;brand-badge&quot; style=&quot;margin-right:4px;font-size:10px;padding:2px 7px;&quot;&gt;PROWL&lt;/span&gt;
+      &lt;span id=&quot;storagePill&quot; class=&quot;storage-pill&quot; style=&quot;margin-right:8px;&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span id=&quot;storageText&quot;&gt;Ready&lt;/span&gt;&lt;/span&gt;
+      &lt;button type=&quot;button&quot; class=&quot;prowl-rtab active&quot; data-rtab=&quot;home&quot; onclick=&quot;setProwlRibbonTab(&#x27;home&#x27;)&quot;&gt;📊 Home&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;prowl-rtab&quot; data-rtab=&quot;filter&quot; onclick=&quot;setProwlRibbonTab(&#x27;filter&#x27;)&quot;&gt;🔍 Filter&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;prowl-rtab&quot; data-rtab=&quot;view&quot; onclick=&quot;setProwlRibbonTab(&#x27;view&#x27;)&quot;&gt;📅 View &amp;amp; Gantt&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;prowl-rtab&quot; data-rtab=&quot;team&quot; onclick=&quot;setProwlRibbonTab(&#x27;team&#x27;)&quot;&gt;👷 Team &amp;amp; Setup&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;prowl-rtab&quot; data-rtab=&quot;data&quot; onclick=&quot;setProwlRibbonTab(&#x27;data&#x27;)&quot;&gt;📁 Data &amp;amp; Print&lt;/button&gt;
     &lt;/div&gt;
-    &lt;div class=&quot;top-actions&quot;&gt;
-      &lt;button id=&quot;btnSyncNow&quot; class=&quot;btn btn-dark btn-sm&quot; style=&quot;display:none;&quot; onclick=&quot;syncFromAppsScript()&quot;&gt;↻ Sync Sheet&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; id=&quot;btnProwlUndo&quot; onclick=&quot;undoLastProwlAction()&quot; disabled title=&quot;Undo last change (Ctrl+Z)&quot;&gt;↩️ Undo&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openTechModal()&quot;&gt;👷 Techs&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openRatesModal()&quot;&gt;⚡ Product Rates&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openHolidayModal()&quot;&gt;🗓️ Holidays&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; id=&quot;btnAdvisor&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;🧠 Advisor &lt;span id=&quot;advisorCountBadge&quot; class=&quot;advisor-badge zero&quot;&gt;0&lt;/span&gt;&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;openReportsModal()&quot;&gt;📊 Reports&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;printProwlSchedule()&quot;&gt;🖨️ Print Schedule&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;exportCSV()&quot;&gt;⬇ Export CSV&lt;/button&gt;
-      &lt;button class=&quot;btn btn-dark btn-sm&quot; onclick=&quot;document.getElementById(&#x27;csvFileInput&#x27;).click()&quot;&gt;⬆ Import Salesforce / CSV&lt;/button&gt;
+    &lt;div style=&quot;display:flex;align-items:center;gap:6px;&quot;&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; id=&quot;btnProwlUndo&quot; onclick=&quot;undoLastProwlAction()&quot; disabled title=&quot;Undo last change (Ctrl+Z)&quot;&gt;↩️ Undo&lt;/button&gt;
+      &lt;button class=&quot;btn btn-primary btn-xs&quot; onclick=&quot;openBuildModal()&quot;&gt;+ New Build&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-dark btn-xs&quot; id=&quot;btnRibbonCollapse&quot; onclick=&quot;toggleProwlRibbonCollapse()&quot; title=&quot;Collapse / Expand Ribbon Bar&quot;&gt;▴&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;prowl-ribbon-body&quot; id=&quot;prowlRibbonBody&quot;&gt;
+    &lt;!-- TAB 1: HOME (KPI Summary) --&gt;
+    &lt;div class=&quot;prowl-rpanel active&quot; id=&quot;rpanel-home&quot;&gt;
+      &lt;section class=&quot;kpi-bar&quot; id=&quot;kpiBar&quot;&gt;&lt;/section&gt;
+    &lt;/div&gt;
+
+    &lt;!-- TAB 2: FILTER &amp; SEARCH --&gt;
+    &lt;div class=&quot;prowl-rpanel&quot; id=&quot;rpanel-filter&quot;&gt;
+      &lt;input type=&quot;text&quot; id=&quot;searchInput&quot; class=&quot;input&quot; placeholder=&quot;Search EI-####, customer, notes...&quot; style=&quot;width:190px&quot; oninput=&quot;renderAll()&quot; /&gt;
+      &lt;select id=&quot;filterTech&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;&lt;/select&gt;
+      &lt;select id=&quot;filterStage&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;&lt;/select&gt;
+      &lt;select id=&quot;filterType&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;&lt;/select&gt;
+      &lt;select id=&quot;filterBuildStatus&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;
+        &lt;option value=&quot;ALL&quot;&gt;All Statuses&lt;/option&gt;
+        &lt;option value=&quot;MA in progress&quot;&gt;MA in progress&lt;/option&gt;
+        &lt;option value=&quot;Sub in progress&quot;&gt;Sub in progress&lt;/option&gt;
+        &lt;option value=&quot;Queued&quot;&gt;Queued&lt;/option&gt;
+        &lt;option value=&quot;Ready for MA&quot;&gt;Ready for MA&lt;/option&gt;
+        &lt;option value=&quot;Complete&quot;&gt;Complete&lt;/option&gt;
+        &lt;option value=&quot;Waiting&quot;&gt;Waiting&lt;/option&gt;
+        &lt;option value=&quot;On Hold&quot;&gt;On Hold&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;filterPriority&quot; onchange=&quot;renderAll()&quot; /&gt; 🔥 Priority&lt;/label&gt;
+      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;filterInstall&quot; onchange=&quot;renderAll()&quot; /&gt; 🔧 Install&lt;/label&gt;
+      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;filterMissing&quot; onchange=&quot;renderAll()&quot; /&gt; Missing Parts&lt;/label&gt;
+      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;filterArchived&quot; onchange=&quot;renderAll()&quot; /&gt; 📦 Archived&lt;/label&gt;
+      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnColFilters&quot; onclick=&quot;toggleProwlColFilters()&quot; title=&quot;Show/hide per-column search filters&quot;&gt;🔍 Col Filters&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;!-- TAB 3: VIEW &amp; GANTT --&gt;
+    &lt;div class=&quot;prowl-rpanel&quot; id=&quot;rpanel-view&quot;&gt;
+      &lt;select id=&quot;colorMode&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;
+        &lt;option value=&quot;mainTech&quot;&gt;Color: Stage Tech&lt;/option&gt;
+        &lt;option value=&quot;stage&quot;&gt;Color: Production Stage&lt;/option&gt;
+        &lt;option value=&quot;type&quot;&gt;Color: Product Type&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;div class=&quot;zoom-box&quot;&gt;
+        &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;adjustZoom(-4)&quot; title=&quot;Zoom Out&quot;&gt;−&lt;/button&gt;
+        &lt;input type=&quot;range&quot; id=&quot;zoomSlider&quot; min=&quot;6&quot; max=&quot;64&quot; value=&quot;24&quot; oninput=&quot;setZoom(Number(this.value))&quot; /&gt;
+        &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;adjustZoom(4)&quot; title=&quot;Zoom In&quot;&gt;+&lt;/button&gt;
+        &lt;span id=&quot;zoomReadout&quot; class=&quot;zoom-readout&quot;&gt;24px/d&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(10)&quot;&gt;Month&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(24)&quot;&gt;Week&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(44)&quot;&gt;Day&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;fitTimeline()&quot;&gt;Fit All&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;scrollToToday()&quot;&gt;Today&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnIdleDays&quot; onclick=&quot;toggleIdleDays()&quot; title=&quot;Highlight working days where one or more techs have no scheduled builds&quot;&gt;⚡ Idle Tech Days&lt;/button&gt;
+      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnColManager&quot; onclick=&quot;openProwlColManager()&quot; title=&quot;Show, hide, reorder &amp; reset table columns&quot;&gt;⚙️ Columns&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;!-- TAB 4: TEAM &amp; SETUP --&gt;
+    &lt;div class=&quot;prowl-rpanel&quot; id=&quot;rpanel-team&quot;&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;openTechModal()&quot;&gt;👷 Techs&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;openRatesModal()&quot;&gt;⚡ Product Rates&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;openHolidayModal()&quot;&gt;🗓️ Holidays&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; id=&quot;btnAdvisor&quot; onclick=&quot;toggleAdvisorDrawer()&quot;&gt;🧠 Advisor &lt;span id=&quot;advisorCountBadge&quot; class=&quot;advisor-badge zero&quot;&gt;0&lt;/span&gt;&lt;/button&gt;
+      &lt;section id=&quot;techRosterStrip&quot; style=&quot;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;&quot;&gt;&lt;/section&gt;
+    &lt;/div&gt;
+
+    &lt;!-- TAB 5: DATA &amp; PRINT --&gt;
+    &lt;div class=&quot;prowl-rpanel&quot; id=&quot;rpanel-data&quot;&gt;
+      &lt;button id=&quot;btnSyncNow&quot; class=&quot;btn btn-dark btn-xs&quot; style=&quot;display:none;&quot; onclick=&quot;syncFromAppsScript()&quot;&gt;↻ Sync Sheet&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;openReportsModal()&quot;&gt;📊 Reports&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;printProwlSchedule()&quot;&gt;🖨️ Print Schedule&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;exportCSV()&quot;&gt;⬇ Export CSV&lt;/button&gt;
+      &lt;button class=&quot;btn btn-dark btn-xs&quot; onclick=&quot;document.getElementById(&#x27;csvFileInput&#x27;).click()&quot;&gt;⬆ Import Salesforce / CSV&lt;/button&gt;
       &lt;input type=&quot;file&quot; id=&quot;csvFileInput&quot; accept=&quot;.csv&quot; style=&quot;display:none&quot; onchange=&quot;importCSV(event)&quot; /&gt;
-
-      &lt;button class=&quot;btn btn-primary btn-sm&quot; onclick=&quot;openBuildModal()&quot;&gt;+ New Build&lt;/button&gt;
     &lt;/div&gt;
-  &lt;/header&gt;
-
-  &lt;!-- KPI Summary Strip --&gt;
-  &lt;section class=&quot;kpi-bar&quot; id=&quot;kpiBar&quot;&gt;&lt;/section&gt;
+  &lt;/div&gt;
 
   &lt;!-- Smart Advisor Monitoring Panel --&gt;
   &lt;section class=&quot;advisor-panel&quot; id=&quot;advisorPanel&quot;&gt;
@@ -10582,10 +10667,6 @@ function doPost(e) {
     &lt;/div&gt;
     &lt;div class=&quot;advisor-grid&quot; id=&quot;advisorGrid&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
-
-  &lt;!-- Filter &amp; Timeline Controls --&gt;
-  &lt;!-- Tech Status &amp; Daily Load Strip --&gt;
-  &lt;section id=&quot;techRosterStrip&quot; style=&quot;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:11px;&quot;&gt;&lt;/section&gt;
 
   &lt;!-- Bulk Actions Bar (shown when 1+ rows selected) --&gt;
   &lt;section id=&quot;bulkActionBar&quot; style=&quot;display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 16px;background:#eff6ff;border-bottom:1px solid #bfdbfe;font-size:12px;&quot;&gt;
@@ -10606,61 +10687,7 @@ function doPost(e) {
     &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;clearBulkSelection()&quot;&gt;Clear&lt;/button&gt;
   &lt;/section&gt;
 
-  &lt;section class=&quot;toolbar&quot;&gt;
-    &lt;div class=&quot;toolbar-group&quot;&gt;
-      &lt;input type=&quot;text&quot; id=&quot;searchInput&quot; class=&quot;input&quot; placeholder=&quot;Search EI-####, customer, notes...&quot; style=&quot;width:190px&quot; oninput=&quot;renderAll()&quot; /&gt;
-      &lt;select id=&quot;filterTech&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;&lt;/select&gt;
-      &lt;select id=&quot;filterStage&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;&lt;/select&gt;
-      &lt;select id=&quot;filterType&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;&lt;/select&gt;
-      &lt;select id=&quot;filterBuildStatus&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;
-        &lt;option value=&quot;ALL&quot;&gt;All Statuses&lt;/option&gt;
-        &lt;option value=&quot;MA in progress&quot;&gt;MA in progress&lt;/option&gt;
-        &lt;option value=&quot;Sub in progress&quot;&gt;Sub in progress&lt;/option&gt;
-        &lt;option value=&quot;Queued&quot;&gt;Queued&lt;/option&gt;
-        &lt;option value=&quot;Ready for MA&quot;&gt;Ready for MA&lt;/option&gt;
-        &lt;option value=&quot;Complete&quot;&gt;Complete&lt;/option&gt;
-        &lt;option value=&quot;Waiting&quot;&gt;Waiting&lt;/option&gt;
-        &lt;option value=&quot;On Hold&quot;&gt;On Hold&lt;/option&gt;
-      &lt;/select&gt;
-      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;
-        &lt;input type=&quot;checkbox&quot; id=&quot;filterPriority&quot; onchange=&quot;renderAll()&quot; /&gt; 🔥 Priority
-      &lt;/label&gt;
-      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;
-        &lt;input type=&quot;checkbox&quot; id=&quot;filterInstall&quot; onchange=&quot;renderAll()&quot; /&gt; 🔧 Install
-      &lt;/label&gt;
-      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;
-        &lt;input type=&quot;checkbox&quot; id=&quot;filterMissing&quot; onchange=&quot;renderAll()&quot; /&gt; Missing Parts
-      &lt;/label&gt;
-      &lt;label style=&quot;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;&quot;&gt;
-        &lt;input type=&quot;checkbox&quot; id=&quot;filterArchived&quot; onchange=&quot;renderAll()&quot; /&gt; 📦 Archived
-      &lt;/label&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;toolbar-group&quot;&gt;
-      &lt;select id=&quot;colorMode&quot; class=&quot;select&quot; onchange=&quot;renderAll()&quot;&gt;
-        &lt;option value=&quot;mainTech&quot;&gt;Color: Main Tech&lt;/option&gt;
-        &lt;option value=&quot;subTech&quot;&gt;Color: Sub-Assy Tech&lt;/option&gt;
-        &lt;option value=&quot;stage&quot;&gt;Color: Production Stage&lt;/option&gt;
-        &lt;option value=&quot;type&quot;&gt;Color: Product Type&lt;/option&gt;
-      &lt;/select&gt;
-      &lt;div class=&quot;zoom-box&quot;&gt;
-        &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;adjustZoom(-4)&quot; title=&quot;Zoom Out&quot;&gt;−&lt;/button&gt;
-        &lt;input type=&quot;range&quot; id=&quot;zoomSlider&quot; min=&quot;6&quot; max=&quot;64&quot; value=&quot;24&quot; oninput=&quot;setZoom(Number(this.value))&quot; /&gt;
-        &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;adjustZoom(4)&quot; title=&quot;Zoom In&quot;&gt;+&lt;/button&gt;
-        &lt;span id=&quot;zoomReadout&quot; class=&quot;zoom-readout&quot;&gt;24px/d&lt;/span&gt;
-      &lt;/div&gt;
-      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(10)&quot;&gt;Month&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(24)&quot;&gt;Week&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;setZoom(44)&quot;&gt;Day&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;fitTimeline()&quot;&gt;Fit All&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; onclick=&quot;scrollToToday()&quot;&gt;Today&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnIdleDays&quot; onclick=&quot;toggleIdleDays()&quot; title=&quot;Highlight working days where one or more techs have no scheduled builds&quot;&gt;⚡ Idle Tech Days&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnColFilters&quot; onclick=&quot;toggleProwlColFilters()&quot; title=&quot;Show/hide per-column search filters&quot;&gt;🔍 Col Filters&lt;/button&gt;
-      &lt;button class=&quot;btn btn-xs&quot; id=&quot;btnColManager&quot; onclick=&quot;openProwlColManager()&quot; title=&quot;Show, hide, reorder &amp; reset table columns&quot;&gt;⚙️ Columns&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/section&gt;
-
-  &lt;!-- 50/50 Resizable Split Workspace --&gt;
-  &lt;main class=&quot;workspace&quot; id=&quot;workspace&quot;&gt;
+&lt;main class=&quot;workspace&quot; id=&quot;workspace&quot;&gt;
     &lt;!-- Left Build Table --&gt;
     &lt;div class=&quot;left-pane&quot; id=&quot;leftPane&quot;&gt;
       &lt;div class=&quot;table-scroll&quot; id=&quot;tableScroll&quot;&gt;
@@ -12788,6 +12815,44 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
     }
   }
 
+
+  var activeRibbonTab = (function(){ try { return localStorage.getItem(&#x27;prowl_ribbon_tab_v1&#x27;) || &#x27;home&#x27;; } catch(e){ return &#x27;home&#x27;; } })();
+  var ribbonCollapsed = (function(){ try { return localStorage.getItem(&#x27;prowl_ribbon_collapsed_v1&#x27;) === &#x27;1&#x27;; } catch(e){ return false; } })();
+
+  window.setProwlRibbonTab = function(tabKey) {
+    if (activeRibbonTab === tabKey &amp;&amp; !ribbonCollapsed) {
+      // Clicking active tab again collapses ribbon body like MS Excel!
+      ribbonCollapsed = true;
+    } else {
+      activeRibbonTab = tabKey;
+      ribbonCollapsed = false;
+    }
+    try {
+      localStorage.setItem(&#x27;prowl_ribbon_tab_v1&#x27;, activeRibbonTab);
+      localStorage.setItem(&#x27;prowl_ribbon_collapsed_v1&#x27;, ribbonCollapsed ? &#x27;1&#x27; : &#x27;0&#x27;);
+    } catch(e) {}
+    applyProwlRibbonUI();
+  };
+
+  window.toggleProwlRibbonCollapse = function() {
+    ribbonCollapsed = !ribbonCollapsed;
+    try { localStorage.setItem(&#x27;prowl_ribbon_collapsed_v1&#x27;, ribbonCollapsed ? &#x27;1&#x27; : &#x27;0&#x27;); } catch(e) {}
+    applyProwlRibbonUI();
+  };
+
+  function applyProwlRibbonUI() {
+    var body = document.getElementById(&#x27;prowlRibbonBody&#x27;);
+    var cBtn = document.getElementById(&#x27;btnRibbonCollapse&#x27;);
+    if (body) body.classList.toggle(&#x27;collapsed&#x27;, ribbonCollapsed);
+    if (cBtn) cBtn.textContent = ribbonCollapsed ? &#x27;▾&#x27; : &#x27;▴&#x27;;
+    document.querySelectorAll(&#x27;.prowl-rtab&#x27;).forEach(function(btn) {
+      btn.classList.toggle(&#x27;active&#x27;, btn.getAttribute(&#x27;data-rtab&#x27;) === activeRibbonTab &amp;&amp; !ribbonCollapsed);
+    });
+    document.querySelectorAll(&#x27;.prowl-rpanel&#x27;).forEach(function(pnl) {
+      pnl.classList.toggle(&#x27;active&#x27;, pnl.id === &#x27;rpanel-&#x27; + activeRibbonTab);
+    });
+  }
+  setTimeout(applyProwlRibbonUI, 50);
   function renderAll() {
     var visible = getFilteredBuilds();
     // Apply per-column filters
@@ -14795,7 +14860,7 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #033 • 2026-12-02</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #035 • 2026-12-02</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14808,9 +14873,9 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 33;
+    window.DTX_BUILD_NUM = 35;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #033 • 2026-12-02';
+    window.DTX_BUILD_TAG = 'Build #035 • 2026-12-02';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
