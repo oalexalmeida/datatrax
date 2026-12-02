@@ -218,7 +218,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #030</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #033</span>
               </span>
             </div>
 
@@ -940,8 +940,9 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             <h3 class="text-lg font-extrabold text-white uppercase tracking-wider">🔨 This Week's Builds &amp; Active Work Orders</h3>
             <button id="tvJumpProwlBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">🎯 Edit in PROWL</button>
           </div>
+          <div id="tvMorningCheckIn" class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/80 flex flex-wrap items-center gap-1.5 text-xs"></div>
           <div id="tvTechFilterBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
-          <div id="tvWeekBuildsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+          <div id="tvWeekBuildsList" class="flex flex-col gap-2"></div>
         </div>
 
         <div class="space-y-4">
@@ -2001,6 +2002,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           <div><span class="text-slate-500 font-semibold">CUSTOMER:</span> <span id="woMetaCust" class="font-bold text-slate-900">City of Calgary</span></div>
           <div><span class="text-slate-500 font-semibold">PRODUCT MODEL:</span> <span id="woMetaModel" class="font-bold text-slate-900 font-mono">FP-RRFB-01-SOL-DS</span></div>
           <div><span class="text-slate-500 font-semibold">BUILD QTY:</span> <span id="woMetaQty" class="font-bold text-slate-900">2 Complete Systems</span></div>
+          <div><span class="text-slate-500 font-semibold">COLOR:</span> <span id="woMetaColor" class="font-bold text-slate-900">—</span></div>
+          <div><span class="text-slate-500 font-semibold">BATTERY:</span> <span id="woMetaBattery" class="font-bold text-slate-900">—</span></div>
+          <div><span class="text-slate-500 font-semibold">POST DRILLING:</span> <span id="woMetaPost" class="font-bold text-slate-900">—</span></div>
+          <div><span class="text-slate-500 font-semibold">QUOTE / OPTIONS:</span> <span id="woMetaOptions" class="font-bold text-slate-900">—</span></div>
         </div>
 
         <!-- Mandatory SOP Notice -->
@@ -2172,700 +2177,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     };
 
     // FOX CANADA E&I PRODUCTION JOBS & WORK ORDERS
-    const DEFAULT_JOBS = [
-      {
-        id: "EI-0497",
-        customer: "Town of Olds",
-        model: "R3-02Y",
-        modelName: "Solar Powered RRFB Dual Lightbar (50W, Yellow, F24091 + F22271)",
-        qty: "2 Dual Systems (4 Lightbars)",
-        quoteRef: "00033884",
-        supervisor: "Alex Almeida",
-        dueDate: "Jan 12, 2027",
-        workOrders: [
-          {
-            code: "EI-0497-SP",
-            stage: "Solar Panel Prep (SP)",
-            type: "Sub-Assembly",
-            tech: "Alex Morgan",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "2x 50W Solar Panel (SP50M-36) frame inspection & deburring",
-              "64 Aluminum Pop Rivets (AD64ABS) installed on Left & Right Backing Plates",
-              "Slip fitter (FLM-SF) mounting bracket & 60° tilt angle verified",
-              "MLX Connector & 18GA 4-Cond cable (2181-601804-DS-ND) continuity check"
-            ]
-          },
-          {
-            code: "EI-0497-LB",
-            stage: "Lightbar Assembly (LB)",
-            type: "Sub-Assembly",
-            tech: "Elena Rodriguez",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1],
-            checkpoints: [
-              "4x RRFB Lightbar Bodies (F22147) & Access Plates prepped (Dual x 2 systems)",
-              "8x Ningbo Warning Lights (7025-18) & 4x Side Marker LEDs (Single Indicator, AB)",
-              "4x Drilled & 4x Undrilled Endcaps (RC_1030_DR / RC_1030) installed",
-              "4x 4-Way DT Male Connectors (1734-1010-ND) terminated & bench flash tested"
-            ]
-          },
-          {
-            code: "EI-0497-ENC",
-            stage: "Enclosure Prep (ENC)",
-            type: "Sub-Assembly",
-            tech: "Jordan Smith",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2],
-            checkpoints: [
-              "2x REV3-50W Enclosures (F24091) fitted with Top Bulb Weather Seal (8948838)",
-              "OEM Grade Foam Tape (9009226) & 7x Cable Tie Mounts (HS252502) per unit",
-              "BlueSolar (SCC010015050R) & Barley V2 Controller mounted on plate",
-              "Yellow spec sticker (LBL-1024) & external serial placard exact match check"
-            ]
-          },
-          {
-            code: "EI-0497-CA",
-            stage: "Cable Kit Fabrication (CA)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "18GA 2-Cond & 4-Cond harnesses cut to standard mast length",
-              "DT 2-Way, 3-Way & 4-Way Receptacles/Plugs crimped with 20-16GA terminals",
-              "2x Optocoupler (302026-Optp) & 2x SE-2181-P29 Yellow Push Button leads prepped",
-              "Pin-to-pin continuity & 4.5A Strap Fuse (5923-0ZSC0450FF1E-ND) verified"
-            ]
-          },
-          {
-            code: "EI-0497-MA",
-            stage: "Main Assembly (MA)",
-            type: "Main Assembly",
-            isMainAssembly: true,
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: SP, LB, ENC, CA must be completed",
-            status: "Blocked",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "SUB-ASSEMBLY RECEIPT CHECK: Verified receipt of SP, LB, ENC, and CA",
-              "2x D12180D 18Ahr AGM Batteries (-40C) installed & connected last",
-              "External Antenna (ANT-2.4-WRT-MON-SMA-ND) & Whip installed (1/2\" wrench)",
-              "F22271 Square-to-Round Adapters & Slip Fitters mounted (60° tilt)",
-              "Settings: [ ] Default RRFB WW+S flash pattern & Optocoupler sync verified"
-            ]
-          },
-          {
-            code: "EI-0497-PA",
-            stage: "Packaging & Crating (PA)",
-            type: "Packaging",
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: MA must be completed (PD/PW N/A — No Posts Ordered)",
-            status: "Not Started",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "2x System Boxes (S-18168) & 4x Lightbar Boxes (S-4472) with #80 Instapack",
-              "2x F22271 Adapters, 2x SE-2181-P29 Push Buttons & Telespar Bolts packed",
-              "Supervisor QC2 Intake sign-off & Prepaid & Add label",
-              "Ship to Town of Olds, 3501 70 Avenue, Olds AB T4H 1L7"
-            ]
-          }
-        ]
-      },
-      {
-        id: "EI-0496",
-        customer: "Western Forest Products (Nanaimo, BC)",
-        model: "R3-02Y",
-        modelName: "Solar Powered RRFB Dual Lightbar (50W, Yellow, 24Ah LT, 2-3/8\" Round)",
-        qty: "2 Dual Systems (4 Lightbars)",
-        quoteRef: "00033729",
-        supervisor: "Alex Almeida",
-        dueDate: "Jan 11, 2027",
-        workOrders: [
-          {
-            code: "EI-0496-SP",
-            stage: "Solar Panel Prep (SP)",
-            type: "Sub-Assembly",
-            tech: "Alex Morgan",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "2x 50W Solar Panel (SP50M-36) frame inspection & deburring",
-              "64 Aluminum Pop Rivets (AD64ABS) installed on Left & Right Backing Plates",
-              "Slip fitter (FLM-SF) mounting bracket & 60° tilt angle verified",
-              "MLX Connector & 18GA 4-Cond cable (2181-601804-DS-ND) continuity check"
-            ]
-          },
-          {
-            code: "EI-0496-LB",
-            stage: "Lightbar Assembly (LB)",
-            type: "Sub-Assembly",
-            tech: "Elena Rodriguez",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1],
-            checkpoints: [
-              "4x RRFB Lightbar Bodies (F22147) & Access Plates prepped (Dual x 2 systems)",
-              "8x Ningbo Warning Lights (7025-18) & 4x Side Marker LEDs (Single Indicator, BC)",
-              "4x Drilled & 4x Undrilled Endcaps (RC_1030_DR / RC_1030) installed",
-              "4x 4-Way DT Male Connectors (1734-1010-ND) terminated & bench flash tested"
-            ]
-          },
-          {
-            code: "EI-0496-ENC",
-            stage: "Enclosure Prep (ENC)",
-            type: "Sub-Assembly",
-            tech: "Jordan Smith",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2],
-            checkpoints: [
-              "2x REV3-50W Enclosures (F24091) fitted with Top Bulb Weather Seal (8948838)",
-              "OEM Grade Foam Tape (9009226) & 7x Cable Tie Mounts (HS252502) per unit",
-              "BlueSolar (SCC010015050R) & Barley V2 Controller mounted on plate",
-              "Yellow spec sticker (LBL-1024) & external serial placard exact match check"
-            ]
-          },
-          {
-            code: "EI-0496-CA",
-            stage: "Cable Kit Fabrication (CA)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "18GA 2-Cond & 4-Cond harnesses cut for 10' Round SS40 posts",
-              "DT 2-Way, 3-Way & 4-Way Receptacles/Plugs crimped with 20-16GA terminals",
-              "2x Optocoupler (302026-Optp) & 2x SE-2181-P29 Yellow Push Button leads prepped",
-              "Pin-to-pin continuity & 4.5A Strap Fuse (5923-0ZSC0450FF1E-ND) verified"
-            ]
-          },
-          {
-            code: "EI-0496-MA",
-            stage: "Main Assembly (MA)",
-            type: "Main Assembly",
-            isMainAssembly: true,
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: SP, LB, ENC, CA must be completed",
-            status: "Blocked",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "SUB-ASSEMBLY RECEIPT CHECK: Verified receipt of SP, LB, ENC, and CA",
-              "2x D12240D 24Ahr Heavy Duty LT Batteries installed & connected last",
-              "External Antenna (ANT-2.4-WRT-MON-SMA-ND) & Whip installed (1/2\" wrench)",
-              "Standard 2-3/8\" Slip Fitters mounted (60° tilt, no adapter needed)",
-              "Settings: [ ] Default RRFB WW+S flash pattern & Optocoupler sync verified"
-            ]
-          },
-          {
-            code: "EI-0496-PA",
-            stage: "Packaging & Crating (PA)",
-            type: "Packaging",
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: MA must be completed (PD/PW N/A — Not Ordered)",
-            status: "Not Started",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "2x System Boxes (S-18168) & 4x Lightbar Boxes (S-4472) with #80 Instapack",
-              "2x RA4L/2x RA4R, 8x HS-238-AM-ZP, ID21L/R & 2x DAB-32-GC-SS-BG packed",
-              "2x RP2- 2-3/8\"x10' SS40 posts, 2x Bases, 2x BC3-MED-MED & 8x WED58.412 packed",
-              "Ship Prepaid & Add to Western Forest Products, 500 Duke Point HWY, Nanaimo BC"
-            ]
-          }
-        ]
-      },
-      {
-        id: "EI-0495",
-        customer: "Municipality of Lorne No. 144 (Notre Dame Town Shop)",
-        model: "R3-02Y",
-        modelName: "Solar Powered RRFB Dual Lightbar (50W, Yellow, 2-3/8\" Round Pre-Wired)",
-        qty: "2 Dual Systems (4 Lightbars)",
-        quoteRef: "00032115",
-        supervisor: "Alex Almeida",
-        dueDate: "Jan 08, 2027",
-        workOrders: [
-          {
-            code: "EI-0495-SP",
-            stage: "Solar Panel Prep (SP)",
-            type: "Sub-Assembly",
-            tech: "Alex Morgan",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "2x 50W Solar Panel (SP50M-36) frame inspection & deburring",
-              "64 Aluminum Pop Rivets (AD64ABS) installed on Left & Right Backing Plates",
-              "Slip fitter (FLM-SF) mounting bracket & 60° tilt angle verified",
-              "MLX Connector & 18GA 4-Cond cable (2181-601804-DS-ND) continuity check"
-            ]
-          },
-          {
-            code: "EI-0495-LB",
-            stage: "Lightbar Assembly (LB)",
-            type: "Sub-Assembly",
-            tech: "Elena Rodriguez",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1],
-            checkpoints: [
-              "4x RRFB Lightbar Bodies (F22147) & Access Plates prepped (Dual x 2 systems)",
-              "8x Ningbo Warning Lights (7025-18) & 4x Side Marker LEDs (Single Indicator, MB)",
-              "4x Drilled & 4x Undrilled Endcaps (RC_1030_DR / RC_1030) installed",
-              "4x 4-Way DT Male Connectors (1734-1010-ND) terminated & bench flash tested"
-            ]
-          },
-          {
-            code: "EI-0495-ENC",
-            stage: "Enclosure Prep (ENC)",
-            type: "Sub-Assembly",
-            tech: "Jordan Smith",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2],
-            checkpoints: [
-              "2x REV3-50W Enclosures (F24091) fitted with Top Bulb Weather Seal (8948838)",
-              "OEM Grade Foam Tape (9009226) & 7x Cable Tie Mounts (HS252502) per unit",
-              "BlueSolar (SCC010015050R) & Barley V2 Controller mounted on plate",
-              "Yellow spec sticker (LBL-1024) & external serial placard exact match check"
-            ]
-          },
-          {
-            code: "EI-0495-CA",
-            stage: "Cable Kit Fabrication (CA)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "18GA 2-Cond & 4-Cond harnesses cut for 10' Round SS40 pre-wired posts",
-              "DT 2-Way, 3-Way & 4-Way Receptacles/Plugs crimped with 20-16GA terminals",
-              "2x Optocoupler (302026-Optp) & 2x SE-2181-P29 Yellow Push Button leads prepped",
-              "Pin-to-pin continuity & 4.5A Strap Fuse (5923-0ZSC0450FF1E-ND) verified"
-            ]
-          },
-          {
-            code: "EI-0495-PD",
-            stage: "Post Drilling (PD)",
-            type: "Sub-Assembly",
-            tech: "David Kim",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1],
-            checkpoints: [
-              "2x 2-3/8\" x 10' Round Post SS40 inspected for straightness",
-              "Post drilling heights verified against Pre-Drilled Round Post spec",
-              "BC3-MED-MED Breakaway & DAB-32-GC-SS-BG bracket clearances verified",
-              "Drilled holes deburred & fitted with protective rubber grommets"
-            ]
-          },
-          {
-            code: "EI-0495-MA",
-            stage: "Main Assembly (MA)",
-            type: "Main Assembly",
-            isMainAssembly: true,
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: SP, LB, ENC, CA must be completed",
-            status: "Blocked",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "SUB-ASSEMBLY RECEIPT CHECK: Verified receipt of SP, LB, ENC, and CA",
-              "2x D12180D 18Ahr AGM Batteries (-40C) installed & connected last",
-              "External Antenna (ANT-2.4-WRT-MON-SMA-ND) & Whip installed (1/2\" wrench)",
-              "Standard 2-3/8\" Slip Fitters mounted (60° tilt, no adapter needed)",
-              "Settings: [ ] Default RRFB WW+S flash pattern & Optocoupler sync verified"
-            ]
-          },
-          {
-            code: "EI-0495-PW",
-            stage: "Post Wiring (PW)",
-            type: "Assembly",
-            tech: "David Kim",
-            prereq: "MANDATORY: PD and MA must be completed",
-            status: "Not Started",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "Internal harness pulled through 2-3/8\" x 10' Round SS40 posts",
-              "2x SE-2181-P29 Push Buttons wired; silicone applied at push button base hole",
-              "Continuity test & QC1 sign-off; connectors kept inside post for transport"
-            ]
-          },
-          {
-            code: "EI-0495-PA",
-            stage: "Packaging & Crating (PA)",
-            type: "Packaging",
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: MA and PW must be completed",
-            status: "Not Started",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "2x System Boxes (S-18168) & 4x Lightbar Boxes (S-4472) with #80 Instapack",
-              "ID21L/R signs, 2x DAB-32-GC-SS-BG hardware, 2x Ground Anchors & 2x BC3-MED-MED packed",
-              "Supervisor QC2 Intake sign-off & CANOE Prepaid & Add label",
-              "Ship to Notre Dame Town Shop, 55 Rogers St, Notre-Dame-de-Lourdes, MB R0G 1M0"
-            ]
-          }
-        ]
-      },
-      {
-        id: "EI-42398",
-        customer: "Wilco Contractors Northwest Inc.",
-        model: "R3-02Y",
-        modelName: "Solar Powered RRFB Dual Lightbar (50W, Yellow, 2\" Telespar)",
-        qty: "2 Dual Systems (4 Lightbars)",
-        quoteRef: "00033947",
-        supervisor: "Alex Almeida",
-        dueDate: "Dec 14, 2026",
-        workOrders: [
-          {
-            code: "EI-42398-SP",
-            stage: "Solar Panel Prep (SP)",
-            type: "Sub-Assembly",
-            tech: "Alex Morgan",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "50W Solar Panel (SP50M-36) frame inspection & deburring (Qty: 2)",
-              "64 Aluminum Pop Rivets (AD64ABS) installed on Left & Right Backing Plates",
-              "Slip fitter (FLM-SF) mounting bracket & 60° tilt angle verified",
-              "MLX Connector & 18GA 4-Cond cable (2181-601804-DS-ND) continuity check"
-            ]
-          },
-          {
-            code: "EI-42398-LB",
-            stage: "Lightbar Assembly (LB)",
-            type: "Sub-Assembly",
-            tech: "Elena Rodriguez",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1],
-            checkpoints: [
-              "4x RRFB Lightbar Bodies (F22147) & Access Plates prepped (Dual x 2 systems)",
-              "8x Ningbo Warning Lights (7025-18) & 4x Side Marker LEDs (Single Indicator, AB)",
-              "4x Drilled & 4x Undrilled Endcaps (RC_1030_DR / RC_1030) installed",
-              "4x 4-Way DT Male Connectors (1734-1010-ND) terminated & bench flash tested"
-            ]
-          },
-          {
-            code: "EI-42398-ENC",
-            stage: "Enclosure Prep (ENC)",
-            type: "Sub-Assembly",
-            tech: "Jordan Smith",
-            prereq: "None (Upstream Parallel)",
-            status: "In Progress",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2],
-            checkpoints: [
-              "2x REV3-50W Enclosures (F24091) fitted with Top Bulb Weather Seal (8948838)",
-              "OEM Grade Foam Tape (9009226) & 4x Cable Tie Mounts (HS252502) per unit",
-              "BlueSolar (SCC010015050R) & Barley V2 Controller mounted on plate",
-              "Yellow spec sticker (LBL-1024) & external serial placard exact match check"
-            ]
-          },
-          {
-            code: "EI-42398-CA",
-            stage: "Cable Kit Fabrication (CA)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            completedCheckpoints: [0, 1, 2, 3],
-            checkpoints: [
-              "18GA 2-Cond (2FL-1802O) & 4-Cond (2FL-1804O) harnesses cut for 10FT Telespar",
-              "DT 2-Way, 3-Way & 4-Way Receptacles/Plugs crimped with 20-16GA terminals",
-              "2x Optocoupler (302026-Optp) & 2x SE-2181-P29 Yellow Push Button leads prepped",
-              "Pin-to-pin continuity & 4.5A Strap Fuse (5923-0ZSC0450FF1E-ND) verified"
-            ]
-          },
-          {
-            code: "EI-42398-MA",
-            stage: "Main Assembly (MA)",
-            type: "Main Assembly",
-            isMainAssembly: true,
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: SP, LB, ENC, CA must be completed",
-            status: "Blocked",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "SUB-ASSEMBLY RECEIPT CHECK: Verified receipt of SP, LB, ENC, and CA",
-              "2x D12180D 18Ahr AGM Batteries (-40C) installed & connected last",
-              "External Antenna (ANT-2.4-WRT-MON-SMA-ND) & Whip installed (1/2\" wrench)",
-              "F22271 Square-to-Round Adapters & Slip Fitters mounted (60° tilt)",
-              "Settings: [ ] Default RRFB WW+S flash pattern & Optocoupler sync verified"
-            ]
-          },
-          {
-            code: "EI-42398-PA",
-            stage: "Packaging & Crating (PA)",
-            type: "Packaging",
-            tech: "Sam Taylor",
-            prereq: "MANDATORY: MA must be completed (PW N/A — Not Pre-Wired)",
-            status: "Not Started",
-            prereqMet: false,
-            completedCheckpoints: [],
-            checkpoints: [
-              "2x System Boxes (S-18168) & 4x Lightbar Boxes (S-4472) with #80 Instapack",
-              "2x SPB-S200GA6-8X8 Sign Post Bases (8\"x8\") & 8x WED12.414 Wedge Anchors packed",
-              "Manuals (MAN-RRFB), Notices & Supervisor QC2 Intake sign-off",
-              "Ship Prepaid & Add to Wilco Contractors (14420 154 Ave NW, Edmonton, AB)"
-            ]
-          }
-        ]
-      },
-      {
-        id: "EI-4082",
-        customer: "City of Calgary Transportation",
-        model: "100-2111",
-        modelName: "Paired RRFB Solar Crosswalk System",
-        qty: "2 Paired Mast Assemblies",
-        quoteRef: "FQ-2026-891",
-        supervisor: "Sarah Jenkins",
-        dueDate: "Nov 18, 2026",
-        workOrders: [
-          {
-            code: "EI-4082-SP",
-            stage: "Solar Panel Prep (SP)",
-            type: "Sub-Assembly",
-            tech: "Alex Morgan",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "55W monocrystalline solar panel frame inspection & deburring",
-              "1/4-inch structural blind rivets installed with consistent head seating",
-              "Mounting bracket pivot clearance check (60° tilt angle verified)",
-              "Junction box seal verified & MC4 leads protected from strain",
-              "Serial label affixed & recorded on traveler log"
-            ]
-          },
-          {
-            code: "EI-4082-LB",
-            stage: "Lightbar Assembly (LB)",
-            type: "Sub-Assembly",
-            tech: "Elena Rodriguez",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "Billet aluminum pivot mount clamp torque check (3/8-inch grade 316 hardware)",
-              "Dual Class 1 amber optical LED modules seated & silicone gasketed",
-              "#10-24 x 1/2-inch security pin-in-Torx faceplate screws fastened flush",
-              "IP67 molded M12 4-pin quick-connect harness continuity check",
-              "Optical bench flash pattern verification (MUTCD WW+S cadence)"
-            ]
-          },
-          {
-            code: "EI-4082-ENC",
-            stage: "Enclosure Prep (ENC)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "Top bulb weather seal installation & rolling perimeter seal check",
-              "Scribe/punch lip tape and OEM Grade Foam Tape placement verification",
-              "All 7 adhesive square cable tie mount anchors securely adhered",
-              "Internal yellow solar enclosure specification placard installed",
-              "'CONNECT LAST' warning sticker affixed directly above solar connection point",
-              "External small serial sticker matches internal yellow sticker EXACTLY",
-              "BOUNDARY CHECK: External antenna is NOT installed in ENC (deferred to MA)"
-            ]
-          },
-          {
-            code: "EI-4082-CA",
-            stage: "Cable Kit Fabrication (CA)",
-            type: "Sub-Assembly",
-            tech: "David Kim",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "Fabricate dual wiring harness kits (x2 paired sets for crosswalk poles)",
-              "14/2 outdoor UV-rated tray cable cut to length with heat-shrink ends",
-              "Gold-plated terminal pins crimped with calibrated ratchet tool",
-              "High-pot insulation testing & pin-to-pin continuity verified",
-              "Protective corrugated loom conduit and nylon braided sleeving applied"
-            ]
-          },
-          {
-            code: "EI-4082-PD",
-            stage: "Post Drilling (PD)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "2-inch Telespar square tube post alignment in precision drill fixture",
-              "Cabinet mounting hole deburred and cold-galv corrosion spray applied",
-              "Pushbutton station wiring feed-through hole chamfered with rubber grommet",
-              "Slip fitter tenon pin holes checked with go/no-go gauge"
-            ]
-          },
-          {
-            code: "EI-4082-MA",
-            stage: "Main Assembly (MA)",
-            type: "Main Assembly",
-            tech: "Alex Morgan",
-            prereq: "SP + LB + ENC + CA (MANDATORY)",
-            status: "In Progress",
-            prereqMet: true,
-            isMainAssembly: true,
-            subAssemblyRoutingCheck: [
-              { sub: "SP (Solar Panel)", wo: "EI-4082-SP", received: true, verifiedBy: "AM" },
-              { sub: "LB (Lightbars)", wo: "EI-4082-LB", received: true, verifiedBy: "AM" },
-              { sub: "ENC (Enclosure)", wo: "EI-4082-ENC", received: true, verifiedBy: "AM" },
-              { sub: "CA (Cable Kits)", wo: "EI-4082-CA", received: true, verifiedBy: "AM" }
-            ],
-            checkpoints: [
-              "Sub-Assembly Routing Check: verify receipt of SP, LB, ENC, and CA",
-              "External antenna installation: remove backing, hand-screw into hole, torque with 1/2-inch wrench",
-              "Slip fitter mounting: 5/16-inch grade 316 hex bolts torqued to 15 ft-lbs, 60° tilt confirmed",
-              "Smart flasher controller mounted on DIN rail & wire harness terminated to terminal blocks",
-              "Optocoupler interface check & 900MHz wireless synchronization test with paired unit",
-              "RRFB flash settings verified: [ ] Default (WW+S 50ms pulse / 30s activation)",
-              "Audible pushbutton locate tone & trigger response confirmed under 12V test load"
-            ]
-          },
-          {
-            code: "EI-4082-PW",
-            stage: "Post Wiring (PW)",
-            type: "Sub-Assembly",
-            tech: "David Kim",
-            prereq: "PD + MA (MANDATORY)",
-            status: "Pending",
-            prereqMet: false,
-            checkpoints: [
-              "Post Wiring Routing Check: verify receipt of PD (Drilled Post) and completed MA",
-              "Internal mast cable fish-tape pull with zero cable sheath abrasion",
-              "Pushbutton terminal connection & strain-relief zip tie anchors tightened",
-              "Breakaway post base wiring quick-disconnect plug test"
-            ]
-          },
-          {
-            code: "EI-4082-PA",
-            stage: "Packaging Work Order (PA)",
-            type: "Final Packaging",
-            tech: "Elena Rodriguez",
-            prereq: "MA + PW (MANDATORY)",
-            status: "Pending",
-            prereqMet: false,
-            checkpoints: [
-              "Packaging Routing Check: verify final QC approval of completed MA and PW",
-              "W11-2 and W16-7P Diamond Grade signs foam-wrapped & boxed with edge protectors",
-              "Hardware mounting packs sealed: 3/8-inch bolts, nyloc nuts, flat washers, Torx driver bit",
-              "Keys taped inside enclosure door & warranty test certificate inserted in document pouch",
-              "Heavy-duty pallet strapped with polyester strapping & weather stretch-wrap applied",
-              "Lead Assembler sign-off & Supervisor QC2 Intake / Receiving approval stamped"
-            ]
-          }
-        ]
-      },
-      {
-        id: "EI-4085",
-        customer: "Alberta Infrastructure (Highway 3)",
-        model: "101-1122",
-        modelName: "15-Inch Radar Speed Feedback Sign",
-        qty: "1 Highway System",
-        quoteRef: "FQ-2026-904",
-        supervisor: "Sarah Jenkins",
-        dueDate: "Nov 22, 2026",
-        workOrders: [
-          {
-            code: "EI-4085-SP",
-            stage: "Solar Panel Prep (SP)",
-            type: "Sub-Assembly",
-            tech: "Alex Morgan",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "55W solar panel frame deburred & 60° seasonal tilt bracket fastened",
-              "MC4 junction leads strain relieved"
-            ]
-          },
-          {
-            code: "EI-4085-ENC",
-            stage: "Enclosure Prep (ENC)",
-            type: "Sub-Assembly",
-            tech: "Marcus Chen",
-            prereq: "None (Upstream Parallel)",
-            status: "Completed",
-            prereqMet: true,
-            checkpoints: [
-              "Weather seal bulb, foam tape, internal spec sticker & 7 cable tie mounts verified",
-              "Serial numbers match internal and external placards"
-            ]
-          },
-          {
-            code: "EI-4085-MA",
-            stage: "Main Assembly (MA)",
-            type: "Main Assembly",
-            tech: "Alex Morgan",
-            prereq: "SP + ENC (MANDATORY)",
-            status: "In Progress",
-            prereqMet: true,
-            isMainAssembly: true,
-            subAssemblyRoutingCheck: [
-              { sub: "SP (Solar Panel)", wo: "EI-4085-SP", received: true, verifiedBy: "AM" },
-              { sub: "ENC (Enclosure)", wo: "EI-4085-ENC", received: true, verifiedBy: "AM" }
-            ],
-            checkpoints: [
-              "15-inch amber LED digit display core & 24GHz Doppler radar antenna aligned",
-              "External antenna torqued with 1/2-inch wrench",
-              "Speed detection calibration test at 30 km/h, 50km/h, and 80km/h test targets"
-            ]
-          },
-          {
-            code: "EI-4085-PA",
-            stage: "Packaging Work Order (PA)",
-            type: "Final Packaging",
-            tech: "Elena Rodriguez",
-            prereq: "MA (MANDATORY)",
-            status: "Pending",
-            prereqMet: false,
-            checkpoints: [
-              "YOUR SPEED sign face protected with film & wooden shipping crate secured"
-            ]
-          }
-        ]
-      }
-    ];
+    const DEFAULT_JOBS = [];
 
-    // TIMESHEET EMPLOYEES & DATA (PRESERVED)
     const DEFAULT_EMPLOYEES = [
       { id: "EMP-1001", name: "Alex Morgan", pin: "100-2111", dept: "Warehouse & Logistics", role: "Inventory Lead", rate: 24.50, supervisor: "Sarah Jenkins", status: "working", lastPunch: "08:00 AM", musterStatus: "safe", avatarBg: "bg-blue-600" },
       { id: "EMP-1002", name: "Marcus Chen", pin: "101-1122", dept: "Production", role: "CNC Machinist", rate: 26.00, supervisor: "Sarah Jenkins", status: "clocked_out", lastPunch: "Yesterday 04:30 PM", musterStatus: "off_shift", avatarBg: "bg-emerald-600" },
@@ -2959,18 +2272,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           try { localStorage.setItem('fox_ei_boms_v1', JSON.stringify(boms)); } catch (e) {}
         }
         jobs = j ? JSON.parse(j) : JSON.parse(JSON.stringify(DEFAULT_JOBS));
-        if (!jobs.some(j => j.id === "EI-0497")) {
-          jobs.unshift(JSON.parse(JSON.stringify(DEFAULT_JOBS[0])));
-        }
-        if (!jobs.some(j => j.id === "EI-0496")) {
-          jobs.unshift(JSON.parse(JSON.stringify(DEFAULT_JOBS[0])));
-        }
-        if (!jobs.some(j => j.id === "EI-0495")) {
-          jobs.unshift(JSON.parse(JSON.stringify(DEFAULT_JOBS[0])));
-        }
-        if (!jobs.some(j => j.id === "EI-42398")) {
-          jobs.unshift(JSON.parse(JSON.stringify(DEFAULT_JOBS[0])));
-        }
+
         employees = e ? JSON.parse(e) : JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
         timesheets = t ? JSON.parse(t) : JSON.parse(JSON.stringify(DEFAULT_TIMESHEETS));
         activityLogs = l ? JSON.parse(l) : JSON.parse(JSON.stringify(DEFAULT_LOGS));
@@ -3359,6 +2661,21 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       document.getElementById('woMetaCust').textContent = resolvedCustomer;
       document.getElementById('woMetaModel').textContent = resolvedModel;
       document.getElementById('woMetaQty').textContent = (job.qty != null && job.qty !== '') ? job.qty : '1';
+      const pbRef = (typeof window.getLiveProwlBuilds === 'function') ? (window.getLiveProwlBuilds() || []).find(x => x.id === job.id || x.buildCode === job.id) : null;
+      const specBlob = `${job.product || ''} ${job.model || ''} ${job.notes || ''} ${(pbRef && pbRef.notes) || ''} ${(pbRef && pbRef.type) || ''}`;
+      const resolvedColor = job.color || (/black/i.test(specBlob) ? 'Black' : (/yellow/i.test(specBlob) ? 'Yellow' : 'Standard (Yellow)'));
+      const resolvedBat = job.battery || (/100|50|lifepo4/i.test(specBlob) ? '100Ah LiFePO4' : (/24|heavy/i.test(specBlob) ? '24Ah Heavy Duty' : '18Ah AGM'));
+      const hasPdWo = Array.isArray(job.workOrders) && job.workOrders.some(w => w.code && w.code.endsWith('-PD'));
+      const resolvedPost = hasPdWo ? (job.postSpec || 'Required — See PD Checkpoints') : 'N/A (No Post Drilling)';
+      const optBits = [];
+      if (job.quote) optBits.push(`Q#${job.quote}`);
+      if (job.dualSingle) optBits.push(job.dualSingle);
+      if (job.ontario === 'Yes' || /ontario/i.test(specBlob)) optBits.push('Ontario Dual');
+      if (job.rrfbPro === 'Yes' || job.productPn === '100-4111' || /pro/i.test(specBlob)) optBits.push('RRFB Pro (Micro-SD)');
+      if (document.getElementById('woMetaColor')) document.getElementById('woMetaColor').textContent = resolvedColor;
+      if (document.getElementById('woMetaBattery')) document.getElementById('woMetaBattery').textContent = resolvedBat;
+      if (document.getElementById('woMetaPost')) document.getElementById('woMetaPost').textContent = resolvedPost;
+      if (document.getElementById('woMetaOptions')) document.getElementById('woMetaOptions').textContent = optBits.length ? optBits.join(' • ') : 'Standard Config';
 
       const container = document.getElementById('woCheckpointsContainer');
       container.innerHTML = '';
@@ -3440,7 +2757,21 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       initProwlEventListeners();
-      loadState();
+      if (!localStorage.getItem('dtx_clean_reset_v32')) {
+      try {
+        localStorage.setItem('dtx_jobs', '[]');
+        localStorage.setItem('prowl_builds_v1', '[]');
+        localStorage.setItem('prowl_techs_v1', '[]');
+        localStorage.setItem('dtx_gantt_builds_v1', '[]');
+        localStorage.setItem('dtx_gantt_techs_v1', '[]');
+        if (window.dtxProwlStore) {
+          window.dtxProwlStore['prowl_builds_v1'] = '[]';
+          window.dtxProwlStore['prowl_techs_v1'] = '[]';
+        }
+        localStorage.setItem('dtx_clean_reset_v32', '1');
+      } catch (e) {}
+    }
+    loadState();
       updateClock();
       setInterval(updateClock, 1000);
 
@@ -7512,7 +6843,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             if (Array.isArray(arr)) return arr;
           }
         } catch (e) {}
-        return gTechs.map(t => ({ name: t, color: '#2563eb' }));
+        return [];
       }
 
       let _tvWeatherLastFetch = 0;
@@ -7768,6 +7099,67 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
         const techColorMap = {};
         (pTechs || []).forEach(t => { if (t && t.name) techColorMap[t.name.toLowerCase()] = t.color || '#3b82f6'; });
+
+        const checkInEl = document.getElementById('tvMorningCheckIn');
+        if (checkInEl) {
+          if (!pTechs.length) {
+            checkInEl.innerHTML = '<span class="font-bold text-amber-300">☀️ Morning Check-In:</span> <span class="text-slate-400">No technicians added yet. Add techs in PROWL → 👷 Techs.</span>';
+          } else {
+            checkInEl.innerHTML = '<span class="font-extrabold text-amber-300 mr-1">☀️ Morning Check-In (' + toDMY(TODAY) + '):</span>' +
+              pTechs.map((t, ti) => {
+                const isOff = (t.status && /off|absent|sick/i.test(t.status)) || (Array.isArray(t.offDates) && t.offDates.includes(TODAY));
+                return `<button type="button" onclick="toggleTvTechCheckIn(${ti})" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 ${isOff ? 'bg-rose-950/80 text-rose-200 border-rose-700/70 opacity-75' : 'bg-emerald-950/80 text-emerald-200 border-emerald-600/70'}" title="Click to toggle In Shop / Off Today">` +
+                  `<span class="w-2.5 h-2.5 rounded-full" style="background:${t.color || '#3b82f6'}"></span>` +
+                  `<span>${t.name}: ${isOff ? '🔴 Off' : '🟢 In Shop'}</span></button>`;
+              }).join('');
+          }
+        }
+        window.toggleTvTechCheckIn = function (idx) {
+          const list = getLiveProwlTechs();
+          const t = list[idx];
+          if (!t) return;
+          if (!Array.isArray(t.offDates)) t.offDates = [];
+          const currentlyOff = (t.status && /off|absent|sick/i.test(t.status)) || t.offDates.includes(TODAY);
+          if (currentlyOff) {
+            t.status = 'In Shop';
+            t.offDates = t.offDates.filter(d => d !== TODAY);
+          } else {
+            t.status = 'Off';
+            if (!t.offDates.includes(TODAY)) t.offDates.push(TODAY);
+          }
+          try {
+            localStorage.setItem('prowl_techs_v1', JSON.stringify(list));
+            if (window.dtxProwlStore) window.dtxProwlStore['prowl_techs_v1'] = JSON.stringify(list);
+          } catch (e) {}
+          if (typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush();
+          if (typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true);
+          renderShopTv();
+        };
+        const getTodayBuildTechs = (b) => {
+          const names = [];
+          const addName = (nm) => { const s = String(nm || '').trim(); if (s && !names.includes(s)) names.push(s); };
+          const addDaysStr = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+          if (Array.isArray(b.blocks)) {
+            b.blocks.forEach(blk => {
+              if (!blk || blk.done || !blk.start || !blk.tech) return;
+              const end = addDaysStr(blk.start, Math.max(0, (Number(blk.days) || 1) - 1));
+              if (blk.start <= TODAY && TODAY <= end) addName(blk.tech);
+            });
+          }
+          if (b.postBlocks) {
+            ['pd', 'pw'].forEach(k => {
+              const pb = b.postBlocks[k];
+              if (!pb || pb.na || pb.done || !pb.start || !pb.tech) return;
+              const end = addDaysStr(pb.start, Math.max(0, (Number(pb.days) || 1) - 1));
+              if (pb.start <= TODAY && TODAY <= end) addName(pb.tech);
+            });
+          }
+          if (!names.length) {
+            (b.mainTechs || []).forEach(addName);
+            (b.subTechs || []).forEach(addName);
+          }
+          return names;
+        };
         const buildVisualPipeline = (b) => {
           const subs = sortBuildTasks(b.subAssemblies).filter(s => !s.na);
           if (!subs.length) return '';
@@ -7802,10 +7194,13 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
         document.getElementById('tvWeekBuildsList').innerHTML = tvShownBuilds.slice(0, 24).map(b => {
           const prog = Number(b.pct) || 0;
-          const mainArr = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs : [];
-          const subArr = Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs : [];
-          const primaryTech = mainArr[0] || subArr[0] || '';
-          const techColor = primaryTech ? (techColorMap[primaryTech.toLowerCase()] || '#0284c7') : '#64748b';
+          const todayTechs = getTodayBuildTechs(b);
+          const todayColors = todayTechs.map(n => techColorMap[n.toLowerCase()] || '#0284c7');
+          const primaryTech = todayTechs[0] || '';
+          const techColor = todayColors[0] || '#64748b';
+          const multiStripeStyle = todayColors.length > 1
+            ? `border-left: 7px solid transparent; border-image: linear-gradient(180deg, ${todayColors.join(', ')}) 1; background: linear-gradient(90deg, ${todayColors[0]}18 0%, ${todayColors[todayColors.length - 1]}14 100%);`
+            : `border-left: 7px solid ${techColor}; background: ${primaryTech ? (techColor + '16') : 'rgba(15,23,42,0.72)'};`;
           const mainT = mainArr.length ? mainArr.join(', ') : 'Unassigned';
           const nextTask = getNextTaskForBuild(b);
           const needPost = hasPendingPostDrill(b);
@@ -8353,6 +7748,9 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       window.buildFoxWorkOrders = function (jobId, opts) {
         opts = opts || {};
         const bat = opts.battery || '18Ah';
+        const color = opts.color || 'Yellow';
+        const dualSingle = opts.dualSingle || 'Dual';
+        const rrfbPro = opts.rrfbPro || (opts.productPn === '100-4111' ? 'Yes' : 'No');
         const includePost = opts.includePost !== false;
         const postSpec = opts.postSpec || 'Per Quote (Verify Round 2-3/8" SS40 vs Telespar 2" Sq, Length & Breakaway)';
         const prod = opts.productLabel || opts.product || 'Solar System';
@@ -8380,7 +7778,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           {
             code: `${jobId}-LB`, stage: 'Lightbar / Display (LB)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
             checkpoints: [
-              `LED lightbars / display modules verified against quote (${qty}x ${prod})`,
+              `LED lightbars / display modules verified against quote (${qty}x ${prod} • Color: ${color} • ${dualSingle})`,
               'Endcaps, access plate & 4-way DT harness polarity verified',
               'Bench functional & flash-pattern verification passed'
             ]
@@ -8420,7 +7818,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             'Sub-Assembly Intake (SP, LB, ENC, CA) physically verified & received',
             'Slip fitter mounted with 5/16" hex bolts at 60 deg tilt',
             'External antenna installed (adhesive removed, 1/2" wrench gentle torque)',
-            `Controller, battery (${bat}) & optocoupler interface (if applicable) verified`,
+            `Controller, battery (${bat}), Color (${color})${rrfbPro === 'Yes' ? ', RRFB Pro Micro-SD' : ''} & optocoupler verified`,
             'Settings: [ ] Default • QC1 functional & flash verification passed'
           ]
         });
@@ -8464,9 +7862,13 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const qMatch = rawTxt.match(/Quote\s*(?:Number|#|No\.?)\s*[:#]?\s*([A-Za-z0-9-]+)/i);
         const quoteNum = qMatch ? qMatch[1].trim() : jobId.replace(/^EI-/i, '');
 
+        const colorVal = /\bblack\b/i.test(rawTxt) ? 'Black' : 'Yellow';
+        const dualSingleVal = /\bsingle\b/i.test(rawTxt) && !/\bdual\b/i.test(rawTxt) ? 'Single' : 'Dual';
+        const ontarioVal = /ontario/i.test(rawTxt) ? 'Yes' : 'No';
+        const rrfbProVal = (productPn === '100-4111' || /rrfb\s*pro/i.test(rawTxt)) ? 'Yes' : 'No';
         const postSpecMatch = rawTxt.match(/(?:Telespar|2-3\/8|Round Post|SS40|Breakaway|10'|12'|14')[^\n]{0,60}/i);
         const postSpec = postSpecMatch ? postSpecMatch[0].trim() : 'Verify Post Type (Round 2-3/8" vs Telespar 2" Sq), Length & Breakaway per Quote';
-        const newWos = window.buildFoxWorkOrders(jobId, { battery: bat, includePost, postSpec, productLabel, qty });
+        const newWos = window.buildFoxWorkOrders(jobId, { battery: bat, color: colorVal, dualSingle: dualSingleVal, rrfbPro: rrfbProVal, productPn, includePost, postSpec, productLabel, qty });
         const newJob = {
           id: jobId,
           quote: quoteNum,
@@ -8476,6 +7878,11 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           model: `${productPn} — ${productLabel} (${bat})`,
           productPn,
           battery: bat,
+          color: colorVal,
+          dualSingle: dualSingleVal,
+          ontario: ontarioVal,
+          rrfbPro: rrfbProVal,
+          postSpec,
           qty,
           dueDate,
           isPriority: isPri,
@@ -11287,6 +10694,7 @@ function doPost(e) {
 
     &lt;!-- Right Gantt Timeline --&gt;
     &lt;div class=&quot;right-pane&quot; id=&quot;rightPane&quot;&gt;
+      &lt;div id=&quot;prowlTechColorLegend&quot; style=&quot;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 8px;background:#f8fafc;border-bottom:1px solid #cbd5e1;font-size:10px;&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;gantt-scroll&quot; id=&quot;ganttScroll&quot;&gt;
         &lt;div class=&quot;gantt-canvas&quot; id=&quot;ganttCanvas&quot;&gt;
           &lt;div class=&quot;gantt-header&quot; id=&quot;ganttHeader&quot;&gt;&lt;/div&gt;
@@ -11383,7 +10791,7 @@ function doPost(e) {
       &lt;!-- 5-Block Stage Timeline &amp; Forward-Cascade Scheduler --&gt;
       &lt;div class=&quot;form-group&quot; style=&quot;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;&quot;&gt;
         &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;&quot;&gt;
-          &lt;label style=&quot;margin:0;font-weight:800;color:#0f172a;&quot;&gt;📊 5-Block Stage Timeline (Fixed Days • Pushing Any Block Cascades Downstream)&lt;/label&gt;
+          &lt;label style=&quot;margin:0;font-weight:800;color:#0f172a;&quot;&gt;📊 Stage Timeline (BOM &amp;amp; Pick Separated • Parallel Work Allowed • Dates Are Flexible)&lt;/label&gt;
           &lt;div style=&quot;display:flex;gap:6px;align-items:center;&quot;&gt;&lt;span id=&quot;modalBlocksPctBadge&quot; style=&quot;font-size:11px;font-weight:800;color:#1d4ed8;background:#dbeafe;padding:2px 8px;border-radius:999px;&quot;&gt;Total: 0%&lt;/span&gt;&lt;span id=&quot;modalBlocksShipBadge&quot; style=&quot;font-size:11px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:999px;&quot;&gt;Shipping: —&lt;/span&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;div id=&quot;modalStageBlocks&quot; style=&quot;display:flex;flex-direction:column;gap:6px;&quot;&gt;&lt;/div&gt;
@@ -11699,13 +11107,7 @@ function doPost(e) {
     &quot;Flashing Sign&quot;: 2
   };
 
-  var DEFAULT_TECHS = [
-    { name: &quot;Wes&quot;, color: &quot;#2563eb&quot; },
-    { name: &quot;Sam&quot;, color: &quot;#16a34a&quot; },
-    { name: &quot;Gavin&quot;, color: &quot;#7c3aed&quot; },
-    { name: &quot;Alex&quot;, color: &quot;#d97706&quot; },
-    { name: &quot;Sub-Shop&quot;, color: &quot;#0891b2&quot; }
-  ];
+  var DEFAULT_TECHS = [];
 
   var SUBASSY_TEMPLATES = {
     &quot;RRFB&quot;: [
@@ -11777,21 +11179,19 @@ function doPost(e) {
   var modalSubAssys = [];
   var modalSelectedStage = 1;
   var STAGE_BLOCK_DEFS = [
-    { key: &#x27;bom&#x27;, label: &#x27;1. BOM &amp; Parts Pick/Order&#x27;, short: &#x27;BOM/Pick&#x27;, defaultDays: 1, color: &#x27;#6366f1&#x27; },
-    { key: &#x27;sub&#x27;, label: &#x27;2. Sub-Assemblies&#x27;, short: &#x27;Sub-Assy&#x27;, defaultDays: 1, color: &#x27;#0284c7&#x27; },
-    { key: &#x27;main&#x27;, label: &#x27;3. Main Assembly + QC1&#x27;, short: &#x27;Main+QC1&#x27;, defaultDays: 2, color: &#x27;#059669&#x27; },
-    { key: &#x27;qc2&#x27;, label: &#x27;4. QC2 Sign-Off&#x27;, short: &#x27;QC2&#x27;, defaultDays: 1, color: &#x27;#d97706&#x27; },
-    { key: &#x27;pack&#x27;, label: &#x27;5. Packaging&#x27;, short: &#x27;Pack&#x27;, defaultDays: 1, color: &#x27;#7c3aed&#x27; }
+    { key: &#x27;bom&#x27;, label: &#x27;1. BOM Created&#x27;, short: &#x27;BOM&#x27;, defaultDays: 1, color: &#x27;#6366f1&#x27; },
+    { key: &#x27;pick&#x27;, label: &#x27;2. Parts Picked &amp; Ordered&#x27;, short: &#x27;Pick/Order&#x27;, defaultDays: 1, color: &#x27;#0ea5e9&#x27; },
+    { key: &#x27;sub&#x27;, label: &#x27;3. Sub-Assemblies&#x27;, short: &#x27;Sub-Assy&#x27;, defaultDays: 1, color: &#x27;#0284c7&#x27; },
+    { key: &#x27;main&#x27;, label: &#x27;4. Main Assembly + QC1&#x27;, short: &#x27;Main+QC1&#x27;, defaultDays: 2, color: &#x27;#059669&#x27; },
+    { key: &#x27;qc2&#x27;, label: &#x27;5. QC2 Sign-Off&#x27;, short: &#x27;QC2&#x27;, defaultDays: 1, color: &#x27;#d97706&#x27; },
+    { key: &#x27;pack&#x27;, label: &#x27;6. Packaging&#x27;, short: &#x27;Pack&#x27;, defaultDays: 1, color: &#x27;#7c3aed&#x27; }
   ];
   var modalBlocks = [];
 
   function nextWorkdayISO(iso) {
     var d = parseISODate(addDaysISO(iso, 1));
     var guard = 0;
-    while (isNonWorkDay(d) &amp;&amp; guard &lt; 14) {
-      d.setDate(d.getDate() + 1);
-      guard++;
-    }
+    while (isNonWorkDay(d) &amp;&amp; guard &lt; 14) { d.setDate(d.getDate() + 1); guard++; }
     return toISODate(d);
   }
 
@@ -11810,36 +11210,54 @@ function doPost(e) {
   }
 
   function ensureBuildBlocks(b) {
-    if (!Array.isArray(b.blocks) || b.blocks.length !== 5) {
+    if (Array.isArray(b.blocks) &amp;&amp; b.blocks.length === 5) {
+      // Migrate 5-block -&gt; 6-block by splitting BOM &amp; Pick (same day, preserving tech/dates)
+      var old0 = b.blocks[0];
+      b.blocks = [
+        { key: &#x27;bom&#x27;, start: old0.start, days: old0.days || 1, tech: old0.tech || &#x27;&#x27;, pct: old0.pct || 0, done: Boolean(old0.done) },
+        { key: &#x27;pick&#x27;, start: old0.start, days: 1, tech: &#x27;&#x27;, pct: old0.pct || 0, done: Boolean(old0.done) },
+        b.blocks[1], b.blocks[2], b.blocks[3], b.blocks[4]
+      ];
+    }
+    if (!Array.isArray(b.blocks) || b.blocks.length !== 6) {
       var baseStart = b.orderDate || todayISO();
       var estMain = Math.max(1, Math.round(calcEstDays(b.type, b.qty) || 2));
-      var defaultTech = (b.mainTechs &amp;&amp; b.mainTechs[0]) ? b.mainTechs[0] : &#x27;&#x27;;
-      var cur = baseStart;
-      b.blocks = STAGE_BLOCK_DEFS.map(function(def, idx) {
-        var dCount = (def.key === &#x27;main&#x27;) ? estMain : def.defaultDays;
-        var st = cur;
-        var en = addWorkingSpanEndISO(st, dCount);
-        cur = (idx === 0) ? addDaysISO(en, 5) : nextWorkdayISO(en);
-        var curD = parseISODate(cur);
-        var g = 0;
-        while (isNonWorkDay(curD) &amp;&amp; g &lt; 14) { curD.setDate(curD.getDate() + 1); g++; }
-        cur = toISODate(curD);
-        return { key: def.key, start: st, days: dCount, tech: defaultTech, done: false };
-      });
+      var pickEnd = addWorkingSpanEndISO(baseStart, 1);
+      var subStartD = parseISODate(addDaysISO(pickEnd, 5));
+      var g = 0;
+      while (isNonWorkDay(subStartD) &amp;&amp; g &lt; 14) { subStartD.setDate(subStartD.getDate() + 1); g++; }
+      var subStart = toISODate(subStartD);
+      var subEnd = addWorkingSpanEndISO(subStart, 1);
+      var mainStart = nextWorkdayISO(subEnd);
+      var mainEnd = addWorkingSpanEndISO(mainStart, estMain);
+      var qc2Start = nextWorkdayISO(mainEnd);
+      var qc2End = addWorkingSpanEndISO(qc2Start, 1);
+      var packStart = nextWorkdayISO(qc2End);
+      // Standard tech is ALWAYS blank (&#x27;&#x27;) until explicitly assigned!
+      b.blocks = [
+        { key: &#x27;bom&#x27;, start: baseStart, days: 1, tech: &#x27;&#x27;, pct: 0, done: false },
+        { key: &#x27;pick&#x27;, start: baseStart, days: 1, tech: &#x27;&#x27;, pct: 0, done: false },
+        { key: &#x27;sub&#x27;, start: subStart, days: 1, tech: &#x27;&#x27;, pct: 0, done: false },
+        { key: &#x27;main&#x27;, start: mainStart, days: estMain, tech: &#x27;&#x27;, pct: 0, done: false },
+        { key: &#x27;qc2&#x27;, start: qc2Start, days: 1, tech: &#x27;&#x27;, pct: 0, done: false },
+        { key: &#x27;pack&#x27;, start: packStart, days: 1, tech: &#x27;&#x27;, pct: 0, done: false }
+      ];
     }
     return b.blocks;
   }
 
   function cascadeBlocksFrom(blocksArr, fromIdx, syncBuildObj) {
+    // Only cascade if requested (when dragging forward into a downstream block)
     for (var i = fromIdx; i &lt; blocksArr.length - 1; i++) {
+      // BOM (0) and Pick (1) can be on the same day, so only push Pick if BOM passes Pick&#x27;s start
       var upEnd = addWorkingSpanEndISO(blocksArr[i].start, blocksArr[i].days);
-      var minNextStart = nextWorkdayISO(upEnd);
-      if (!blocksArr[i + 1].start || blocksArr[i + 1].start &lt; minNextStart) {
+      var minNextStart = (i === 0) ? blocksArr[0].start : nextWorkdayISO(upEnd);
+      if (blocksArr[i + 1].start &amp;&amp; blocksArr[i + 1].start &lt; minNextStart) {
         blocksArr[i + 1].start = minNextStart;
       }
     }
-    if (syncBuildObj &amp;&amp; blocksArr.length === 5) {
-      var shipEnd = addWorkingSpanEndISO(blocksArr[4].start, blocksArr[4].days);
+    if (syncBuildObj &amp;&amp; blocksArr.length &gt;= 6) {
+      var shipEnd = addWorkingSpanEndISO(blocksArr[5].start, blocksArr[5].days);
       syncBuildObj.esd = shipEnd;
       syncBuildObj.endDate = shipEnd;
       if (!syncBuildObj.orderDue) syncBuildObj.orderDue = shipEnd;
@@ -11862,20 +11280,9 @@ function doPost(e) {
     if (!b.postBlocks || !b.postBlocks.pd || !b.postBlocks.pw) {
       var hasPd = !Array.isArray(b.subAssemblies) || b.subAssemblies.some(function(s){ return /post drill/i.test(s.name) &amp;&amp; !s.na; });
       b.postBlocks = {
-        pd: { na: !hasPd, tech: &#x27;&#x27;, days: 1, start: blks[1].start, pct: 0, done: false },
-        pw: { na: !hasPd, tech: &#x27;&#x27;, days: 1, start: nextWorkdayISO(addWorkingSpanEndISO(blks[2].start, blks[2].days)), pct: 0, done: false }
+        pd: { na: !hasPd, tech: &#x27;&#x27;, days: 1, start: blks[2].start, pct: 0, done: false },
+        pw: { na: !hasPd, tech: &#x27;&#x27;, days: 1, start: nextWorkdayISO(addWorkingSpanEndISO(blks[3].start, blks[3].days)), pct: 0, done: false }
       };
-    }
-    // Enforce Main Assy + PD prerequisite for Post Wiring
-    if (!b.postBlocks.pw.na) {
-      var mainEnd = addWorkingSpanEndISO(blks[2].start, blks[2].days);
-      var minPw = nextWorkdayISO(mainEnd);
-      if (!b.postBlocks.pd.na &amp;&amp; b.postBlocks.pd.start) {
-        var pdEnd = addWorkingSpanEndISO(b.postBlocks.pd.start, b.postBlocks.pd.days);
-        var minFromPd = nextWorkdayISO(pdEnd);
-        if (minFromPd &gt; minPw) minPw = minFromPd;
-      }
-      if (!b.postBlocks.pw.start || b.postBlocks.pw.start &lt; minPw) b.postBlocks.pw.start = minPw;
     }
     return b.postBlocks;
   }
@@ -11883,9 +11290,7 @@ function doPost(e) {
   function ensureSubPartsOnBlock(blk) {
     if (!Array.isArray(blk.subParts) || blk.subParts.length !== 4) {
       var initP = Number(blk.pct) || (blk.done ? 100 : 0);
-      blk.subParts = RRFB_SUB_KEYS.map(function(sk){
-        return { key: sk.key, label: sk.label, pct: initP, na: false };
-      });
+      blk.subParts = RRFB_SUB_KEYS.map(function(sk){ return { key: sk.key, label: sk.label, pct: initP, na: false }; });
     }
     return blk.subParts;
   }
@@ -11893,7 +11298,7 @@ function doPost(e) {
   function calcBlocksTotalPct(blks, postBlks) {
     var vals = [];
     (blks || []).forEach(function(blk, idx) {
-      if (idx === 1) {
+      if (idx === 2) {
         var parts = ensureSubPartsOnBlock(blk).filter(function(p){ return !p.na; });
         var subAvg = parts.length ? Math.round(parts.reduce(function(a,p){ return a + (Number(p.pct)||0); }, 0) / parts.length) : (Number(blk.pct)||0);
         blk.pct = subAvg;
@@ -11928,22 +11333,11 @@ function doPost(e) {
   function renderModalStageBlocks() {
     var box = document.getElementById(&#x27;modalStageBlocks&#x27;);
     if (!box) return;
-    cascadeBlocksFrom(modalBlocks, 0, null);
-    // Enforce Main Assy + PD prerequisite for Post Wiring
-    if (modalPostBlocks &amp;&amp; modalPostBlocks.pw &amp;&amp; !modalPostBlocks.pw.na &amp;&amp; modalBlocks[2]) {
-      var minPw = nextWorkdayISO(addWorkingSpanEndISO(modalBlocks[2].start, modalBlocks[2].days));
-      if (modalPostBlocks.pd &amp;&amp; !modalPostBlocks.pd.na &amp;&amp; modalPostBlocks.pd.start) {
-        var minFromPd = nextWorkdayISO(addWorkingSpanEndISO(modalPostBlocks.pd.start, modalPostBlocks.pd.days));
-        if (minFromPd &gt; minPw) minPw = minFromPd;
-      }
-      if (!modalPostBlocks.pw.start || modalPostBlocks.pw.start &lt; minPw) modalPostBlocks.pw.start = minPw;
-    }
-
     var totalPct = calcBlocksTotalPct(modalBlocks, modalPostBlocks);
     var pctBadge = document.getElementById(&#x27;modalBlocksPctBadge&#x27;);
     if (pctBadge) pctBadge.textContent = &#x27;Total: &#x27; + totalPct + &#x27;%&#x27;;
 
-    var finalShip = modalBlocks.length === 5 ? addWorkingSpanEndISO(modalBlocks[4].start, modalBlocks[4].days) : &#x27;&#x27;;
+    var finalShip = modalBlocks.length === 6 ? addWorkingSpanEndISO(modalBlocks[5].start, modalBlocks[5].days) : &#x27;&#x27;;
     var shipBadge = document.getElementById(&#x27;modalBlocksShipBadge&#x27;);
     if (shipBadge) shipBadge.textContent = finalShip ? (&#x27;Final Shipping Date: &#x27; + isoToMetric(finalShip)) : &#x27;Shipping: —&#x27;;
 
@@ -11953,10 +11347,10 @@ function doPost(e) {
       var endIso = addWorkingSpanEndISO(pb.start || todayISO(), pb.days || 1);
       var pctVal = Number(pb.pct) || (pb.done ? 100 : 0);
       return &#x27;&lt;div style=&quot;background:&#x27; + (pb.na ? &#x27;#f1f5f9&#x27; : (pb.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;)) + &#x27;;border:1px solid &#x27; + (pb.done &amp;&amp; !pb.na ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;) + &#x27;;border-left:4px solid &#x27; + color + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;opacity:&#x27; + (pb.na ? &#x27;0.65&#x27; : &#x27;1&#x27;) + &#x27;;&quot;&gt;&#x27; +
-        &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.25fr 100px 58px 118px 118px 52px;gap:5px;align-items:center;&quot;&gt;&#x27; +
+        &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.25fr 105px 58px 118px 118px 52px;gap:5px;align-items:center;&quot;&gt;&#x27; +
           &#x27;&lt;div&gt;&lt;div style=&quot;font-weight:800;color:#0f172a;&quot;&gt;&#x27; + title + &#x27;&lt;/div&gt;&lt;div style=&quot;font-size:9px;color:#64748b;&quot;&gt;&#x27; + prereqNote + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
           &#x27;&lt;select &#x27; + (pb.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;onchange=&quot;setPostBlockTech(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;&quot;&gt;&#x27; +
-            &#x27;&lt;option value=&quot;&quot;&gt;Unassigned&lt;/option&gt;&#x27; +
+            &#x27;&lt;option value=&quot;&quot;&gt;— Blank —&lt;/option&gt;&#x27; +
             techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (pb.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
           &#x27;&lt;/select&gt;&#x27; +
           &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:2px;&quot;&gt;&lt;input &#x27; + (pb.na?&#x27;disabled &#x27;:&#x27;&#x27;) + &#x27;type=&quot;number&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;&#x27; + (Number(pb.days)||1) + &#x27;&quot; onchange=&quot;setPostBlockDays(&#x27; + kIdx + &#x27;,this.value)&quot; style=&quot;width:40px;font-size:11px;font-weight:700;padding:3px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;&quot; /&gt;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;d&lt;/span&gt;&lt;/div&gt;&#x27; +
@@ -11975,14 +11369,14 @@ function doPost(e) {
       var pctVal = Number(blk.pct);
       if (isNaN(pctVal)) pctVal = blk.done ? 100 : 0;
 
-      if (i === 1 &amp;&amp; modalBlocks[0]) {
-        var b0End = addWorkingSpanEndISO(modalBlocks[0].start, modalBlocks[0].days);
-        var waitDays = Math.max(0, diffDaysISO(b0End, blk.start) - 1);
+      if (i === 2 &amp;&amp; modalBlocks[1]) {
+        var b1End = addWorkingSpanEndISO(modalBlocks[1].start, modalBlocks[1].days);
+        var waitDays = Math.max(0, diffDaysISO(b1End, blk.start) - 1);
         htmlParts.push(&#x27;&lt;div style=&quot;font-size:10px;color:#64748b;font-weight:700;padding:2px 8px;border-left:2px dashed #94a3b8;margin-left:10px;&quot;&gt;⏳ Waiting Period for Parts: &#x27; + waitDays + &#x27; day(s)&lt;/div&gt;&#x27;);
       }
 
       var subBreakdownHtml = &#x27;&#x27;;
-      if (i === 1) {
+      if (i === 2) {
         var parts = ensureSubPartsOnBlock(blk);
         subBreakdownHtml = &#x27;&lt;div style=&quot;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;&quot;&gt;&#x27; +
           parts.map(function(sp, si) {
@@ -11998,28 +11392,26 @@ function doPost(e) {
 
       htmlParts.push(
         &#x27;&lt;div style=&quot;background:&#x27; + (blk.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;) + &#x27;;border:1px solid &#x27; + (blk.done ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;) + &#x27;;border-left:4px solid &#x27; + def.color + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;&quot;&gt;&#x27; +
-          &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.25fr 100px 58px 118px 118px 52px;gap:5px;align-items:center;&quot;&gt;&#x27; +
+          &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.25fr 105px 58px 118px 118px 52px;gap:5px;align-items:center;&quot;&gt;&#x27; +
             &#x27;&lt;div style=&quot;font-weight:800;color:#0f172a;&quot;&gt;&#x27; + def.label + &#x27;&lt;/div&gt;&#x27; +
             &#x27;&lt;select onchange=&quot;setModalBlockTech(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;&quot;&gt;&#x27; +
-              &#x27;&lt;option value=&quot;&quot;&gt;Unassigned&lt;/option&gt;&#x27; +
+              &#x27;&lt;option value=&quot;&quot;&gt;— Blank —&lt;/option&gt;&#x27; +
               techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (blk.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
             &#x27;&lt;/select&gt;&#x27; +
             &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:2px;&quot;&gt;&#x27; +
               &#x27;&lt;input type=&quot;number&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;&#x27; + (Number(blk.days)||1) + &#x27;&quot; onchange=&quot;setModalBlockDays(&#x27; + i + &#x27;, this.value)&quot; style=&quot;width:40px;font-size:11px;font-weight:700;padding:3px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;&quot; title=&quot;Fixed Days&quot; /&gt;&#x27; +
               &#x27;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;d&lt;/span&gt;&#x27; +
             &#x27;&lt;/div&gt;&#x27; +
-            &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(blk.start) + &#x27;&quot; onchange=&quot;setModalBlockStart(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;Start Date&quot; /&gt;&#x27; +
+            &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(blk.start) + &#x27;&quot; onchange=&quot;setModalBlockStart(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;Start Date (flexible)&quot; /&gt;&#x27; +
             &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(endIso) + &#x27;&quot; onchange=&quot;setModalBlockEnd(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:10px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;&quot; title=&quot;End Date&quot; /&gt;&#x27; +
             &#x27;&lt;label style=&quot;display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (blk.done ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;setModalBlockDone(&#x27; + i + &#x27;, this.checked)&quot; /&gt;Done&lt;/label&gt;&#x27; +
           &#x27;&lt;/div&gt;&#x27; +
-          (i !== 1 ? &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:5px;border-top:1px dashed #e2e8f0;&quot;&gt;&lt;span style=&quot;font-size:10px;font-weight:700;color:#475569;min-width:60px;&quot;&gt;Progress:&lt;/span&gt;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;&#x27; + pctVal + &#x27;&quot; oninput=&quot;setModalBlockPct(&#x27; + i + &#x27;,this.value)&quot; style=&quot;flex:1;accent-color:&#x27; + def.color + &#x27;;cursor:pointer;&quot; /&gt;&lt;span style=&quot;font-size:11px;font-weight:800;color:#0f172a;min-width:34px;text-align:right;&quot;&gt;&#x27; + pctVal + &#x27;%&lt;/span&gt;&lt;/div&gt;&#x27; : subBreakdownHtml) +
+          (i !== 2 ? &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:5px;border-top:1px dashed #e2e8f0;&quot;&gt;&lt;span style=&quot;font-size:10px;font-weight:700;color:#475569;min-width:60px;&quot;&gt;Progress:&lt;/span&gt;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;&#x27; + pctVal + &#x27;&quot; oninput=&quot;setModalBlockPct(&#x27; + i + &#x27;,this.value)&quot; style=&quot;flex:1;accent-color:&#x27; + def.color + &#x27;;cursor:pointer;&quot; /&gt;&lt;span style=&quot;font-size:11px;font-weight:800;color:#0f172a;min-width:34px;text-align:right;&quot;&gt;&#x27; + pctVal + &#x27;%&lt;/span&gt;&lt;/div&gt;&#x27; : subBreakdownHtml) +
         &#x27;&lt;/div&gt;&#x27;
       );
 
-      // Independent Post Drilling block right after Sub-Assemblies (not a prerequisite for Main Assy!)
-      if (i === 1) htmlParts.push(renderPostCard(&#x27;pd&#x27;, &#x27;🔩 Post Drilling (PD)&#x27;, &#x27;Independent / Parallel — NOT required for Main Assembly&#x27;, &#x27;#0ea5e9&#x27;));
-      // Post Wiring block right after Main Assembly + QC1 (requires Main Assy + PD!)
-      if (i === 2) htmlParts.push(renderPostCard(&#x27;pw&#x27;, &#x27;⚡ Post Wiring (PW)&#x27;, &#x27;Prerequisite: Requires Main Assembly + Post Drilling&#x27;, &#x27;#ec4899&#x27;));
+      if (i === 2) htmlParts.push(renderPostCard(&#x27;pd&#x27;, &#x27;🔩 Post Drilling (PD)&#x27;, &#x27;Independent / Parallel — NOT required for Main Assembly&#x27;, &#x27;#0ea5e9&#x27;));
+      if (i === 3) htmlParts.push(renderPostCard(&#x27;pw&#x27;, &#x27;⚡ Post Wiring (PW)&#x27;, &#x27;Requires Main Assembly + Post Drilling&#x27;, &#x27;#ec4899&#x27;));
     });
 
     box.innerHTML = htmlParts.join(&#x27;&#x27;);
@@ -12029,19 +11421,16 @@ function doPost(e) {
   window.setModalBlockDays = function(i, val) {
     if (!modalBlocks[i]) return;
     modalBlocks[i].days = Math.max(1, parseInt(val, 10) || 1);
-    cascadeBlocksFrom(modalBlocks, i, null);
     renderModalStageBlocks();
   };
   window.setModalBlockStart = function(i, val) {
     if (!modalBlocks[i] || !val) return;
     modalBlocks[i].start = val;
-    cascadeBlocksFrom(modalBlocks, i, null);
     renderModalStageBlocks();
   };
   window.setModalBlockEnd = function(i, val) {
     if (!modalBlocks[i] || !val) return;
     modalBlocks[i].days = countWorkdaysInclusive(modalBlocks[i].start, val);
-    cascadeBlocksFrom(modalBlocks, i, null);
     renderModalStageBlocks();
   };
   window.setModalBlockPct = function(i, val) {
@@ -12055,18 +11444,18 @@ function doPost(e) {
     if (!modalBlocks[i]) return;
     modalBlocks[i].done = Boolean(val);
     modalBlocks[i].pct = val ? 100 : 0;
-    if (i === 1) ensureSubPartsOnBlock(modalBlocks[i]).forEach(function(sp){ if(!sp.na) sp.pct = val ? 100 : 0; });
+    if (i === 2) ensureSubPartsOnBlock(modalBlocks[i]).forEach(function(sp){ if(!sp.na) sp.pct = val ? 100 : 0; });
     renderModalStageBlocks();
   };
   window.setSubPartPct = function(si, val) {
-    if (!modalBlocks[1]) return;
-    var parts = ensureSubPartsOnBlock(modalBlocks[1]);
+    if (!modalBlocks[2]) return;
+    var parts = ensureSubPartsOnBlock(modalBlocks[2]);
     if (parts[si]) parts[si].pct = Math.min(100, Math.max(0, Number(val) || 0));
     renderModalStageBlocks();
   };
   window.setSubPartNa = function(si, val) {
-    if (!modalBlocks[1]) return;
-    var parts = ensureSubPartsOnBlock(modalBlocks[1]);
+    if (!modalBlocks[2]) return;
+    var parts = ensureSubPartsOnBlock(modalBlocks[2]);
     if (parts[si]) parts[si].na = Boolean(val);
     renderModalStageBlocks();
   };
@@ -12082,6 +11471,52 @@ function doPost(e) {
     modalPostBlocks[k].pct = p;
     modalPostBlocks[k].done = p &gt;= 100;
     renderModalStageBlocks();
+  };
+
+
+  window.startStageBlockResize = function(e, buildId, blockIdx) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    hideBarTooltip();
+    var b = builds.find(function(x){ return x.id === buildId; });
+    if (!b) return;
+    ensureBuildBlocks(b);
+    var blk = b.blocks[blockIdx];
+    if (!blk) return;
+    var startX = e.clientX;
+    var origDays = Math.max(1, Number(blk.days) || 1);
+    var origStarts = b.blocks.map(function(x){ return x.start; });
+    var moved = false;
+    var hud = document.getElementById(&quot;dragHud&quot;);
+
+    function onMove(ev) {
+      var dx = ev.clientX - startX;
+      if (Math.abs(dx) &gt; 3) moved = true;
+      if (!moved) return;
+      var deltaDays = Math.round(dx / pxPerDay);
+      blk.days = Math.max(1, origDays + deltaDays);
+      for (var k = blockIdx + 1; k &lt; b.blocks.length; k++) b.blocks[k].start = origStarts[k];
+      if (deltaDays &gt; 0) cascadeBlocksFrom(b.blocks, blockIdx, b);
+      else {
+        var shipEnd = addWorkingSpanEndISO(b.blocks[5].start, b.blocks[5].days);
+        b.esd = shipEnd; b.endDate = shipEnd;
+      }
+      if (hud) {
+        var bEnd = addWorkingSpanEndISO(blk.start, blk.days);
+        hud.style.display = &quot;block&quot;;
+        hud.textContent = b.buildCode + &quot; • &quot; + STAGE_BLOCK_DEFS[blockIdx].short + &quot; Resized to &quot; + blk.days + &quot;d (&quot; + isoToMetric(blk.start) + &quot; → &quot; + isoToMetric(bEnd) + &quot;)&quot;;
+      }
+      renderGantt(getFilteredBuilds());
+    }
+    function onUp() {
+      document.removeEventListener(&quot;mousemove&quot;, onMove);
+      document.removeEventListener(&quot;mouseup&quot;, onUp);
+      if (hud) hud.style.display = &quot;none&quot;;
+      if (moved) { persistState(); renderAll(); }
+    }
+    document.addEventListener(&quot;mousemove&quot;, onMove);
+    document.addEventListener(&quot;mouseup&quot;, onUp);
   };
   window.startStageBlockDrag = function(e, buildId, blockIdx) {
     if (e.button !== 0) return;
@@ -12105,17 +11540,13 @@ function doPost(e) {
       var deltaDays = Math.round(dx / pxPerDay);
       for (var k = 0; k &lt; b.blocks.length; k++) b.blocks[k].start = origStarts[k];
       var newStart = addDaysISO(origStarts[blockIdx], deltaDays);
-      if (blockIdx &gt; 0) {
-        var upEnd = addWorkingSpanEndISO(b.blocks[blockIdx - 1].start, b.blocks[blockIdx - 1].days);
-        var minS = nextWorkdayISO(upEnd);
-        if (newStart &lt; minS) newStart = minS;
-      }
       b.blocks[blockIdx].start = newStart;
-      cascadeBlocksFrom(b.blocks, blockIdx, b);
+      // Only cascade downstream if pushing FORWARD (deltaDays &gt; 0); pulling earlier allows parallel work!
+      if (deltaDays &gt; 0) cascadeBlocksFrom(b.blocks, blockIdx, b);
       b.orderDate = b.blocks[0].start;
       if (hud) {
         var bEnd = addWorkingSpanEndISO(blk.start, blk.days);
-        var shipEnd = addWorkingSpanEndISO(b.blocks[4].start, b.blocks[4].days);
+        var shipEnd = addWorkingSpanEndISO(b.blocks[5].start, b.blocks[5].days);
         hud.style.display = &quot;block&quot;;
         hud.textContent = b.buildCode + &quot; • &quot; + STAGE_BLOCK_DEFS[blockIdx].short + &quot; (&quot; + blk.days + &quot;d): &quot; + isoToMetric(blk.start) + &quot; → &quot; + isoToMetric(bEnd) + &quot; | Ship: &quot; + isoToMetric(shipEnd);
       }
@@ -12442,6 +11873,8 @@ function doPost(e) {
       includesInstall: Boolean(b.includesInstall),
       hasMissingParts: Boolean(b.hasMissingParts),
       missingPartsDetail: String(b.missingPartsDetail || &quot;&quot;),
+      blocks: Array.isArray(b.blocks) ? b.blocks : undefined,
+      postBlocks: (b.postBlocks &amp;&amp; typeof b.postBlocks === &quot;object&quot;) ? b.postBlocks : undefined,
       notes: String(b.notes || &quot;&quot;),
       missingPartsEta: String(b.missingPartsEta || &quot;&quot;),
       serialNumber: String(b.serialNumber || &quot;&quot;),
@@ -12933,7 +12366,15 @@ function doPost(e) {
       monthHtml += &#x27;&lt;div class=&quot;gantt-month-cell&quot; style=&quot;left:&#x27; + (monthStartIdx * pxPerDay) + &#x27;px;width:&#x27; + ((timelineDays - monthStartIdx) * pxPerDay) + &#x27;px;&quot;&gt;&#x27; + curMonthKey + &#x27;&lt;/div&gt;&#x27;;
     }
 
-    document.getElementById(&quot;ganttHeader&quot;).innerHTML =
+        var legendEl = document.getElementById(&#x27;prowlTechColorLegend&#x27;);
+    if (legendEl) {
+      legendEl.innerHTML = techs.length
+        ? &#x27;&lt;span style=&quot;font-weight:800;color:#475569;margin-right:4px;&quot;&gt;TECH COLORS:&lt;/span&gt;&#x27; + techs.map(function(t) {
+            return &#x27;&lt;span style=&quot;display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;background:&#x27; + (t.color||&#x27;#3b82f6&#x27;) + &#x27;;color:#fff;font-size:10px;font-weight:700;&quot;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/span&gt;&#x27;;
+          }).join(&#x27;&#x27;)
+        : &#x27;&lt;span style=&quot;color:#64748b;&quot;&gt;No technicians added yet — click 👷 Techs to add your team &amp;amp; colors.&lt;/span&gt;&#x27;;
+    }
+document.getElementById(&quot;ganttHeader&quot;).innerHTML =
       &#x27;&lt;div class=&quot;gantt-month-row&quot;&gt;&#x27; + monthHtml + &#x27;&lt;/div&gt;&#x27; +
       &#x27;&lt;div class=&quot;gantt-day-row&quot;&gt;&#x27; + dayHtml + &#x27;&lt;/div&gt;&#x27;;
 
@@ -12950,17 +12391,17 @@ function doPost(e) {
       var isLate = isBuildAtRisk(b);
 
       var b0StartIdx = diffDaysISO(timelineStart, blks[0].start);
-      var b4EndIso = addWorkingSpanEndISO(blks[4].start, blks[4].days);
+      var b4EndIso = addWorkingSpanEndISO(blks[5].start, blks[5].days);
       var b4EndIdx = diffDaysISO(timelineStart, b4EndIso);
       var lineLeft = b0StartIdx * pxPerDay + 4;
       var lineRight = (b4EndIdx + 1) * pxPerDay - 4;
       var bridgeHtml = &#x27;&lt;div style=&quot;position:absolute;top:25px;left:&#x27; + lineLeft + &#x27;px;width:&#x27; + Math.max(8, lineRight - lineLeft) + &#x27;px;border-top:2px dashed #64748b;opacity:0.7;pointer-events:none;z-index:1;&quot;&gt;&lt;/div&gt;&#x27;;
 
-      var b0EndIso = addWorkingSpanEndISO(blks[0].start, blks[0].days);
-      var waitGapDays = Math.max(0, diffDaysISO(b0EndIso, blks[1].start) - 1);
+      var b1EndIso = addWorkingSpanEndISO(blks[1].start, blks[1].days);
+      var waitGapDays = Math.max(0, diffDaysISO(b1EndIso, blks[2].start) - 1);
       if (waitGapDays &gt; 0) {
-        var wStartX = (diffDaysISO(timelineStart, b0EndIso) + 1) * pxPerDay;
-        var wEndX = diffDaysISO(timelineStart, blks[1].start) * pxPerDay;
+        var wStartX = (diffDaysISO(timelineStart, b1EndIso) + 1) * pxPerDay;
+        var wEndX = diffDaysISO(timelineStart, blks[2].start) * pxPerDay;
         var wWidth = wEndX - wStartX;
         if (wWidth &gt;= 26) {
           bridgeHtml += &#x27;&lt;div style=&quot;position:absolute;top:16px;left:&#x27; + (wStartX + 2) + &#x27;px;width:&#x27; + (wWidth - 4) + &#x27;px;text-align:center;pointer-events:none;z-index:2;&quot;&gt;&lt;span style=&quot;background:#f8fafc;border:1px solid #cbd5e1;color:#475569;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;white-space:nowrap;&quot;&gt;⏳ &#x27; + waitGapDays + &#x27;d wait&lt;/span&gt;&lt;/div&gt;&#x27;;
@@ -12984,6 +12425,7 @@ function doPost(e) {
           &#x27;onmousedown=&quot;startStageBlockDrag(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;, &#x27; + bi + &#x27;)&quot;&gt;&#x27; +
           &#x27;&lt;div style=&quot;font-size:10px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;&quot;&gt;&#x27; + (blk.done ? &#x27;✓ &#x27; : &#x27;&#x27;) + def.short + &#x27; (&#x27; + blk.days + &#x27;d)&lt;/div&gt;&#x27; +
           &#x27;&lt;div style=&quot;font-size:9px;font-weight:600;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;&quot;&gt;&#x27; + escapeHtml(blk.tech || &#x27;Unassigned&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;div class=&quot;resize-handle right&quot; title=&quot;Drag edge to extend/reduce days&quot; onmousedown=&quot;startStageBlockResize(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;, &#x27; + bi + &#x27;)&quot; style=&quot;position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize;background:rgba(255,255,255,0.22);border-radius:0 5px 5px 0;&quot;&gt;&lt;/div&gt;&#x27; +
         &#x27;&lt;/div&gt;&#x27;;
       }).join(&#x27;&#x27;);
 
@@ -13803,7 +13245,7 @@ function doPost(e) {
 
     renderModalStageStepper();
     modalBlocks = b ? JSON.parse(JSON.stringify(ensureBuildBlocks(b))) : ensureBuildBlocks({ orderDate: todayISO(), type: &quot;RRFB&quot;, qty: 1, mainTechs: [] });
-    modalPostBlocks = b ? JSON.parse(JSON.stringify(ensurePostBlocks(b))) : { pd: { na: false, tech: &quot;&quot;, days: 1, start: modalBlocks[1].start, pct: 0, done: false }, pw: { na: false, tech: &quot;&quot;, days: 1, start: nextWorkdayISO(addWorkingSpanEndISO(modalBlocks[2].start, modalBlocks[2].days)), pct: 0, done: false } };
+    modalPostBlocks = b ? JSON.parse(JSON.stringify(ensurePostBlocks(b))) : { pd: { na: false, tech: &quot;&quot;, days: 1, start: modalBlocks[2].start, pct: 0, done: false }, pw: { na: false, tech: &quot;&quot;, days: 1, start: nextWorkdayISO(addWorkingSpanEndISO(modalBlocks[3].start, modalBlocks[3].days)), pct: 0, done: false } };
     renderModalStageBlocks();
     renderModalTechPills();
     renderModalSubAssyList();
@@ -13819,7 +13261,7 @@ function doPost(e) {
     document.getElementById(&quot;prowlDocsTitle&quot;).textContent = &quot;📄 &quot; + (code || &quot;Build&quot;) + &quot; — BOM, Quote &amp; Work Orders&quot;;
     var body = document.getElementById(&quot;prowlDocsBody&quot;);
     if (!docs) {
-      body.innerHTML = &#x27;&lt;div style=&quot;font-size:12px;color:var(--text-muted);&quot;&gt;Open Prowl inside Datatrax to view linked BOM, Quote, and Work Order packets.&lt;/div&gt;&#x27;;
+      body.innerHTML = &#x27;&lt;div style=&quot;display:flex;flex-direction:column;gap:10px;font-size:12px;&quot;&gt;&lt;div&gt;&lt;strong&gt;Build:&lt;/strong&gt; &#x27; + escapeHtml(code) + &#x27; (&#x27; + escapeHtml(type) + &#x27;)&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; onclick=&quot;if(window.parent&amp;&amp;typeof window.parent.jumpToMetroplexTraveler===\&#x27;function\&#x27;){closeProwlDocsModal();closeBuildModal();window.parent.jumpToMetroplexTraveler(\&#x27;&#x27; + escapeHtml(code) + &#x27;\&#x27;, \&#x27;&#x27; + escapeHtml(code) + &#x27;-SP\&#x27;);}&quot;&gt;📋 Open Metroplex Shop Traveler &amp;amp; Checkpoints&lt;/button&gt;&lt;/div&gt;&#x27;;
     } else {
       var qHtml = &#x27;&lt;div style=&quot;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font-size:12px;&quot;&gt;&#x27; +
         &#x27;&lt;strong&gt;📄 Quote:&lt;/strong&gt; &#x27; + escapeHtml(docs.quoteRef) + &#x27; &amp;nbsp;|&amp;nbsp; &lt;strong&gt;Customer:&lt;/strong&gt; &#x27; + escapeHtml(docs.customer) +
@@ -15353,7 +14795,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #030 • 2026-12-02</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #033 • 2026-12-02</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15366,9 +14808,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 30;
+    window.DTX_BUILD_NUM = 33;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #030 • 2026-12-02';
+    window.DTX_BUILD_TAG = 'Build #033 • 2026-12-02';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
