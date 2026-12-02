@@ -217,7 +217,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #027</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #028</span>
               </span>
             </div>
 
@@ -8688,22 +8688,51 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             seenToday.add(bid);
           });
         });
-        // Also include builds whose Prowl stage or build window explicitly covers TODAY
+        // Also include builds whose 5-Block Stage Timeline, Post Blocks, or build window covers TODAY
+        const blockNames = ['BOM & Pick/Order', 'Sub-Assemblies', 'Main Assembly + QC1', 'QC2 Sign-Off', 'Packaging'];
+        const addDaysStr = (iso, n) => {
+          const d = new Date(iso + 'T00:00:00');
+          d.setDate(d.getDate() + n);
+          return d.toISOString().slice(0, 10);
+        };
         active.forEach(b => {
           if (seenToday.has(b.id) || seenToday.has(b.buildCode)) return;
+          const todayStages = [];
+          if (Array.isArray(b.blocks)) {
+            b.blocks.forEach((blk, bi) => {
+              if (!blk || blk.done || !blk.start) return;
+              const spanEnd = addDaysStr(blk.start, Math.max(0, (Number(blk.days) || 1) - 1));
+              if (blk.start <= TODAY && TODAY <= spanEnd) {
+                todayStages.push(`${blockNames[bi] || blk.key} [${blk.tech || 'Unassigned'}]`);
+              }
+            });
+          }
+          if (b.postBlocks) {
+            ['pd', 'pw'].forEach(pk => {
+              const pb = b.postBlocks[pk];
+              if (!pb || pb.na || pb.done || !pb.start) return;
+              const spanEnd = addDaysStr(pb.start, Math.max(0, (Number(pb.days) || 1) - 1));
+              if (pb.start <= TODAY && TODAY <= spanEnd) {
+                todayStages.push(`${pk === 'pd' ? 'Post Drilling' : 'Post Wiring'} [${pb.tech || 'Unassigned'}]`);
+              }
+            });
+          }
           const stList = Array.isArray(b.stages) ? b.stages : [];
           const todayStage = stList.find(s => s && s.start && s.end && s.start <= TODAY && TODAY <= s.end);
           const inWindow = (b.start && b.end && b.start <= TODAY && TODAY <= b.end) || (b.orderDue === TODAY);
-          if (todayStage || inWindow) {
+          if (todayStages.length) {
+            taskLines.push(`${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}) — ${todayStages.join(' | ')}${b.isPriority ? ' 🔥 PRIORITY' : ''}`);
+            seenToday.add(b.id);
+          } else if (todayStage || inWindow) {
             const mainT = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs.join(', ') : (Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs.join(', ') : 'Unassigned');
             const nxt = (typeof getNextTaskForBuild === 'function') ? getNextTaskForBuild(b) : (b.buildStatus || 'In Progress');
             const stName = todayStage ? (todayStage.name || todayStage.code || nxt) : nxt;
-            taskLines.push(`${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}) — Today: ${stName} [${mainT}]${b.isPriority ? ' 🔥 PRIORITY' : ''}`);
+            taskLines.push(`${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}) — ${stName} [${mainT}]${b.isPriority ? ' 🔥 PRIORITY' : ''}`);
             seenToday.add(b.id);
           }
         });
         if (!taskLines.length) {
-          taskLines.push(`No tasks scheduled specifically for today (${toDMY(TODAY)}) in Prowl.`);
+          taskLines.push('As per E&amp;I Active Orders Priority');
         }
         while (taskLines.length < 6) taskLines.push('&nbsp;');
 
@@ -8755,12 +8784,12 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const area = document.getElementById('tvToolboxPrintArea');
         area.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <img src="${FOX_TOOLBOX_LOGO_B64}" alt="FOX Canada" style="height:36px;object-fit:contain;" />
+            <img src="${(typeof window.FOX_LOGO_B64 === 'string' && window.FOX_LOGO_B64) ? ('data:image/png;base64,' + window.FOX_LOGO_B64) : FOX_TOOLBOX_LOGO_B64}" alt="FOX Canada" style="height:40px;object-fit:contain;" />
             <div style="font-size:13px;font-weight:700;color:#111827;">Tool-Box Meeting</div>
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;">
             <tr>
-              <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;width:13%;">Worksite:</td>
+              <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;width:15%;white-space:nowrap;">Worksite:</td>
               <td style="padding:6px 10px;border:1px solid #52525b;width:47%;">Fox Canada<br>2891 Box Springs Link NW, Medicine Hat AB</td>
               <td style="background:#18181b;color:#fff;font-weight:700;padding:6px 10px;border:1px solid #3f3f46;width:10%;">Date:</td>
               <td style="padding:6px 10px;border:1px solid #52525b;width:30%;">${todayPretty}</td>
@@ -15316,7 +15345,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #027 • 2026-12-02</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #028 • 2026-12-02</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15329,9 +15358,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 27;
+    window.DTX_BUILD_NUM = 28;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #027 • 2026-12-02';
+    window.DTX_BUILD_TAG = 'Build #028 • 2026-12-02';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
