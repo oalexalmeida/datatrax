@@ -186,6 +186,18 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     body.light-theme .text-green-300 { color: #15803d !important; }
     @keyframes dtxBlink { 0%, 49% { opacity: 1; transform: scale(1); } 50%, 100% { opacity: 0.2; transform: scale(1.12); } }
     .dtx-blink { display: inline-block; animation: dtxBlink 0.95s infinite; }
+  
+    @media (max-width: 920px), (max-height: 560px) {
+      header .px-3 { padding-left: 8px; padding-right: 8px; }
+      #prowlEmbedFrame { height: 78vh !important; min-height: 440px !important; }
+      #viewShopTv .rounded-xl, #viewShopTv .rounded-2xl { padding: 10px !important; }
+      #tvBuildGrid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 640px) {
+      #tvZoomBtn, #tvFullscreenBtn { display: none !important; }
+      #tvRadioSourceFilter, #tvRadioSelect { width: 100% !important; min-width: 0 !important; }
+    }
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
@@ -205,7 +217,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #021</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #024</span>
               </span>
             </div>
 
@@ -878,7 +890,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     <!-- VIEW 4.5: PROWL PRODUCTION CONTROL & PROJECT MANAGER -->
     <!-- ========================================== -->
     <section id="viewProduction" class="hidden">
-      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 134px); min-height: 500px;"></iframe>
+      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 134px); min-height: 360px;"></iframe>
     </section>
 
     <!-- VIEW: BLASTER SHOP TV & RADIO DISPLAY -->
@@ -887,8 +899,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <span class="px-2.5 py-1 rounded-md bg-orange-950 text-orange-300 border border-orange-700/60 text-xs font-mono font-bold">📺 SHOP TV</span>
-          <button id="tvZoomBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-600/60" title="Scale Shop TV text size">🔍 TV Size: 100%</button>
-          <button id="tvFullscreenBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">⛶ Fullscreen</button>
+          <button id="tvZoomBtn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-600/60" title="Scale Shop TV text size">🔍 TV Size: 100%</button>
+          <button id="tvFullscreenBtn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">⛶ Fullscreen</button>
         </div>
 
         <!-- Upgraded Shop Radio Console -->
@@ -10982,6 +10994,21 @@ function doPost(e) {
   body.dark-theme .gantt-row.missing-parts-row { background: rgba(120, 53, 15, 0.25) !important; }
   body.dark-theme .modal-hdr,
   body.dark-theme .modal-ftr { background: #020617 !important; border-color: #334155 !important; }
+
+  @media (max-width: 920px), (max-height: 560px) {
+    .app-header { padding: 6px 10px !important; }
+    .kpi-bar { padding: 4px 8px !important; gap: 4px !important; }
+    .kpi-card { padding: 4px 8px !important; }
+    .kpi-val { font-size: 13px !important; }
+    .tech-roster { padding: 4px 8px !important; }
+    .toolbar { padding: 4px 8px !important; gap: 4px !important; }
+    .workspace { min-height: 300px !important; }
+  }
+  @media (max-width: 768px) {
+    .workspace { flex-direction: column !important; height: auto !important; overflow-y: auto !important; }
+    .left-pane, .right-pane { width: 100% !important; min-width: 100% !important; max-width: 100% !important; height: 340px !important; flex: none !important; }
+    .splitter { display: none !important; }
+  }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -11236,13 +11263,13 @@ function doPost(e) {
         &lt;div class=&quot;pill-select-group&quot; id=&quot;modalMainTechPills&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
 
-      &lt;!-- Full Build Lifecycle Pipeline (Pre-Build Procurement + Shop Floor) --&gt;
+      &lt;!-- 5-Block Stage Timeline &amp; Forward-Cascade Scheduler --&gt;
       &lt;div class=&quot;form-group&quot; style=&quot;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;&quot;&gt;
-        &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;&quot;&gt;
-          &lt;label style=&quot;margin:0;font-weight:800;color:#0f172a;&quot;&gt;🔄 Build Lifecycle Pipeline (Independent Pre-Build Dates • Shop ESD/Due on Main &amp;amp; Pack)&lt;/label&gt;
-          &lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;BOM (24h) → Pick/Order (24h) → Parts Wait → Sub-Assy → Main → QC1 → QC2 → Pack&lt;/span&gt;
+        &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;&quot;&gt;
+          &lt;label style=&quot;margin:0;font-weight:800;color:#0f172a;&quot;&gt;📊 5-Block Stage Timeline (Fixed Days • Pushing Any Block Cascades Downstream)&lt;/label&gt;
+          &lt;span id=&quot;modalBlocksShipBadge&quot; style=&quot;font-size:11px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:999px;&quot;&gt;Shipping: —&lt;/span&gt;
         &lt;/div&gt;
-        &lt;div id=&quot;modalLifecyclePipeline&quot; style=&quot;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;&quot;&gt;&lt;/div&gt;
+        &lt;div id=&quot;modalStageBlocks&quot; style=&quot;display:flex;flex-direction:column;gap:6px;&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
 
       &lt;!-- Sub-Assemblies BOM &amp; Completion Dates --&gt;
@@ -11632,66 +11659,180 @@ function doPost(e) {
   var timelineDays = 60;
   var modalSubAssys = [];
   var modalSelectedStage = 1;
-  var LIFECYCLE_STEPS = [
-    { key: &#x27;bom&#x27;, label: &#x27;1. BOM Created (24h SLA)&#x27;, phase: &#x27;Pre-Build&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;pick&#x27;, label: &#x27;2. Parts Picked &amp; Ordered (24h)&#x27;, phase: &#x27;Pre-Build&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;wait&#x27;, label: &#x27;3. Parts Received (Wait Gate)&#x27;, phase: &#x27;Procurement&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;sub&#x27;, label: &#x27;4. Sub-Assemblies Prepped&#x27;, phase: &#x27;Shop Floor&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;main&#x27;, label: &#x27;5. Main Assembly (Start→Finish)&#x27;, phase: &#x27;Shop (Due/ESD)&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;qc1&#x27;, label: &#x27;6. QC1 (Same Main Tech)&#x27;, phase: &#x27;Quality&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;qc2&#x27;, label: &#x27;7. QC2 (Final Sign-Off)&#x27;, phase: &#x27;Quality&#x27;, defaultTech: &#x27;&#x27; },
-    { key: &#x27;pack&#x27;, label: &#x27;8. Packaging (Due/ESD)&#x27;, phase: &#x27;Shipping&#x27;, defaultTech: &#x27;&#x27; }
+  var STAGE_BLOCK_DEFS = [
+    { key: &#x27;bom&#x27;, label: &#x27;1. BOM &amp; Parts Pick/Order&#x27;, short: &#x27;BOM/Pick&#x27;, defaultDays: 1, color: &#x27;#6366f1&#x27; },
+    { key: &#x27;sub&#x27;, label: &#x27;2. Sub-Assemblies&#x27;, short: &#x27;Sub-Assy&#x27;, defaultDays: 1, color: &#x27;#0284c7&#x27; },
+    { key: &#x27;main&#x27;, label: &#x27;3. Main Assembly + QC1&#x27;, short: &#x27;Main+QC1&#x27;, defaultDays: 2, color: &#x27;#059669&#x27; },
+    { key: &#x27;qc2&#x27;, label: &#x27;4. QC2 Sign-Off&#x27;, short: &#x27;QC2&#x27;, defaultDays: 1, color: &#x27;#d97706&#x27; },
+    { key: &#x27;pack&#x27;, label: &#x27;5. Packaging&#x27;, short: &#x27;Pack&#x27;, defaultDays: 1, color: &#x27;#7c3aed&#x27; }
   ];
-  var modalLifecycle = [];
+  var modalBlocks = [];
 
-  function ensureBuildLifecycle(b) {
-    if (!Array.isArray(b.lifecycle) || b.lifecycle.length !== LIFECYCLE_STEPS.length) {
-      var existing = Array.isArray(b.lifecycle) ? b.lifecycle : [];
-      b.lifecycle = LIFECYCLE_STEPS.map(function(st) {
-        var found = existing.find(function(x){ return x &amp;&amp; x.key === st.key; });
-        return found ? { key: st.key, done: Boolean(found.done), date: found.date || &#x27;&#x27;, tech: found.tech || &#x27;&#x27; } : { key: st.key, done: false, date: &#x27;&#x27;, tech: &#x27;&#x27; };
+  function nextWorkdayISO(iso) {
+    var d = parseISODate(addDaysISO(iso, 1));
+    var guard = 0;
+    while (isNonWorkDay(d) &amp;&amp; guard &lt; 14) {
+      d.setDate(d.getDate() + 1);
+      guard++;
+    }
+    return toISODate(d);
+  }
+
+  function addWorkingSpanEndISO(startIso, workDays) {
+    var count = Math.max(1, Number(workDays) || 1);
+    var d = parseISODate(startIso);
+    var guard = 0;
+    while (isNonWorkDay(d) &amp;&amp; guard &lt; 14) { d.setDate(d.getDate() + 1); guard++; }
+    var added = 1;
+    while (added &lt; count &amp;&amp; guard &lt; 120) {
+      d.setDate(d.getDate() + 1);
+      if (!isNonWorkDay(d)) added++;
+      guard++;
+    }
+    return toISODate(d);
+  }
+
+  function ensureBuildBlocks(b) {
+    if (!Array.isArray(b.blocks) || b.blocks.length !== 5) {
+      var baseStart = b.orderDate || todayISO();
+      var estMain = Math.max(1, Math.round(calcEstDays(b.type, b.qty) || 2));
+      var defaultTech = (b.mainTechs &amp;&amp; b.mainTechs[0]) ? b.mainTechs[0] : &#x27;&#x27;;
+      var cur = baseStart;
+      b.blocks = STAGE_BLOCK_DEFS.map(function(def, idx) {
+        var dCount = (def.key === &#x27;main&#x27;) ? estMain : def.defaultDays;
+        var st = cur;
+        var en = addWorkingSpanEndISO(st, dCount);
+        cur = (idx === 0) ? addDaysISO(en, 5) : nextWorkdayISO(en);
+        var curD = parseISODate(cur);
+        var g = 0;
+        while (isNonWorkDay(curD) &amp;&amp; g &lt; 14) { curD.setDate(curD.getDate() + 1); g++; }
+        cur = toISODate(curD);
+        return { key: def.key, start: st, days: dCount, tech: defaultTech, done: false };
       });
     }
-    return b.lifecycle;
+    return b.blocks;
   }
 
-  function renderModalLifecycle() {
-    var box = document.getElementById(&#x27;modalLifecyclePipeline&#x27;);
+  function cascadeBlocksFrom(blocksArr, fromIdx, syncBuildObj) {
+    for (var i = fromIdx; i &lt; blocksArr.length - 1; i++) {
+      var upEnd = addWorkingSpanEndISO(blocksArr[i].start, blocksArr[i].days);
+      var minNextStart = nextWorkdayISO(upEnd);
+      if (!blocksArr[i + 1].start || blocksArr[i + 1].start &lt; minNextStart) {
+        blocksArr[i + 1].start = minNextStart;
+      }
+    }
+    if (syncBuildObj &amp;&amp; blocksArr.length === 5) {
+      var shipEnd = addWorkingSpanEndISO(blocksArr[4].start, blocksArr[4].days);
+      syncBuildObj.esd = shipEnd;
+      syncBuildObj.endDate = shipEnd;
+      if (!syncBuildObj.orderDue) syncBuildObj.orderDue = shipEnd;
+    }
+  }
+
+  function renderModalStageBlocks() {
+    var box = document.getElementById(&#x27;modalStageBlocks&#x27;);
     if (!box) return;
-    box.innerHTML = LIFECYCLE_STEPS.map(function(st, i) {
-      var rec = modalLifecycle[i] || { key: st.key, done: false, date: &#x27;&#x27;, tech: &#x27;&#x27; };
-      var bg = rec.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;;
-      var bd = rec.done ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;;
-      return &#x27;&lt;div style=&quot;background:&#x27; + bg + &#x27;;border:1px solid &#x27; + bd + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;display:flex;flex-direction:column;gap:4px;&quot;&gt;&#x27; +
-        &#x27;&lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;gap:4px;&quot;&gt;&#x27; +
-          &#x27;&lt;label style=&quot;display:flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&#x27; +
-            &#x27;&lt;input type=&quot;checkbox&quot; &#x27; + (rec.done ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;toggleModalLifecycleDone(&#x27; + i + &#x27;, this.checked)&quot; /&gt;&#x27; +
-            &#x27;&lt;span&gt;&#x27; + st.label + &#x27;&lt;/span&gt;&#x27; +
-          &#x27;&lt;/label&gt;&#x27; +
-        &#x27;&lt;/div&gt;&#x27; +
-        &#x27;&lt;div style=&quot;display:flex;gap:4px;align-items:center;&quot;&gt;&#x27; +
-          &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(rec.date || &#x27;&#x27;) + &#x27;&quot; onchange=&quot;setModalLifecycleDate(&#x27; + i + &#x27;, this.value)&quot; style=&quot;flex:1;font-size:10px;padding:2px 4px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;&quot; title=&quot;&#x27; + st.phase + &#x27; Date&quot; /&gt;&#x27; +
-          &#x27;&lt;select onchange=&quot;setModalLifecycleTech(&#x27; + i + &#x27;, this.value)&quot; style=&quot;width:82px;font-size:10px;padding:2px 4px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;&quot;&gt;&#x27; +
-            &#x27;&lt;option value=&quot;&quot;&gt;Tech...&lt;/option&gt;&#x27; +
-            techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (rec.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
+    cascadeBlocksFrom(modalBlocks, 0, null);
+    var finalShip = modalBlocks.length === 5 ? addWorkingSpanEndISO(modalBlocks[4].start, modalBlocks[4].days) : &#x27;&#x27;;
+    var shipBadge = document.getElementById(&#x27;modalBlocksShipBadge&#x27;);
+    if (shipBadge) shipBadge.textContent = finalShip ? (&#x27;Final Shipping Date: &#x27; + isoToMetric(finalShip)) : &#x27;Shipping: —&#x27;;
+
+    box.innerHTML = STAGE_BLOCK_DEFS.map(function(def, i) {
+      var blk = modalBlocks[i] || { key: def.key, start: todayISO(), days: def.defaultDays, tech: &#x27;&#x27;, done: false };
+      var endIso = addWorkingSpanEndISO(blk.start, blk.days);
+      var waitHtml = &#x27;&#x27;;
+      if (i === 1 &amp;&amp; modalBlocks[0]) {
+        var b0End = addWorkingSpanEndISO(modalBlocks[0].start, modalBlocks[0].days);
+        var waitDays = Math.max(0, diffDaysISO(b0End, blk.start) - 1);
+        waitHtml = &#x27;&lt;div style=&quot;font-size:10px;color:#64748b;font-weight:700;padding:2px 8px;border-left:2px dashed #94a3b8;margin-left:10px;&quot;&gt;⏳ Waiting Period for Parts: &#x27; + waitDays + &#x27; day(s)&lt;/div&gt;&#x27;;
+      }
+      return waitHtml +
+        &#x27;&lt;div style=&quot;display:grid;grid-template-columns:1.3fr 110px 70px 125px 95px 52px;gap:6px;align-items:center;background:&#x27; + (blk.done ? &#x27;#ecfdf5&#x27; : &#x27;#ffffff&#x27;) + &#x27;;border:1px solid &#x27; + (blk.done ? &#x27;#10b981&#x27; : &#x27;#cbd5e1&#x27;) + &#x27;;border-left:4px solid &#x27; + def.color + &#x27;;border-radius:8px;padding:6px 8px;font-size:11px;&quot;&gt;&#x27; +
+          &#x27;&lt;div style=&quot;font-weight:800;color:#0f172a;&quot;&gt;&#x27; + def.label + &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;select onchange=&quot;setModalBlockTech(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;&quot;&gt;&#x27; +
+            &#x27;&lt;option value=&quot;&quot;&gt;Unassigned&lt;/option&gt;&#x27; +
+            techs.map(function(t){ return &#x27;&lt;option value=&quot;&#x27; + escapeHtml(t.name) + &#x27;&quot;&#x27; + (blk.tech === t.name ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + escapeHtml(t.name) + &#x27;&lt;/option&gt;&#x27;; }).join(&#x27;&#x27;) +
           &#x27;&lt;/select&gt;&#x27; +
-        &#x27;&lt;/div&gt;&#x27; +
-      &#x27;&lt;/div&gt;&#x27;;
+          &#x27;&lt;div style=&quot;display:flex;align-items:center;gap:3px;&quot;&gt;&#x27; +
+            &#x27;&lt;input type=&quot;number&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;&#x27; + (Number(blk.days)||1) + &#x27;&quot; onchange=&quot;setModalBlockDays(&#x27; + i + &#x27;, this.value)&quot; style=&quot;width:44px;font-size:11px;font-weight:700;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;&quot; title=&quot;Fixed Days&quot; /&gt;&#x27; +
+            &#x27;&lt;span style=&quot;font-size:10px;color:#64748b;&quot;&gt;d&lt;/span&gt;&#x27; +
+          &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;input type=&quot;date&quot; value=&quot;&#x27; + escapeHtml(blk.start) + &#x27;&quot; onchange=&quot;setModalBlockStart(&#x27; + i + &#x27;, this.value)&quot; style=&quot;font-size:11px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;&quot; /&gt;&#x27; +
+          &#x27;&lt;div style=&quot;font-size:10px;font-family:monospace;color:#334155;text-align:right;&quot;&gt;→ &#x27; + isoToMetric(endIso) + &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;label style=&quot;display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;margin:0;&quot;&gt;&lt;input type=&quot;checkbox&quot; &#x27; + (blk.done ? &#x27;checked &#x27; : &#x27;&#x27;) + &#x27;onchange=&quot;setModalBlockDone(&#x27; + i + &#x27;, this.checked)&quot; /&gt;Done&lt;/label&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27;;
     }).join(&#x27;&#x27;);
   }
-  window.toggleModalLifecycleDone = function(i, val) {
-    if (!modalLifecycle[i]) return;
-    modalLifecycle[i].done = Boolean(val);
-    if (val &amp;&amp; !modalLifecycle[i].date) modalLifecycle[i].date = todayISO();
-    renderModalLifecycle();
+  window.setModalBlockTech = function(i, val) { if (modalBlocks[i]) { modalBlocks[i].tech = val; } };
+  window.setModalBlockDays = function(i, val) {
+    if (!modalBlocks[i]) return;
+    modalBlocks[i].days = Math.max(1, parseInt(val, 10) || 1);
+    cascadeBlocksFrom(modalBlocks, i, null);
+    renderModalStageBlocks();
   };
-  window.setModalLifecycleDate = function(i, val) {
-    if (!modalLifecycle[i]) return;
-    modalLifecycle[i].date = val;
+  window.setModalBlockStart = function(i, val) {
+    if (!modalBlocks[i] || !val) return;
+    modalBlocks[i].start = val;
+    cascadeBlocksFrom(modalBlocks, i, null);
+    renderModalStageBlocks();
   };
-  window.setModalLifecycleTech = function(i, val) {
-    if (!modalLifecycle[i]) return;
-    modalLifecycle[i].tech = val;
+  window.setModalBlockDone = function(i, val) {
+    if (!modalBlocks[i]) return;
+    modalBlocks[i].done = Boolean(val);
+    renderModalStageBlocks();
+  };
+
+  window.startStageBlockDrag = function(e, buildId, blockIdx) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    hideBarTooltip();
+    var b = builds.find(function(x){ return x.id === buildId; });
+    if (!b) return;
+    ensureBuildBlocks(b);
+    var blk = b.blocks[blockIdx];
+    if (!blk) return;
+    var startX = e.clientX;
+    var origStarts = b.blocks.map(function(x){ return x.start; });
+    var moved = false;
+    var hud = document.getElementById(&quot;dragHud&quot;);
+
+    function onMove(ev) {
+      var dx = ev.clientX - startX;
+      if (Math.abs(dx) &gt; 3) moved = true;
+      if (!moved) return;
+      var deltaDays = Math.round(dx / pxPerDay);
+      for (var k = 0; k &lt; b.blocks.length; k++) b.blocks[k].start = origStarts[k];
+      var newStart = addDaysISO(origStarts[blockIdx], deltaDays);
+      if (blockIdx &gt; 0) {
+        var upEnd = addWorkingSpanEndISO(b.blocks[blockIdx - 1].start, b.blocks[blockIdx - 1].days);
+        var minS = nextWorkdayISO(upEnd);
+        if (newStart &lt; minS) newStart = minS;
+      }
+      b.blocks[blockIdx].start = newStart;
+      cascadeBlocksFrom(b.blocks, blockIdx, b);
+      b.orderDate = b.blocks[0].start;
+      if (hud) {
+        var bEnd = addWorkingSpanEndISO(blk.start, blk.days);
+        var shipEnd = addWorkingSpanEndISO(b.blocks[4].start, b.blocks[4].days);
+        hud.style.display = &quot;block&quot;;
+        hud.textContent = b.buildCode + &quot; • &quot; + STAGE_BLOCK_DEFS[blockIdx].short + &quot; (&quot; + blk.days + &quot;d): &quot; + isoToMetric(blk.start) + &quot; → &quot; + isoToMetric(bEnd) + &quot; | Ship: &quot; + isoToMetric(shipEnd);
+      }
+      renderGantt(getFilteredBuilds());
+    }
+    function onUp() {
+      document.removeEventListener(&quot;mousemove&quot;, onMove);
+      document.removeEventListener(&quot;mouseup&quot;, onUp);
+      if (hud) hud.style.display = &quot;none&quot;;
+      if (moved) {
+        persistState();
+        renderAll();
+      } else {
+        openBuildModal(buildId);
+      }
+    }
+    document.addEventListener(&quot;mousemove&quot;, onMove);
+    document.addEventListener(&quot;mouseup&quot;, onUp);
   };
   var modalMainTechs = [];
   var modalSubTechs = [];
@@ -12502,71 +12643,48 @@ function doPost(e) {
     }
 
     var rowsHtml = visibleBuilds.map(function(b) {
-      var startIdx = diffDaysISO(timelineStart, b.orderDate);
-      var barEndISO = getBuildEndISO(b) || b.orderDue || b.orderDate;
-      var endIdx = Math.max(startIdx, diffDaysISO(timelineStart, barEndISO));
-
-      // Split bar into contiguous working-day segments (skipping weekends & shop holidays)
-      var segments = [];
-      var curSeg = null;
-      for (var dIdx = startIdx; dIdx <= endIdx; dIdx++) {
-        var dIso = addDaysISO(timelineStart, dIdx);
-        var dObj = parseISODate(dIso);
-        if (!isNonWorkDay(dObj)) {
-          if (!curSeg) curSeg = { start: dIdx, end: dIdx };
-          else curSeg.end = dIdx;
-        } else {
-          if (curSeg) { segments.push(curSeg); curSeg = null; }
-        }
-      }
-      if (curSeg) segments.push(curSeg);
-      if (!segments.length) segments.push({ start: startIdx, end: endIdx });
-
-      // Find widest segment to place the full label cleanly
-      var widestIdx = 0;
-      segments.forEach(function(seg, si) {
-        if ((seg.end - seg.start) > (segments[widestIdx].end - segments[widestIdx].start)) widestIdx = si;
-      });
-
+      var blks = ensureBuildBlocks(b);
       var dueIdx = b.orderDue ? diffDaysISO(timelineStart, b.orderDue) : -999;
       var dueLeft = dueIdx * pxPerDay + (pxPerDay / 2);
       var isLate = isBuildAtRisk(b);
 
-      var stg = getStageObj(b.stage);
-      var stagePips = STAGES.map(function(s) {
-        return &#x27;&lt;span class=&quot;&#x27; + (s.id &lt;= b.stage ? &#x27;done&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;/span&gt;&#x27;;
-      }).join(&quot;&quot;);
+      var b0StartIdx = diffDaysISO(timelineStart, blks[0].start);
+      var b4EndIso = addWorkingSpanEndISO(blks[4].start, blks[4].days);
+      var b4EndIdx = diffDaysISO(timelineStart, b4EndIso);
+      var lineLeft = b0StartIdx * pxPerDay + 4;
+      var lineRight = (b4EndIdx + 1) * pxPerDay - 4;
+      var bridgeHtml = &#x27;&lt;div style=&quot;position:absolute;top:25px;left:&#x27; + lineLeft + &#x27;px;width:&#x27; + Math.max(8, lineRight - lineLeft) + &#x27;px;border-top:2px dashed #64748b;opacity:0.7;pointer-events:none;z-index:1;&quot;&gt;&lt;/div&gt;&#x27;;
 
-      var barLabel = escapeHtml(b.buildCode) + (b.customer ? &quot; • &quot; + escapeHtml(b.customer) : &quot;&quot;) + &quot; (&quot; + stg.short + &quot; • &quot; + b.pct + &quot;%)&quot;;
-      if (b.includesInstall) barLabel = &quot;🔧 &quot; + barLabel;
-      if (b.isPriority) barLabel = &quot;🔥 &quot; + barLabel;
-      if ((b.buildStatus || &quot;In Progress&quot;) === &quot;On Hold&quot;) barLabel = &quot;⏸ HOLD • &quot; + barLabel;
-      if (b.hasMissingParts) barLabel = &#x27;&lt;span class=&quot;blink-attn&quot;&gt;⚠&lt;/span&gt; &#x27; + barLabel;
-
-      var bridgeHtml = &quot;&quot;;
-      if (segments.length &gt; 1) {
-        var bLeft = segments[0].start * pxPerDay + 8;
-        var bRight = (segments[segments.length - 1].end + 1) * pxPerDay - 8;
-        bridgeHtml = &#x27;&lt;div style=&quot;position:absolute;top:26px;left:&#x27; + bLeft + &#x27;px;width:&#x27; + Math.max(4, bRight - bLeft) + &#x27;px;border-top:2px dashed #94a3b8;opacity:0.65;pointer-events:none;z-index:1;&quot;&gt;&lt;/div&gt;&#x27;;
+      var b0EndIso = addWorkingSpanEndISO(blks[0].start, blks[0].days);
+      var waitGapDays = Math.max(0, diffDaysISO(b0EndIso, blks[1].start) - 1);
+      if (waitGapDays &gt; 0) {
+        var wStartX = (diffDaysISO(timelineStart, b0EndIso) + 1) * pxPerDay;
+        var wEndX = diffDaysISO(timelineStart, blks[1].start) * pxPerDay;
+        var wWidth = wEndX - wStartX;
+        if (wWidth &gt;= 26) {
+          bridgeHtml += &#x27;&lt;div style=&quot;position:absolute;top:16px;left:&#x27; + (wStartX + 2) + &#x27;px;width:&#x27; + (wWidth - 4) + &#x27;px;text-align:center;pointer-events:none;z-index:2;&quot;&gt;&lt;span style=&quot;background:#f8fafc;border:1px solid #cbd5e1;color:#475569;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;white-space:nowrap;&quot;&gt;⏳ &#x27; + waitGapDays + &#x27;d wait&lt;/span&gt;&lt;/div&gt;&#x27;;
+        }
       }
 
-      var segsHtml = segments.map(function(seg, si) {
-        var sLeft = seg.start * pxPerDay;
-        var sWidth = Math.max(pxPerDay, (seg.end - seg.start + 1) * pxPerDay);
-        var segLbl = (si === widestIdx) ? barLabel : (&#x27;&lt;span style=&quot;opacity:0.85;&quot;&gt;&#x27; + escapeHtml(b.buildCode) + &#x27;&lt;/span&gt;&#x27;);
-        return &#x27;&lt;div class=&quot;gantt-bar&#x27; + (b.hasMissingParts ? &#x27; missing-parts&#x27; : &#x27;&#x27;) + ((b.buildStatus || &quot;In Progress&quot;) === &quot;On Hold&quot; ? &#x27; on-hold&#x27; : &#x27;&#x27;) + &#x27;&quot; &#x27; +
-          &#x27;style=&quot;left:&#x27; + sLeft + &#x27;px;width:&#x27; + sWidth + &#x27;px;z-index:2;&#x27; + getBarFillStyle(b) + &#x27;&quot; &#x27; +
-          &#x27;onmousedown=&quot;startBarDrag(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;, \&#x27;move\&#x27;)&quot; &#x27; +
-          &#x27;onmouseenter=&quot;showBarTooltip(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;)&quot; &#x27; +
-          &#x27;onmousemove=&quot;moveBarTooltip(event)&quot; &#x27; +
-          &#x27;onmouseleave=&quot;hideBarTooltip()&quot;&gt;&#x27; +
-          (si === 0 ? &#x27;&lt;div class=&quot;resize-handle left&quot; onmousedown=&quot;startBarDrag(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;, \&#x27;resize-left\&#x27;)&quot;&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
-          &#x27;&lt;div class=&quot;gantt-bar-progress&quot; style=&quot;width:&#x27; + b.pct + &#x27;%;&quot;&gt;&lt;/div&gt;&#x27; +
-          &#x27;&lt;div class=&quot;gantt-bar-content&quot;&gt;&lt;span&gt;&#x27; + segLbl + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; +
-          &#x27;&lt;div class=&quot;gantt-bar-stages&quot;&gt;&#x27; + stagePips + &#x27;&lt;/div&gt;&#x27; +
-          (si === segments.length - 1 ? &#x27;&lt;div class=&quot;resize-handle right&quot; onmousedown=&quot;startBarDrag(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;, \&#x27;resize-right\&#x27;)&quot;&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+      var segsHtml = blks.map(function(blk, bi) {
+        var def = STAGE_BLOCK_DEFS[bi];
+        var sIdx = diffDaysISO(timelineStart, blk.start);
+        var eIso = addWorkingSpanEndISO(blk.start, blk.days);
+        var eIdx = Math.max(sIdx, diffDaysISO(timelineStart, eIso));
+        var sLeft = sIdx * pxPerDay + 1;
+        var sWidth = Math.max(pxPerDay - 2, (eIdx - sIdx + 1) * pxPerDay - 2);
+        var techCol = blk.tech ? getTechColor(blk.tech) : def.color;
+        var tipTxt = b.buildCode + &#x27; • &#x27; + def.label + &#x27; (&#x27; + blk.days + &#x27;d)\n&#x27; +
+          &#x27;Tech: &#x27; + (blk.tech || &#x27;Unassigned&#x27;) + &#x27;\n&#x27; +
+          &#x27;Dates: &#x27; + isoToMetric(blk.start) + &#x27; → &#x27; + isoToMetric(eIso) + &#x27;\n&#x27; +
+          &#x27;Final Shipping: &#x27; + isoToMetric(b4EndIso);
+        return &#x27;&lt;div class=&quot;gantt-bar&quot; style=&quot;left:&#x27; + sLeft + &#x27;px;width:&#x27; + sWidth + &#x27;px;top:9px;height:32px;background:&#x27; + techCol + &#x27;;border:&#x27; + (blk.done ? &#x27;2px solid #10b981&#x27; : &#x27;1px solid rgba(15,23,42,0.22)&#x27;) + &#x27;;border-radius:6px;z-index:4;padding:0 5px;display:flex;flex-direction:column;justify-content:center;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,0.16);&quot; &#x27; +
+          &#x27;title=&quot;&#x27; + escapeHtml(tipTxt) + &#x27;&quot; &#x27; +
+          &#x27;onmousedown=&quot;startStageBlockDrag(event, \&#x27;&#x27; + b.id + &#x27;\&#x27;, &#x27; + bi + &#x27;)&quot;&gt;&#x27; +
+          &#x27;&lt;div style=&quot;font-size:10px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;&quot;&gt;&#x27; + (blk.done ? &#x27;✓ &#x27; : &#x27;&#x27;) + def.short + &#x27; (&#x27; + blk.days + &#x27;d)&lt;/div&gt;&#x27; +
+          &#x27;&lt;div style=&quot;font-size:9px;font-weight:600;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;&quot;&gt;&#x27; + escapeHtml(blk.tech || &#x27;Unassigned&#x27;) + &#x27;&lt;/div&gt;&#x27; +
         &#x27;&lt;/div&gt;&#x27;;
-      }).join(&quot;&quot;);
+      }).join(&#x27;&#x27;);
 
       return &#x27;&lt;div class=&quot;gantt-row&#x27; + (b.hasMissingParts ? &#x27; missing-parts-row&#x27; : &#x27;&#x27;) + &#x27;&quot; data-id=&quot;&#x27; + b.id + &#x27;&quot;&gt;&#x27; +
         bridgeHtml + segsHtml +
@@ -13384,8 +13502,8 @@ function doPost(e) {
     }
 
     renderModalStageStepper();
-    modalLifecycle = b ? JSON.parse(JSON.stringify(ensureBuildLifecycle(b))) : LIFECYCLE_STEPS.map(function(st){ return { key: st.key, done: false, date: &#x27;&#x27;, tech: &#x27;&#x27; }; });
-    renderModalLifecycle();
+    modalBlocks = b ? JSON.parse(JSON.stringify(ensureBuildBlocks(b))) : ensureBuildBlocks({ orderDate: todayISO(), type: &quot;RRFB&quot;, qty: 1, mainTechs: [] });
+    renderModalStageBlocks();
     renderModalTechPills();
     renderModalSubAssyList();
     document.getElementById(&quot;buildModalBackdrop&quot;).classList.add(&quot;open&quot;);
@@ -14924,7 +15042,7 @@ function doPost(e) {
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #021 • 2026-12-01</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #024 • 2026-12-01</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14937,9 +15055,9 @@ function doPost(e) {
 
 
   <script>
-    window.DTX_BUILD_NUM = 21;
+    window.DTX_BUILD_NUM = 24;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #021 • 2026-12-01';
+    window.DTX_BUILD_TAG = 'Build #024 • 2026-12-01';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
