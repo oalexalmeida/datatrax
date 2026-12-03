@@ -235,7 +235,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #051</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #052</span>
               </span>
             </div>
 
@@ -9846,7 +9846,7 @@ function doPost(e) {
   .table-scroll {
     flex: none;
     overflow-x: scroll;
-    overflow-y: visible;
+    overflow-y: hidden;
     position: relative;
   }
   table.build-table {
@@ -10174,7 +10174,7 @@ function doPost(e) {
   .gantt-scroll {
     flex: none;
     overflow-x: scroll;
-    overflow-y: visible;
+    overflow-y: hidden;
     position: relative;
     background: #ffffff;
   }
@@ -13243,6 +13243,8 @@ document.getElementById("ganttHeader").innerHTML =
     renderGantt(visible);
     setTimeout(function() {
       try {
+        var _ts = document.getElementById('tableScroll'); if (_ts) _ts.scrollTop = 0;
+        var _gs = document.getElementById('ganttScroll'); if (_gs) _gs.scrollTop = 0;
         if (window.parent &amp;&amp; window.parent !== window) {
           var appEl = document.querySelector('.app');
           var h = Math.max(document.documentElement.scrollHeight, appEl ? appEl.scrollHeight : 0);
@@ -15426,7 +15428,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #051 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #052 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15441,7 +15443,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #051 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #052 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15556,7 +15558,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #051</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #052</span>
         </button>
       </div>
     </div>
