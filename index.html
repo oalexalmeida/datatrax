@@ -218,7 +218,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #039</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #040</span>
               </span>
             </div>
 
@@ -940,7 +940,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             <h3 class="text-lg font-extrabold text-white uppercase tracking-wider">🔨 This Week's Builds &amp; Active Work Orders</h3>
             <button id="tvJumpProwlBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">🎯 Edit in PROWL</button>
           </div>
-          <div id="tvMorningCheckIn" class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/80 flex flex-wrap items-center gap-1.5 text-xs"></div>
+          <div id="tvMorningCheckIn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300 dark:border-slate-700/80 flex flex-wrap items-center gap-1.5 text-xs"></div>
           <div id="tvTechFilterBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
           <div id="tvWeekBuildsList" class="flex flex-col gap-2"></div>
         </div>
@@ -6881,7 +6881,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
       function getLiveProwlBuilds() {
         try {
-          const raw = (window.dtxProwlStore && window.dtxProwlStore['prowl_builds_v1']) || localStorage.getItem('prowl_builds_v1');
+          const raw = localStorage.getItem('prowl_builds_v1') || (window.dtxProwlStore && window.dtxProwlStore['prowl_builds_v1']);
           if (raw) {
             const arr = JSON.parse(raw);
             if (Array.isArray(arr)) return arr;
@@ -6891,7 +6891,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       }
       function getLiveProwlTechs() {
         try {
-          const raw = (window.dtxProwlStore && window.dtxProwlStore['prowl_techs_v1']) || localStorage.getItem('prowl_techs_v1');
+          const raw = localStorage.getItem('prowl_techs_v1') || (window.dtxProwlStore && window.dtxProwlStore['prowl_techs_v1']);
           if (raw) {
             const arr = JSON.parse(raw);
             if (Array.isArray(arr)) return arr;
@@ -7246,48 +7246,95 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           }).join('<span class="text-slate-500 text-[9px] font-bold">→</span>');
         };
 
-        document.getElementById('tvWeekBuildsList').innerHTML = tvShownBuilds.slice(0, 24).map(b => {
-          const prog = Number(b.pct) || 0;
-          const todayTechs = getTodayBuildTechs(b);
-          const todayColors = todayTechs.map(n => techColorMap[n.toLowerCase()] || '#0284c7');
-          const primaryTech = todayTechs[0] || '';
-          const techColor = todayColors[0] || '#64748b';
-          const multiStripeStyle = todayColors.length > 1
-            ? `border-left: 7px solid transparent; border-image: linear-gradient(180deg, ${todayColors.join(', ')}) 1; background: linear-gradient(90deg, ${todayColors[0]}18 0%, ${todayColors[todayColors.length - 1]}14 100%);`
-            : `border-left: 7px solid ${techColor}; background: ${primaryTech ? (techColor + '16') : 'rgba(15,23,42,0.72)'};`;
-          const mainT = mainArr.length ? mainArr.join(', ') : 'Unassigned';
-          const nextTask = getNextTaskForBuild(b);
-          const needPost = hasPendingPostDrill(b);
-          const lastLog = Array.isArray(b.activityLog) && b.activityLog.length ? b.activityLog[0] : null;
-          const safeId = String(b.id || '').replace(/'/g, "\\'");
-          const pipelineHtml = buildVisualPipeline(b);
-          return `
-            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" style="border-left: 6px solid ${techColor};" class="p-2.5 rounded-xl bg-slate-950/75 border ${b.hasMissingParts ? 'border-amber-500/80' : 'border-slate-700'} hover:border-cyan-400 hover:shadow-md cursor-pointer flex flex-col justify-between gap-1.5 transition">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono font-black text-white text-sm">${b.hasMissingParts ? '<span class="dtx-blink text-amber-400 mr-0.5">⚠</span>' : ''}${b.buildCode || b.id}</span>
-                    ${primaryTech ? `<span style="background:${techColor};color:#ffffff;" class="px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-sm">● ${mainT}</span>` : `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-700 text-slate-200">Unassigned</span>`}
-                    ${needPost ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white"><span class="dtx-blink">🪧</span> DRILL</span>' : ''}
-                    ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white">🔥 PRI</span>' : ''}
-                    ${b.hasMissingParts ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500 text-slate-950"><span class="dtx-blink">⚠</span> PARTS${b.missingPartsEta ? ' ' + toDMY(b.missingPartsEta) : ''}</span>` : ''}
-                  </div>
-                  <div class="text-xs font-extrabold text-slate-100 truncate mt-0.5">${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'} <span class="text-[10px] font-normal text-slate-400">• Due ${toDMY(b.orderDue)}</span></div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="font-mono text-base font-black text-cyan-300 leading-none">${prog}%</div>
-                  <button type="button" onclick="event.stopPropagation(); window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="inline-block mt-1 px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-bold shadow-sm">Update →</button>
-                </div>
-              </div>
-              <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-slate-800/60">
-                <span class="text-[9px] font-black text-amber-400 uppercase mr-0.5">DO NEXT:</span>
-                ${pipelineHtml || `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950">▶ ${nextTask}</span>`}
-              </div>
-              ${lastLog ? `<div class="text-[10px] text-slate-400 truncate">Last: <span class="text-cyan-300 font-semibold">${lastLog.user}</span> — ${lastLog.action}</div>` : ''}
-            </div>
-          `;
-        }).join('') || '<div class="text-xs text-slate-500">No active builds in Prowl yet.</div>';
+                const addDaysStrTv = (iso, n) => {
+          const d = new Date(iso + 'T00:00:00');
+          d.setDate(d.getDate() + n);
+          return d.toISOString().slice(0, 10);
+        };
+        const stageShortMap = { bom: 'BOM', pick: 'Pick', sub: 'Sub-Assy', main: 'MA + QC1', qc2: 'QC2', pack: 'Pack', pd: 'Drill', pw: 'Wiring' };
+        const todayTaskRows = [];
+        const otherActiveRows = [];
 
+        tvShownBuilds.forEach(b => {
+          const buildTasksToday = [];
+          if (Array.isArray(b.blocks)) {
+            b.blocks.forEach(blk => {
+              if (!blk || blk.done || !blk.start) return;
+              const end = addDaysStrTv(blk.start, Math.max(0, (Number(blk.days) || 1) - 1));
+              if (blk.start <= TODAY && TODAY <= end) {
+                buildTasksToday.push({
+                  stage: stageShortMap[blk.key] || blk.key,
+                  tech: blk.tech || 'Unassigned',
+                  pct: Number(blk.pct) || 0,
+                  span: `${toDMY(blk.start)} → ${toDMY(end)}`
+                });
+              }
+            });
+          }
+          if (b.postBlocks) {
+            ['pd', 'pw'].forEach(pk => {
+              const pb = b.postBlocks[pk];
+              if (!pb || pb.na || pb.done || !pb.start) return;
+              const end = addDaysStrTv(pb.start, Math.max(0, (Number(pb.days) || 1) - 1));
+              if (pb.start <= TODAY && TODAY <= end) {
+                buildTasksToday.push({
+                  stage: stageShortMap[pk],
+                  tech: pb.tech || 'Unassigned',
+                  pct: Number(pb.pct) || 0,
+                  span: `${toDMY(pb.start)} → ${toDMY(end)}`
+                });
+              }
+            });
+          }
+          if (buildTasksToday.length) {
+            buildTasksToday.forEach(t => {
+              if (_tvTechFilter && t.tech !== _tvTechFilter) return;
+              todayTaskRows.push({ b, task: t });
+            });
+          } else if (!_tvTechFilter) {
+            otherActiveRows.push(b);
+          }
+        });
+
+        const renderTvTaskRow = ({ b, task }) => {
+          const safeId = String(b.id || '').replace(/'/g, "\\'");
+          const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#475569';
+          const prog = Number(b.pct) || 0;
+          return `
+            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-500 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm" style="border-left: 8px solid ${tCol}; background: ${tCol}1A;">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="px-2.5 py-1 rounded font-mono text-xs font-extrabold text-white shadow-sm" style="background:${tCol}">${b.buildCode || b.id} - ${task.stage} - ${task.tech}</span>
+                ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">🔥 PRIORITY</span>' : ''}
+                <span class="font-bold text-slate-900 dark:text-white text-sm truncate">${b.customer || '—'}</span>
+                <span class="text-xs text-slate-600 dark:text-slate-300">(${b.qty || 1}× ${b.type || 'Build'})</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 text-xs">
+                <span class="font-mono text-slate-600 dark:text-slate-300">${task.span}</span>
+                <span class="px-2 py-0.5 rounded-full font-extrabold bg-slate-900 text-white dark:bg-slate-800">${prog}%</span>
+              </div>
+            </div>`;
+        };
+
+        const renderTvFallbackRow = (b) => {
+          const safeId = String(b.id || '').replace(/'/g, "\\'");
+          const prog = Number(b.pct) || 0;
+          return `
+            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-500 transition cursor-pointer flex items-center justify-between gap-2 opacity-85" style="border-left: 6px solid #64748b;">
+              <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
+                <span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-700 text-white">${b.buildCode || b.id}</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200 truncate">${b.customer || '—'}</span>
+                <span class="text-slate-500 dark:text-slate-400">(${b.qty || 1}× ${b.type || 'Build'}) • Upcoming / Not Scheduled Today</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${prog}%</span>
+            </div>`;
+        };
+
+        const tvListEl = document.getElementById('tvWeekBuildsList');
+        if (!todayTaskRows.length && !otherActiveRows.length) {
+          tvListEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">No active builds scheduled in PROWL yet.</div>';
+        } else {
+          tvListEl.innerHTML = todayTaskRows.map(renderTvTaskRow).join('') + otherActiveRows.map(renderTvFallbackRow).join('');
+        }
         // External Services & Tech Summary (Live Google Calendar Agenda)
         const gasBuilds = active.filter(b => (b.type || '').toLowerCase().includes('gas') || b.includesInstall);
         const todaySlots = gDayHours[TODAY] || {};
@@ -12442,7 +12489,7 @@ function doPost(e) {
       }
       var cellTitle = holidayName || (isIdleDay ? &quot;Idle Tech(s): &quot; + idleTechs.join(&quot;, &quot;) : &quot;&quot;);
 
-      dayHtml += &#x27;&lt;div class=&quot;gantt-day-cell&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + (isToday ? &#x27; today&#x27; : &#x27;&#x27;) + (isIdleDay ? &#x27; idle-day&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&#x27; + (isHoliday ? &#x27;background:#fee2e2;color:#b91c1c;font-weight:800;&#x27; : &#x27;&#x27;) + &#x27;&quot; title=&quot;&#x27; + escapeHtml(cellTitle) + &#x27;&quot;&gt;&#x27; + dayLabel + &#x27;&lt;/div&gt;&#x27;;
+      dayHtml += &#x27;&lt;div class=&quot;gantt-day-cell&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + (isToday ? &#x27; today&#x27; : &#x27;&#x27;) + (isIdleDay ? &#x27; idle-day&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&#x27; + (isToday ? &#x27;background:#2563eb;color:#ffffff;font-weight:900;&#x27; : (isHoliday ? &#x27;background:#fee2e2;color:#b91c1c;font-weight:800;&#x27; : &#x27;&#x27;)) + &#x27;&quot; title=&quot;&#x27; + escapeHtml(cellTitle) + &#x27;&quot;&gt;&#x27; + dayLabel + &#x27;&lt;/div&gt;&#x27;;
       if (isWeekend || isHoliday || isIdleDay || pxPerDay &gt;= 14) {
         gridHtml += &#x27;&lt;div class=&quot;gantt-grid-col&#x27; + (isWeekend ? &#x27; weekend&#x27; : &#x27;&#x27;) + (isHoliday ? &#x27; holiday&#x27; : &#x27;&#x27;) + (isIdleDay ? &#x27; idle-day&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + left + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;&quot;&gt;&lt;/div&gt;&#x27;;
       }
@@ -12466,7 +12513,7 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
     var todayOffset = diffDaysISO(timelineStart, tISO);
     var todayLineHtml = &quot;&quot;;
     if (todayOffset &gt;= 0 &amp;&amp; todayOffset &lt;= timelineDays) {
-      todayLineHtml = &#x27;&lt;div class=&quot;gantt-today-line&quot; style=&quot;left:&#x27; + (todayOffset * pxPerDay + pxPerDay / 2) + &#x27;px;&quot;&gt;&lt;span class=&quot;gantt-today-tag&quot;&gt;TODAY&lt;/span&gt;&lt;/div&gt;&#x27;;
+      todayLineHtml = &#x27;&lt;div class=&quot;gantt-today-line&quot; style=&quot;left:&#x27; + (todayOffset * pxPerDay) + &#x27;px;width:&#x27; + pxPerDay + &#x27;px;background:rgba(37,99,235,0.11);border-left:2px solid #ef4444;border-right:1px solid rgba(37,99,235,0.35);pointer-events:none;&quot;&gt;&lt;/div&gt;&#x27;;
     }
 
     var rowsHtml = visibleBuilds.map(function(b) {
@@ -12545,7 +12592,12 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
 
       return &#x27;&lt;div class=&quot;gantt-row&#x27; + (b.hasMissingParts ? &#x27; missing-parts-row&#x27; : &#x27;&#x27;) + &#x27;&quot; data-id=&quot;&#x27; + b.id + &#x27;&quot;&gt;&#x27; +
         bridgeHtml + segsHtml +
-        (b.orderDue ? &#x27;&lt;div class=&quot;due-marker&#x27; + (isLate ? &#x27; late&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + dueLeft + &#x27;px;&quot; title=&quot;Due Date (All Stages): &#x27; + isoToMetric(b.orderDue) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+        (b.orderDue ? (function(){
+          var packDelayed = b4EndIso &amp;&amp; b.orderDue &amp;&amp; b4EndIso &gt; b.orderDue;
+          var dColor = packDelayed ? &#x27;#ef4444&#x27; : &#x27;#10b981&#x27;;
+          var dTitle = &#x27;Due Date: &#x27; + isoToMetric(b.orderDue) + (packDelayed ? (&#x27; (⚠ Pack finishes &#x27; + isoToMetric(b4EndIso) + &#x27;)&#x27;) : (&#x27; (✓ On Time — Pack finishes &#x27; + isoToMetric(b4EndIso) + &#x27;)&#x27;));
+          return &#x27;&lt;div class=&quot;due-marker&#x27; + (packDelayed ? &#x27; late&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;left:&#x27; + dueLeft + &#x27;px;background:&#x27; + dColor + &#x27;;border-color:#ffffff;box-shadow:0 0 0 1px &#x27; + dColor + &#x27;;&quot; title=&quot;&#x27; + escapeHtml(dTitle) + &#x27;&quot;&gt;&lt;/div&gt;&#x27;;
+        })() : &#x27;&#x27;) +
       &#x27;&lt;/div&gt;&#x27;;
     }).join(&quot;&quot;);
 
@@ -14948,7 +15000,7 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #039 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #040 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -14961,9 +15013,9 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 39;
+    window.DTX_BUILD_NUM = 40;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #039 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #040 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15078,7 +15130,7 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #039</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #040</span>
         </button>
       </div>
     </div>
