@@ -199,6 +199,23 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       #tvRadioSourceFilter, #tvRadioSelect { width: 100% !important; min-width: 0 !important; }
     }
 
+  
+    /* === PERMANENT LIGHT & DARK THEME CONTRAST RULES === */
+    #tvMorningCheckIn { background: #0f172a; border: 1px solid #334155; color: #f8fafc; }
+    body.light-theme #tvMorningCheckIn { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    .tv-morning-pill.in-shop { background: #064e3b; color: #ecfdf5 !important; border: 1px solid #10b981; }
+    .tv-morning-pill.off-day { background: #7f1d1d; color: #fef2f2 !important; border: 1px solid #ef4444; }
+    body.light-theme .tv-morning-pill.in-shop { background: #d1fae5 !important; color: #065f46 !important; border: 1px solid #34d399 !important; }
+    body.light-theme .tv-morning-pill.off-day { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #f87171 !important; }
+    .tv-build-group { background: #0f172a; border: 1px solid #334155; color: #f8fafc; }
+    body.light-theme .tv-build-group { background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    .tv-build-group-hdr { background: #1e293b; border-bottom: 1px solid #334155; color: #f8fafc; }
+    body.light-theme .tv-build-group-hdr { background: #f1f5f9 !important; border-bottom: 1px solid #e2e8f0 !important; color: #0f172a !important; }
+    .tv-task-row { color: #f8fafc; }
+    body.light-theme .tv-task-row { color: #0f172a !important; }
+    .tv-muted { color: #94a3b8; }
+    body.light-theme .tv-muted { color: #475569 !important; }
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
@@ -218,7 +235,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #040</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #041</span>
               </span>
             </div>
 
@@ -2700,6 +2717,13 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
       const container = document.getElementById('woCheckpointsContainer');
       container.innerHTML = '';
+
+      if (pbRef && pbRef.isSpecial) {
+        const spAlert = document.createElement('div');
+        spAlert.className = "border-2 border-amber-500 bg-amber-100 text-amber-950 rounded p-2.5 mb-3 text-xs font-extrabold";
+        spAlert.innerHTML = `⚠️ SPECIAL / UNUSUAL BUILD: <span class="font-semibold">${pbRef.specialNote || 'Follow special instructions & verify all specs carefully.'}</span>`;
+        container.appendChild(spAlert);
+      }
 
       // If Solar Panel (-SP), include Per-Unit Solar Panel Part Number / Serial Tracking Table
       if (wo.code && wo.code.endsWith('-SP')) {
@@ -7159,10 +7183,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           if (!pTechs.length) {
             checkInEl.innerHTML = '<span class="font-bold text-amber-300">☀️ Morning Check-In:</span> <span class="text-slate-400">No technicians added yet. Add techs in PROWL → 👷 Techs.</span>';
           } else {
-            checkInEl.innerHTML = '<span class="font-extrabold text-amber-300 mr-1">☀️ Morning Check-In (' + toDMY(TODAY) + '):</span>' +
+            checkInEl.innerHTML = '<span class="font-extrabold text-amber-500 mr-1">☀️ Morning Check-In (' + toDMY(TODAY) + '):</span>' +
               pTechs.map((t, ti) => {
                 const isOff = (t.status && /off|absent|sick/i.test(t.status)) || (Array.isArray(t.offDates) && t.offDates.includes(TODAY));
-                return `<button type="button" onclick="toggleTvTechCheckIn(${ti})" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 ${isOff ? 'bg-rose-950/80 text-rose-200 border-rose-700/70 opacity-75' : 'bg-emerald-950/80 text-emerald-200 border-emerald-600/70'}" title="Click to toggle In Shop / Off Today">` +
+                return `<button type="button" onclick="toggleTvTechCheckIn(${ti})" class="tv-morning-pill ${isOff ? 'off-day' : 'in-shop'} px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1.5" title="Click to toggle In Shop / Off Today">` +
                   `<span class="w-2.5 h-2.5 rounded-full" style="background:${t.color || '#3b82f6'}"></span>` +
                   `<span>${t.name}: ${isOff ? '🔴 Off' : '🟢 In Shop'}</span></button>`;
               }).join('');
@@ -7252,7 +7276,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           return d.toISOString().slice(0, 10);
         };
         const stageShortMap = { bom: 'BOM', pick: 'Pick', sub: 'Sub-Assy', main: 'MA + QC1', qc2: 'QC2', pack: 'Pack', pd: 'Drill', pw: 'Wiring' };
-        const todayTaskRows = [];
+        const groupedBuildsToday = [];
         const otherActiveRows = [];
 
         tvShownBuilds.forEach(b => {
@@ -7286,32 +7310,40 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               }
             });
           }
-          if (buildTasksToday.length) {
-            buildTasksToday.forEach(t => {
-              if (_tvTechFilter && t.tech !== _tvTechFilter) return;
-              todayTaskRows.push({ b, task: t });
-            });
+          const filteredTasks = _tvTechFilter ? buildTasksToday.filter(t => t.tech === _tvTechFilter) : buildTasksToday;
+          if (filteredTasks.length) {
+            groupedBuildsToday.push({ b, tasks: filteredTasks });
           } else if (!_tvTechFilter) {
             otherActiveRows.push(b);
           }
         });
 
-        const renderTvTaskRow = ({ b, task }) => {
+        const renderTvGroupedBuild = ({ b, tasks }) => {
           const safeId = String(b.id || '').replace(/'/g, "\\'");
-          const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#475569';
           const prog = Number(b.pct) || 0;
+          const tasksHtml = tasks.map(task => {
+            const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#475569';
+            return `
+              <div class="tv-task-row px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-t border-slate-200 dark:border-slate-800" style="border-left: 7px solid ${tCol}; background: ${tCol}1C;">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded font-mono text-xs font-extrabold text-white shadow-sm" style="background:${tCol}">${b.buildCode || b.id} - ${task.stage} - ${task.tech}</span>
+                </div>
+                <span class="font-mono text-xs tv-muted">${task.span}</span>
+              </div>`;
+          }).join('');
           return `
-            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-500 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm" style="border-left: 8px solid ${tCol}; background: ${tCol}1A;">
-              <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <span class="px-2.5 py-1 rounded font-mono text-xs font-extrabold text-white shadow-sm" style="background:${tCol}">${b.buildCode || b.id} - ${task.stage} - ${task.tech}</span>
-                ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">🔥 PRIORITY</span>' : ''}
-                <span class="font-bold text-slate-900 dark:text-white text-sm truncate">${b.customer || '—'}</span>
-                <span class="text-xs text-slate-600 dark:text-slate-300">(${b.qty || 1}× ${b.type || 'Build'})</span>
+            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="tv-build-group rounded-xl overflow-hidden shadow-sm hover:border-blue-500 transition cursor-pointer">
+              <div class="tv-build-group-hdr px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded bg-blue-600 text-white">${b.buildCode || b.id}</span>
+                  <span class="font-extrabold text-sm truncate">${b.customer || '—'}</span>
+                  <span class="text-xs tv-muted">(${b.qty || 1}× ${b.type || 'Build'})</span>
+                  ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">🔥 PRIORITY</span>' : ''}
+                  ${b.isSpecial ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-slate-950" title="${(b.specialNote || '').replace(/"/g,'&quot;')}">⚠️ SPECIAL${b.specialNote ? ': ' + b.specialNote : ''}</span>` : ''}
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-900 text-white">${prog}%</span>
               </div>
-              <div class="flex items-center gap-3 shrink-0 text-xs">
-                <span class="font-mono text-slate-600 dark:text-slate-300">${task.span}</span>
-                <span class="px-2 py-0.5 rounded-full font-extrabold bg-slate-900 text-white dark:bg-slate-800">${prog}%</span>
-              </div>
+              <div>${tasksHtml}</div>
             </div>`;
         };
 
@@ -7319,21 +7351,22 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           const safeId = String(b.id || '').replace(/'/g, "\\'");
           const prog = Number(b.pct) || 0;
           return `
-            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-500 transition cursor-pointer flex items-center justify-between gap-2 opacity-85" style="border-left: 6px solid #64748b;">
+            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="tv-build-group p-2.5 rounded-xl hover:border-slate-500 transition cursor-pointer flex items-center justify-between gap-2 opacity-80" style="border-left: 6px solid #64748b;">
               <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
                 <span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-700 text-white">${b.buildCode || b.id}</span>
-                <span class="font-bold text-slate-800 dark:text-slate-200 truncate">${b.customer || '—'}</span>
-                <span class="text-slate-500 dark:text-slate-400">(${b.qty || 1}× ${b.type || 'Build'}) • Upcoming / Not Scheduled Today</span>
+                <span class="font-bold truncate">${b.customer || '—'}</span>
+                <span class="tv-muted">(${b.qty || 1}× ${b.type || 'Build'}) • Upcoming / Not Scheduled Today</span>
+                ${b.isSpecial ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-slate-950">⚠️ SPECIAL</span>' : ''}
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${prog}%</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-white">${prog}%</span>
             </div>`;
         };
 
         const tvListEl = document.getElementById('tvWeekBuildsList');
-        if (!todayTaskRows.length && !otherActiveRows.length) {
-          tvListEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">No active builds scheduled in PROWL yet.</div>';
+        if (!groupedBuildsToday.length && !otherActiveRows.length) {
+          tvListEl.innerHTML = '<div class="p-6 text-center text-sm tv-muted border border-dashed border-slate-400 rounded-xl">No active builds scheduled in PROWL yet.</div>';
         } else {
-          tvListEl.innerHTML = todayTaskRows.map(renderTvTaskRow).join('') + otherActiveRows.map(renderTvFallbackRow).join('');
+          tvListEl.innerHTML = groupedBuildsToday.map(renderTvGroupedBuild).join('') + otherActiveRows.map(renderTvFallbackRow).join('');
         }
         // External Services & Tech Summary (Live Google Calendar Agenda)
         const gasBuilds = active.filter(b => (b.type || '').toLowerCase().includes('gas') || b.includesInstall);
@@ -10953,6 +10986,13 @@ function doPost(e) {
         &lt;label style=&quot;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#6d28d9;cursor:pointer;&quot;&gt;
           &lt;input type=&quot;checkbox&quot; id=&quot;fIncludesInstall&quot; /&gt; 🔧 Includes Installation
         &lt;/label&gt;
+        &lt;label style=&quot;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#b45309;cursor:pointer;&quot;&gt;
+          &lt;input type=&quot;checkbox&quot; id=&quot;fIsSpecial&quot; onchange=&quot;document.getElementById(&#x27;fSpecialNoteWrap&#x27;).style.display=this.checked?&#x27;block&#x27;:&#x27;none&#x27;;&quot; /&gt; ⚠️ Special / Unusual Build
+        &lt;/label&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;fSpecialNoteWrap&quot; class=&quot;form-group&quot; style=&quot;display:none;background:#fef3c7;border:1px solid #f59e0b;padding:8px 10px;border-radius:8px;&quot;&gt;
+        &lt;label style=&quot;color:#92400e;font-weight:800;&quot;&gt;⚠️ Special / Unusual Build Note (Shown on Prowl, Blaster &amp;amp; Shop Travelers):&lt;/label&gt;
+        &lt;input type=&quot;text&quot; id=&quot;fSpecialNote&quot; class=&quot;input&quot; placeholder=&quot;e.g., Custom 14ft pole hole spacing, special controller settings...&quot; style=&quot;margin-top:4px;background:#fff;&quot; /&gt;
       &lt;/div&gt;
       &lt;!-- Missing Parts &amp; Notes --&gt;
       &lt;div class=&quot;form-group&quot; style=&quot;background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:8px;&quot;&gt;
@@ -12003,6 +12043,8 @@ function doPost(e) {
       buildStatus: String(b.buildStatus || &quot;In Progress&quot;),
       isPriority: Boolean(b.isPriority),
       includesInstall: Boolean(b.includesInstall),
+      isSpecial: Boolean(b.isSpecial),
+      specialNote: String(b.specialNote || &quot;&quot;),
       hasMissingParts: Boolean(b.hasMissingParts),
       missingPartsDetail: String(b.missingPartsDetail || &quot;&quot;),
       blocks: Array.isArray(b.blocks) ? b.blocks : undefined,
@@ -13428,6 +13470,12 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
     if (prEl) prEl.checked = isEdit ? Boolean(b.isPriority) : false;
     var inEl = document.getElementById(&quot;fIncludesInstall&quot;);
     if (inEl) inEl.checked = isEdit ? Boolean(b.includesInstall) : false;
+    var spEl = document.getElementById(&quot;fIsSpecial&quot;);
+    if (spEl) spEl.checked = isEdit ? Boolean(b.isSpecial) : false;
+    var spNoteEl = document.getElementById(&quot;fSpecialNote&quot;);
+    if (spNoteEl) spNoteEl.value = isEdit ? (b.specialNote || &#x27;&#x27;) : &#x27;&#x27;;
+    var spWrapEl = document.getElementById(&quot;fSpecialNoteWrap&quot;);
+    if (spWrapEl) spWrapEl.style.display = (isEdit &amp;&amp; b.isSpecial) ? &#x27;block&#x27; : &#x27;none&#x27;;
     document.getElementById(&quot;fHasMissing&quot;).checked = isEdit ? b.hasMissingParts : false;
     document.getElementById(&quot;fMissingDetail&quot;).value = isEdit ? b.missingPartsDetail : &quot;&quot;;
     if (document.getElementById(&quot;fMissingEta&quot;)) document.getElementById(&quot;fMissingEta&quot;).value = isEdit ? (b.missingPartsEta || &quot;&quot;) : &quot;&quot;;
@@ -13729,6 +13777,8 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
       buildStatus: (document.getElementById(&quot;fBuildStatus&quot;) ? document.getElementById(&quot;fBuildStatus&quot;).value : &quot;In Progress&quot;),
       isPriority: Boolean(document.getElementById(&quot;fIsPriority&quot;) &amp;&amp; document.getElementById(&quot;fIsPriority&quot;).checked),
       includesInstall: Boolean(document.getElementById(&quot;fIncludesInstall&quot;) &amp;&amp; document.getElementById(&quot;fIncludesInstall&quot;).checked),
+      isSpecial: Boolean(document.getElementById(&quot;fIsSpecial&quot;) &amp;&amp; document.getElementById(&quot;fIsSpecial&quot;).checked),
+      specialNote: (document.getElementById(&quot;fSpecialNote&quot;) ? document.getElementById(&quot;fSpecialNote&quot;).value.trim() : &quot;&quot;),
       pct: calcBlocksTotalPct(modalBlocks, modalPostBlocks),
       blocks: JSON.parse(JSON.stringify(modalBlocks)),
       postBlocks: JSON.parse(JSON.stringify(modalPostBlocks)),
@@ -15000,7 +15050,7 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #040 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #041 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15013,9 +15063,9 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 40;
+    window.DTX_BUILD_NUM = 41;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #040 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #041 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15130,10 +15180,28 @@ document.getElementById(&quot;ganttHeader&quot;).innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #040</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #041</span>
         </button>
       </div>
     </div>
   </div>
+
+  <script>
+    (function(){
+      function syncHtmlDark() {
+        const isLight = document.body && document.body.classList.contains('light-theme');
+        document.documentElement.classList.toggle('dark', !isLight);
+      }
+      if (document.body) {
+        syncHtmlDark();
+        new MutationObserver(syncHtmlDark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          syncHtmlDark();
+          new MutationObserver(syncHtmlDark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
