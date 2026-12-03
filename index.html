@@ -235,7 +235,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #048</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #049</span>
               </span>
             </div>
 
@@ -5563,6 +5563,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             <div class="flex flex-wrap gap-3 pb-1.5">
               <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="qiPostWork" onchange="updateQuoteImportPreview()" class="w-4 h-4 accent-emerald-600"> Post Drill/Wiring</label>
               <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 cursor-pointer"><input type="checkbox" id="qiPriority" class="w-4 h-4 accent-rose-600"> 🔥 Priority</label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-700 cursor-pointer" title="RS-Data / RRFB-Pro Micro-SD Card (401-0155)"><input type="checkbox" id="qiDataCollection" onchange="updateQuoteImportPreview()" class="w-4 h-4 accent-cyan-600"> 💾 Data Collection (Micro-SD)</label>
             </div>
           </div>
 
@@ -7339,6 +7340,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
                   <span class="font-extrabold text-sm truncate">${b.customer || '—'}</span>
                   <span class="text-xs tv-muted">(${b.qty || 1}× ${b.type || 'Build'})</span>
                   ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">🔥 PRIORITY</span>' : ''}
+                  ${(b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-cyan-600 text-white animate-pulse" title="Micro-SD Card Required (401-0155)">💾 MICRO-SD</span>' : ''}
                   ${b.isSpecial ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-slate-950" title="${(b.specialNote || '').replace(/"/g,'&quot;')}">⚠️ SPECIAL${b.specialNote ? ': ' + b.specialNote : ''}</span>` : ''}
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-900 text-white">${prog}%</span>
@@ -7357,6 +7359,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
                 <span class="font-bold truncate">${b.customer || '—'}</span>
                 <span class="tv-muted">(${b.qty || 1}× ${b.type || 'Build'}) • Upcoming / Not Scheduled Today</span>
                 ${b.isSpecial ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-slate-950">⚠️ SPECIAL</span>' : ''}
+                ${(b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-cyan-600 text-white animate-pulse" title="Micro-SD Card Required (401-0155)">💾 MICRO-SD</span>' : ''}
               </div>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-white">${prog}%</span>
             </div>`;
@@ -7839,30 +7842,47 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         else if (low.includes('beacon')) document.getElementById('qiProductPn').value = '102-1111';
         else if (low.includes('rrfb')) document.getElementById('qiProductPn').value = '100-2111';
 
-        // Battery detection (never assume standard 18Ah if 24Ah / D12240D / 50Ah / LiFePO4 is on quote)
-        if (/d12240d|24\s*ahr|24\s*ah/i.test(txt)) document.getElementById('qiBatteryType').value = '24Ah';
-        else if (/lifepo4|duoheat/i.test(txt)) document.getElementById('qiBatteryType').value = 'LiFePO4';
-        else if (/50\s*ahr|50\s*ah|100\s*ahr|100\s*ah/i.test(txt)) document.getElementById('qiBatteryType').value = '50Ah';
+        // Scope line-item detection to Line Items table (avoid false matches in page 2 terms/specs)
+        const liStartIdx = txt.search(/line\s*item\s*description|product\s*code/i);
+        const liEndIdx = txt.search(/\bsubtotal\b|\btotal\s*price\b|\bterms\s*&\s*conditions\b/i);
+        const lineItemTxt = (liStartIdx > -1 && liEndIdx > liStartIdx) ? txt.slice(liStartIdx, liEndIdx) : (liStartIdx > -1 ? txt.slice(liStartIdx) : txt);
+
+        // Battery detection: check exact codes & Line Items first (D12180D = 18Ah, D12240D = 24Ah)
+        const hasD12180 = /\bd12180d\b|18\s*ahr|18\s*ah\b/i.test(lineItemTxt);
+        const hasD12240 = /\bd12240d\b|24\s*ahr|24\s*ah\b/i.test(lineItemTxt);
+        if (hasD12240) document.getElementById('qiBatteryType').value = '24Ah';
+        else if (/lifepo4|duoheat/i.test(lineItemTxt)) document.getElementById('qiBatteryType').value = 'LiFePO4';
+        else if (/50\s*ahr|50\s*ah\b|100\s*ahr|100\s*ah\b/i.test(lineItemTxt)) document.getElementById('qiBatteryType').value = '50Ah';
+        else if (hasD12180) document.getElementById('qiBatteryType').value = '18Ah';
         else document.getElementById('qiBatteryType').value = '18Ah';
 
         // Qty detection from primary product line
-        const qtyMatch = txt.match(/(?:R3-PRO-P|R3-|RS-12|RA1-24S|Beacon|Pathway)[^\n]{0,120}?(\d+)\.00/i) ||
+        const qtyMatch = lineItemTxt.match(/(?:R3-PRO-P|R3-|RS-12D?|RA1-24S|Beacon|Pathway)[^\n]{0,120}?(\d+)\.00/i) ||
                          txt.match(/(?:Qty|Quantity)\s*[:\s]+(\d+)/i);
         if (qtyMatch) document.getElementById('qiQty').value = Math.max(1, parseInt(qtyMatch[1], 10));
 
         // Post Drilling / Post Wiring: ONLY true if actual posts/poles/drilling/wiring are ordered (NOT "Post Adapter"!)
-        const txtNoAdapter = txt.replace(/post\s*adapter/gi, '').replace(/post\s*mount/gi, '');
+        const txtNoAdapter = lineItemTxt.replace(/post\s*adapter/gi, '').replace(/post\s*mount/gi, '');
         const hasPostsSold = /telespar\s*post|square\s*post|round\s*post|aluminum\s*post|post\s*drill|post\s*wir|4"x4"\s*post|2\s*3\/8"\s*post/i.test(txtNoAdapter);
         document.getElementById('qiPostWork').checked = hasPostsSold;
         document.getElementById('qiPriority').checked = /rush|urgent|priority/i.test(txt);
 
-        // Show detected line items clearly
+        // Data Collection / Micro-SD detection (RS-Data or RRFB-Pro)
+        const hasDataColl = /\brs-?data\b|traffic\s*data\s*collection|micro-?sd|r3-?pro|rrfb[-\s]*pro/i.test(lineItemTxt);
+        const dcEl = document.getElementById('qiDataCollection');
+        if (dcEl) dcEl.checked = hasDataColl;
+
+        // Show detected line items clearly with exact codes
         const detected = [];
-        if (/r3-pro|rrfb-pro/i.test(txt)) detected.push('R3-PRO-P (RRFB Pro+)');
-        if (/d12240d|24\s*ahr/i.test(txt)) detected.push('D12240D (24Ah Heavy Duty Battery)');
-        if (/se-2181|push\s*button/i.test(txt)) detected.push('SE-2181-P29 (Push Button)');
-        if (/f24135|post\s*adapter/i.test(txt)) detected.push('F24135 (Post Adapter)');
-        if (/id21/i.test(txt)) detected.push('ID21L/R (Button Signs)');
+        if (/r3-pro|rrfb-pro/i.test(lineItemTxt)) detected.push('R3-PRO-P (RRFB Pro+ • Micro-SD)');
+        if (/\brs-?data\b|traffic\s*data\s*collection/i.test(lineItemTxt)) detected.push('RS-Data (Traffic Data Collection • Micro-SD)');
+        if (/\bd12180d\b/i.test(lineItemTxt)) detected.push('D12180D (18Ah Standard AGM Battery)');
+        else if (/\bd12240d\b|24\s*ahr/i.test(lineItemTxt)) detected.push('D12240D (24Ah Heavy Duty Battery)');
+        if (/se-2181|push\s*button/i.test(lineItemTxt)) detected.push('SE-2181-P29 (Push Button)');
+        if (/\bf22172\b/i.test(lineItemTxt)) detected.push('F22172 (4"x4" Wood Post Adapter)');
+        else if (/\bf24135\b/i.test(lineItemTxt)) detected.push('F24135 (Post Adapter)');
+        else if (/post\s*adapter/i.test(lineItemTxt)) detected.push('Post Adapter');
+        if (/id21/i.test(lineItemTxt)) detected.push('ID21L/R (Button Signs)');
         box.innerHTML = `<strong>Detected on Quote:</strong> ${detected.length ? detected.join(' • ') : 'Parsed text — please verify Product, Battery, and Post Drill/Wiring below.'}`;
         box.classList.remove('hidden');
 
@@ -7962,7 +7982,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             'Sub-Assembly Intake (SP, LB, ENC, CA) physically verified & received',
             'Slip fitter mounted with 5/16" hex bolts at 60 deg tilt',
             'External antenna installed (adhesive removed, 1/2" wrench gentle torque)',
-            `Battery (${bat}), Color (${color})${rrfbPro === 'Yes' ? ', RRFB Pro Micro-SD Card' : ''} & controller verified`,
+            `Battery (${bat}), Color (${color})${(rrfbPro === 'Yes' || hasDataColl) ? ', Micro-SD Card (401-0155) installed' : ''} & controller verified`,
             'Settings: [ ] Default • QC1 functional & flash verification passed'
           ]
         });
@@ -8002,6 +8022,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const shipDate = document.getElementById('qiShipDate')?.value || dueDate;
         const includePost = Boolean(document.getElementById('qiPostWork')?.checked);
         const isPri = Boolean(document.getElementById('qiPriority')?.checked);
+        const hasDataColl = Boolean(document.getElementById('qiDataCollection')?.checked || productPn === '100-4111');
         const rawTxt = document.getElementById('qiRawText')?.value || '';
         const qMatch = rawTxt.match(/Quote\s*(?:Number|#|No\.?)\s*[:#]?\s*([A-Za-z0-9-]+)/i);
         const quoteNum = qMatch ? qMatch[1].trim() : jobId.replace(/^EI-/i, '');
@@ -8039,7 +8060,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         if (typeof jobs !== 'undefined' && Array.isArray(jobs)) {
           const jIdx = jobs.findIndex(j => j.id === jobId);
           if (jIdx >= 0) jobs[jIdx] = newJob;
-          else jobs.unshift(newJob);
+          else jobs.push(newJob);
           activeJobId = jobId;
           try { localStorage.setItem('dtx_jobs', JSON.stringify(jobs)); } catch (err) {}
         }
@@ -8061,14 +8082,14 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           id: jobId, buildCode: jobId, customer, qty, type: (productPn === '100-4111' || /rrfb[-\s]*pro/i.test(productLabel) ? 'RRFB-Pro' : (productPn === '101-2122' || /full\s*matrix/i.test(productLabel) ? 'RS-12 Full Matrix' : (productPn === '101-1122' || /rs-?12|radar/i.test(productLabel) ? 'RS-12' : (productPn === '102-1111' || /beacon/i.test(productLabel) ? 'Flashing Beacon' : (productPn === '103-1311' || /sign/i.test(productLabel) ? 'Flashing Sign' : (productPn === '100-2111' || /rrfb/i.test(productLabel) ? 'RRFB' : productLabel)))))),
           orderDate: todayStr, start: todayStr, end: dueDate, orderDue: dueDate, esd: shipDate,
           mainTechs: [], subTechs: [], buildStatus: 'Queued', stage: 1, pct: 0,
-          isPriority: isPri, includesInstall: false, hasMissingParts: false, archived: false,
+          isPriority: isPri, hasDataCollection: hasDataColl, includesInstall: false, hasMissingParts: false, archived: false,
           notes: `Quote #${quoteNum} | Battery: ${bat} | Post Drill/Wiring: ${includePost ? 'Yes' : 'No'}`,
           subAssemblies: subList,
           activityLog: [{ ts: new Date().toISOString(), user: (window.dtxCurrentUser?.username || 'system'), action: `Imported quote #${quoteNum} (${productPn}, ${bat})` }]
         };
         const bIdx = pBuilds.findIndex(b => b.id === jobId);
         if (bIdx >= 0) pBuilds[bIdx] = newBuild;
-        else pBuilds.unshift(newBuild);
+        else pBuilds.push(newBuild);
         if (typeof saveProwlBuildsFromTv === 'function') saveProwlBuildsFromTv(pBuilds, newBuild);
 
         if (typeof closeQuoteImportWizard === 'function') closeQuoteImportWizard();
@@ -10780,7 +10801,6 @@ function doPost(e) {
     &lt;div class="prowl-rpanel" id="rpanel-filter"&gt;
       &lt;input type="text" id="searchInput" class="input" placeholder="Search EI-####, customer, notes..." style="width:190px" oninput="renderAll()" /&gt;
       &lt;select id="filterTech" class="select" onchange="renderAll()"&gt;&lt;/select&gt;
-      &lt;select id="filterStage" class="select" onchange="renderAll()"&gt;&lt;/select&gt;
       &lt;select id="filterType" class="select" onchange="renderAll()"&gt;&lt;/select&gt;
       &lt;select id="filterBuildStatus" class="select" onchange="renderAll()"&gt;
         &lt;option value="ALL"&gt;All Statuses&lt;/option&gt;
@@ -10817,6 +10837,7 @@ function doPost(e) {
       &lt;button class="btn btn-xs" onclick="setZoom(84)"&gt;Day&lt;/button&gt;
       &lt;button class="btn btn-xs" onclick="fitTimeline()"&gt;Fit All&lt;/button&gt;
       &lt;button class="btn btn-xs" onclick="scrollToToday()"&gt;Today&lt;/button&gt;
+      &lt;button class="btn btn-xs" id="btnSimpleMaView" onclick="toggleSimpleMaView()" title="Simplified View: show only Main Assembly + QC1; dragging shifts all blocks together"&gt;🎯 Simple MA View&lt;/button&gt;
       &lt;button class="btn btn-xs" id="btnIdleDays" onclick="toggleIdleDays()" title="Highlight working days where one or more techs have no scheduled builds"&gt;⚡ Idle Tech Days&lt;/button&gt;
       &lt;button class="btn btn-xs" id="btnColManager" onclick="openProwlColManager()" title="Show, hide, reorder &amp; reset table columns"&gt;⚙️ Columns&lt;/button&gt;
     &lt;/div&gt;
@@ -10901,7 +10922,6 @@ function doPost(e) {
               &lt;th&gt;Type&lt;/th&gt;
               &lt;th&gt;Qty / Days&lt;/th&gt;
               &lt;th&gt;Status&lt;/th&gt;
-              &lt;th&gt;Stage&lt;/th&gt;
               &lt;th&gt;Sub-Assy&lt;/th&gt;
               &lt;th&gt;Assembly&lt;/th&gt;
               &lt;th&gt;Start Date&lt;/th&gt;
@@ -11004,10 +11024,7 @@ function doPost(e) {
       &lt;/div&gt;
 
       &lt;!-- Production Stage --&gt;
-      &lt;div class="form-group" style="display:none;"&gt;
-        &lt;label&gt;Production Stage&lt;/label&gt;
-        &lt;div class="stepper" id="modalStageStepper"&gt;&lt;/div&gt;
-      &lt;/div&gt;
+      
 
       &lt;!-- Tech Assignments (handled per stage block) --&gt;
       &lt;div class="form-group" style="display:none;"&gt;
@@ -11051,6 +11068,10 @@ function doPost(e) {
         &lt;label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#b45309;cursor:pointer;"&gt;
           &lt;input type="checkbox" id="fIsSpecial" onchange="document.getElementById('fSpecialNoteWrap').style.display=this.checked?'block':'none';" /&gt; ⚠️ Special / Unusual Build
         &lt;/label&gt;
+          &lt;label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:#0891b2;cursor:pointer;" title="RS-Data or RRFB-Pro: requires Micro-SD card (401-0155)"&gt;
+            &lt;input type="checkbox" id="fHasDataCollection" /&gt;
+            💾 Data Collection (Micro-SD)
+          &lt;/label&gt;
       &lt;/div&gt;
       &lt;div id="fSpecialNoteWrap" class="form-group" style="display:none;background:#fef3c7;border:1px solid #f59e0b;padding:8px 10px;border-radius:8px;"&gt;
         &lt;label style="color:#92400e;font-weight:800;"&gt;⚠️ Special / Unusual Build Note (Shown on Prowl, Blaster &amp;amp; Shop Travelers):&lt;/label&gt;
@@ -11785,7 +11806,10 @@ function doPost(e) {
     var blk = b.blocks[blockIdx];
     if (!blk) return;
     var startX = e.clientX;
+    var pbObj = ensurePostBlocks(b);
     var origStarts = b.blocks.map(function(x){ return x.start; });
+    var origPdStart = (pbObj &amp;&amp; pbObj.pd) ? pbObj.pd.start : "";
+    var origPwStart = (pbObj &amp;&amp; pbObj.pw) ? pbObj.pw.start : "";
     var moved = false;
     var hud = document.getElementById("dragHud");
 
@@ -11794,11 +11818,19 @@ function doPost(e) {
       if (Math.abs(dx) &gt; 3) moved = true;
       if (!moved) return;
       var deltaDays = Math.round(dx / pxPerDay);
-      for (var k = 0; k &lt; b.blocks.length; k++) b.blocks[k].start = origStarts[k];
-      var newStart = addDaysISO(origStarts[blockIdx], deltaDays);
-      b.blocks[blockIdx].start = newStart;
-      // Only cascade downstream if pushing FORWARD (deltaDays &gt; 0); pulling earlier allows parallel work!
-      if (deltaDays &gt; 0) cascadeBlocksFrom(b.blocks, blockIdx, b);
+      if (simpleMaView) {
+        for (var k = 0; k &lt; b.blocks.length; k++) {
+          if (origStarts[k]) b.blocks[k].start = addDaysISO(origStarts[k], deltaDays);
+        }
+        if (pbObj &amp;&amp; pbObj.pd &amp;&amp; origPdStart) pbObj.pd.start = addDaysISO(origPdStart, deltaDays);
+        if (pbObj &amp;&amp; pbObj.pw &amp;&amp; origPwStart) pbObj.pw.start = addDaysISO(origPwStart, deltaDays);
+      } else {
+        for (var k = 0; k &lt; b.blocks.length; k++) b.blocks[k].start = origStarts[k];
+        var newStart = addDaysISO(origStarts[blockIdx], deltaDays);
+        b.blocks[blockIdx].start = newStart;
+        // Only cascade downstream if pushing FORWARD (deltaDays &gt; 0); pulling earlier allows parallel work!
+        if (deltaDays &gt; 0) cascadeBlocksFrom(b.blocks, blockIdx, b);
+      }
       b.orderDate = b.blocks[0].start;
       if (hud) {
         var bEnd = addWorkingSpanEndISO(blk.start, blk.days);
@@ -11826,6 +11858,7 @@ function doPost(e) {
   var modalSubTechs = [];
   var kpiQuickFilter = "all";
   var highlightIdleDays = false;
+  var simpleMaView = (safeStorage.get("prowl_simple_ma_v1") === "1");
   var customHolidays = {};
   var advisorOpen = false;
   var advisorFilter = "all";
@@ -12149,6 +12182,7 @@ function doPost(e) {
       isPriority: Boolean(b.isPriority),
       includesInstall: Boolean(b.includesInstall),
       isSpecial: Boolean(b.isSpecial),
+      hasDataCollection: Boolean(b.hasDataCollection),
       specialNote: String(b.specialNote || ""),
       hasMissingParts: Boolean(b.hasMissingParts),
       missingItems: (function() {
@@ -12312,7 +12346,7 @@ function doPost(e) {
   function getFilteredBuilds() {
     var q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
     var fTech = document.getElementById("filterTech").value;
-    var fStage = document.getElementById("filterStage").value;
+    var fStageEl = document.getElementById("filterStage"); var fStage = fStageEl ? fStageEl.value : "";
     var fType = document.getElementById("filterType").value;
     var fMissing = document.getElementById("filterMissing").checked;
     var fStatusEl = document.getElementById("filterBuildStatus");
@@ -12352,11 +12386,7 @@ function doPost(e) {
       techs.map(function(t) { return '&lt;option value="' + escapeHtml(t.name) + '"&gt;' + escapeHtml(t.name) + '&lt;/option&gt;'; }).join("");
     fTech.value = curTech;
 
-    var fStage = document.getElementById("filterStage");
-    var curStage = fStage.value;
-    fStage.innerHTML = '&lt;option value=""&gt;All Stages&lt;/option&gt;' +
-      STAGES.map(function(s) { return '&lt;option value="' + s.id + '"&gt;' + escapeHtml(s.name) + '&lt;/option&gt;'; }).join("");
-    fStage.value = curStage;
+    var fStage = document.getElementById("filterStage"); if (fStage) { fStage.innerHTML = ""; }
 
     var fType = document.getElementById("filterType");
     var curType = fType.value;
@@ -12436,7 +12466,7 @@ function doPost(e) {
       var _rH = getBuildGanttLayout(b).rowH;
       return '&lt;tr data-id="' + b.id + '" class="' + (b.hasMissingParts ? 'missing-parts-row' : '') + '" style="height:' + _rH + 'px;"&gt;' +
         '&lt;td class="sticky-col-0"&gt;&lt;div style="display:flex;align-items:center;gap:3px;"&gt;&lt;input type="checkbox" ' + (selectedBuildIds[b.id] ? 'checked ' : '') + 'onchange="toggleBuildSelect(\'' + b.id + '\', this.checked)" /&gt;&lt;span class="drag-grip" title="Drag row up/down to reorder" onmousedown="startRowReorder(event, \'' + b.id + '\')"&gt;⋮⋮&lt;/span&gt;&lt;/div&gt;&lt;/td&gt;' +
-        '&lt;td class="sticky-col-1"&gt;&lt;span class="build-id-pill" onclick="openBuildModal(\'' + b.id + '\')"&gt;' + (b.hasMissingParts ? '&lt;span class="blink-attn" title="Missing Parts"&gt;⚠&lt;/span&gt; ' : '') + escapeHtml(b.buildCode) + '&lt;/span&gt;' + (b.isPriority ? '&lt;div style="font-size:9px;font-weight:800;color:#be123c;margin-top:2px;"&gt;🔥 PRIORITY&lt;/div&gt;' : '') + (b.includesInstall ? '&lt;div style="font-size:9px;font-weight:800;color:#6d28d9;margin-top:1px;"&gt;🔧 INSTALL&lt;/div&gt;' : '') + '&lt;/td&gt;' +
+        '&lt;td class="sticky-col-1"&gt;&lt;span class="build-id-pill" onclick="openBuildModal(\'' + b.id + '\')"&gt;' + (b.hasMissingParts ? '&lt;span class="blink-attn" title="Missing Parts"&gt;⚠&lt;/span&gt; ' : '') + escapeHtml(b.buildCode) + '&lt;/span&gt;' + (b.isPriority ? '&lt;div style="font-size:9px;font-weight:800;color:#be123c;margin-top:2px;"&gt;🔥 PRIORITY&lt;/div&gt;' : '') + (b.includesInstall ? '&lt;div style="font-size:9px;font-weight:800;color:#6d28d9;margin-top:1px;"&gt;🔧 INSTALL&lt;/div&gt;' : '') + ((b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '&lt;div class="blink-attn" style="font-size:9px;font-weight:800;color:#0891b2;margin-top:1px;" title="Micro-SD Card Required (401-0155)"&gt;💾 MICRO-SD&lt;/div&gt;' : '') + '&lt;/td&gt;' +
         '&lt;td class="sticky-col-2"&gt;' +
           '&lt;div class="prog-cell" title="Auto-calculated from completed Sub-Assemblies &amp; Stages (click Sub-Assy to check off)" style="cursor:pointer;" onclick="openSubAssyPopover(event, \'' + b.id + '\')"&gt;' +
             '&lt;div style="width:54px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;"&gt;&lt;div style="height:100%;width:' + b.pct + '%;background:' + (b.pct &gt;= 100 ? '#16a34a' : '#2563eb') + ';border-radius:999px;"&gt;&lt;/div&gt;&lt;/div&gt;' +
@@ -12456,14 +12486,6 @@ function doPost(e) {
               opts.map(function(o) { return '&lt;option value="' + o + '"' + (st === o ? ' selected' : '') + '&gt;' + o + '&lt;/option&gt;'; }).join("") +
             '&lt;/select&gt;';
           })() +
-        '&lt;/td&gt;' +
-        '&lt;td&gt;' +
-          '&lt;select class="stage-select" style="color:' + stg.color + ';border-color:' + stg.color + '55;" onchange="updateBuildField(\'' + b.id + '\', \'stage\', Number(this.value))"&gt;' +
-            STAGES.map(function(s) {
-              return '&lt;option value="' + s.id + '"' + (s.id === b.stage ? ' selected' : '') + '&gt;' + s.short + ' - ' + s.name.replace(/^Stage \d - /, '') + '&lt;/option&gt;';
-            }).join("") +
-          '&lt;/select&gt;' +
-          '&lt;div class="stage-dots"&gt;' + stageDots + '&lt;/div&gt;' +
         '&lt;/td&gt;' +
         '&lt;td&gt;' +
           '&lt;button class="subassy-btn' + (allSubsDone ? ' all-done' : '') + '" onclick="openSubAssyPopover(event, \'' + b.id + '\')"&gt;' +
@@ -12559,13 +12581,13 @@ function doPost(e) {
   function getBuildGanttLayout(b) {
     var blks = ensureBuildBlocks(b);
     var pbObj = ensurePostBlocks(b);
-    var allGanttItems = blks.map(function(blk, bi) {
-      return { kind: 'main', idx: bi, def: STAGE_BLOCK_DEFS[bi], blk: blk };
-    });
-    if (pbObj &amp;&amp; pbObj.pd &amp;&amp; !pbObj.pd.na) {
+    var allGanttItems = simpleMaView
+      ? [{ kind: 'main', idx: 3, def: STAGE_BLOCK_DEFS[3], blk: blks[3] }]
+      : blks.map(function(blk, bi) { return { kind: 'main', idx: bi, def: STAGE_BLOCK_DEFS[bi], blk: blk }; });
+    if (!simpleMaView &amp;&amp; pbObj &amp;&amp; pbObj.pd &amp;&amp; !pbObj.pd.na) {
       allGanttItems.push({ kind: 'pd', idx: 0, def: { key: 'pd', label: 'Post Drilling (PD)', short: 'Drill', color: '#0ea5e9' }, blk: pbObj.pd });
     }
-    if (pbObj &amp;&amp; pbObj.pw &amp;&amp; !pbObj.pw.na) {
+    if (!simpleMaView &amp;&amp; pbObj &amp;&amp; pbObj.pw &amp;&amp; !pbObj.pw.na) {
       allGanttItems.push({ kind: 'pw', idx: 1, def: { key: 'pw', label: 'Post Wiring (PW)', short: 'Wiring', color: '#ec4899' }, blk: pbObj.pw });
     }
     var laneEnds = [];
@@ -12635,7 +12657,17 @@ function doPost(e) {
     return "background:linear-gradient(90deg, " + stops.join(", ") + ");";
   }
 
+  window.toggleSimpleMaView = function() {
+    simpleMaView = !simpleMaView;
+    safeStorage.set("prowl_simple_ma_v1", simpleMaView ? "1" : "0");
+    var btn = document.getElementById("btnSimpleMaView");
+    if (btn) btn.classList.toggle("active-idle", simpleMaView);
+    renderAll();
+  };
+
   function renderGantt(visibleBuilds) {
+    var _smaBtn = document.getElementById("btnSimpleMaView");
+    if (_smaBtn) _smaBtn.classList.toggle("active-idle", simpleMaView);
     computeTimelineBounds(visibleBuilds);
     var totalWidth = timelineDays * pxPerDay;
     var canvas = document.getElementById("ganttCanvas");
@@ -12908,7 +12940,6 @@ document.getElementById("ganttHeader").innerHTML =
     { idx: 4, key: 'type', label: 'Type', sortVal: function(b){ return String(b.type || ''); }, textVal: function(b){ return String(b.type || ''); } },
     { idx: 5, key: 'qty', label: 'Qty / Days', sortVal: function(b){ return Number(b.qty) || 0; }, textVal: function(b){ return String(b.qty || ''); } },
     { idx: 6, key: 'status', label: 'Status', sortVal: function(b){ return String(b.buildStatus || ''); }, textVal: function(b){ return String(b.buildStatus || ''); } },
-    { idx: 7, key: 'stage', label: 'Stage', sortVal: function(b){ return Number(b.stage) || 0; }, textVal: function(b){ var s = STAGES.find(function(x){return x.id===b.stage;}); return s ? s.name : String(b.stage || ''); } },
     { idx: 8, key: 'subassy', label: 'Sub-Assy', sortVal: null, textVal: function(b){ return (b.subAssemblies||[]).map(function(s){return s.name;}).join(' '); } },
     { idx: 9, key: 'assembly', label: 'Assembly', sortVal: null, textVal: function(b){ return String(b.buildStatus || ''); } },
     { idx: 10, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
@@ -13631,6 +13662,8 @@ document.getElementById("ganttHeader").innerHTML =
     if (prEl) prEl.checked = isEdit ? Boolean(b.isPriority) : false;
     var inEl = document.getElementById("fIncludesInstall");
     if (inEl) inEl.checked = isEdit ? Boolean(b.includesInstall) : false;
+    var dcEl = document.getElementById("fHasDataCollection");
+    if (dcEl) dcEl.checked = isEdit ? Boolean(b.hasDataCollection) : false;
     var spEl = document.getElementById("fIsSpecial");
     if (spEl) spEl.checked = isEdit ? Boolean(b.isSpecial) : false;
     var spNoteEl = document.getElementById("fSpecialNote");
@@ -13978,6 +14011,7 @@ document.getElementById("ganttHeader").innerHTML =
       isPriority: Boolean(document.getElementById("fIsPriority") &amp;&amp; document.getElementById("fIsPriority").checked),
       includesInstall: Boolean(document.getElementById("fIncludesInstall") &amp;&amp; document.getElementById("fIncludesInstall").checked),
       isSpecial: Boolean(document.getElementById("fIsSpecial") &amp;&amp; document.getElementById("fIsSpecial").checked),
+      hasDataCollection: Boolean(document.getElementById("fHasDataCollection") &amp;&amp; document.getElementById("fHasDataCollection").checked),
       specialNote: (document.getElementById("fSpecialNote") ? document.getElementById("fSpecialNote").value.trim() : ""),
       pct: calcBlocksTotalPct(modalBlocks, modalPostBlocks),
       blocks: JSON.parse(JSON.stringify(modalBlocks)),
@@ -15121,7 +15155,7 @@ document.getElementById("ganttHeader").innerHTML =
         '&lt;td&gt;' + escapeHtml(b.hasMissingParts ? ('MISSING: ' + b.missingPartsDetail) : (b.notes || '')) + '&lt;/td&gt;' +
       '&lt;/tr&gt;';
     }).join('');
-    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
+    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
     w.document.close();
   };
 
@@ -15383,7 +15417,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #048 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #049 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15398,7 +15432,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #048 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #049 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15513,7 +15547,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #048</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #049</span>
         </button>
       </div>
     </div>
