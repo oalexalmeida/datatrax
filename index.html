@@ -235,7 +235,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #050</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #051</span>
               </span>
             </div>
 
@@ -5541,7 +5541,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <select id="qiBatteryType" onchange="updateQuoteImportPreview()" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900">
                 <option value="18Ah">18Ah Standard AGM</option>
                 <option value="24Ah">24Ah Heavy Duty (D12240D)</option>
-                <option value="50Ah">50Ah / 100Ah Upgrade</option>
+                <option value="50Ah">50Ah Upgrade</option>
+                <option value="100Ah">100Ah Ultra-Duty (-40C)</option>
                 <option value="LiFePO4">100Ah DuoHeat LiFePO4</option>
               </select>
             </div>
@@ -7847,12 +7848,15 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const liEndIdx = txt.search(/\bsubtotal\b|\btotal\s*price\b|\bterms\s*&\s*conditions\b/i);
         const lineItemTxt = (liStartIdx > -1 && liEndIdx > liStartIdx) ? txt.slice(liStartIdx, liEndIdx) : (liStartIdx > -1 ? txt.slice(liStartIdx) : txt);
 
-        // Battery detection: check exact codes & Line Items first (D12180D = 18Ah, D12240D = 24Ah)
-        const hasD12180 = /\bd12180d\b|18\s*ahr|18\s*ah\b/i.test(lineItemTxt);
-        const hasD12240 = /\bd12240d\b|24\s*ahr|24\s*ah\b/i.test(lineItemTxt);
-        if (hasD12240) document.getElementById('qiBatteryType').value = '24Ah';
-        else if (/lifepo4|duoheat/i.test(lineItemTxt)) document.getElementById('qiBatteryType').value = 'LiFePO4';
-        else if (/50\s*ahr|50\s*ah\b|100\s*ahr|100\s*ah\b/i.test(lineItemTxt)) document.getElementById('qiBatteryType').value = '50Ah';
+        // Battery detection: check exact codes & Line Items first (LiFePO4 > 100Ahr > 50Ahr > D12240D/24Ahr > D12180D/18Ahr)
+        const has100Ah = /\b100\s*ahr\b|\b100\s*ah\b/i.test(lineItemTxt);
+        const has50Ah = /\b50\s*ahr\b|\b50\s*ah\b/i.test(lineItemTxt);
+        const hasD12180 = /\bd12180d\b|\b18\s*ahr\b|\b18\s*ah\b/i.test(lineItemTxt);
+        const hasD12240 = /\bd12240d\b|\b24\s*ahr\b|\b24\s*ah\b/i.test(lineItemTxt);
+        if (/lifepo4|duoheat/i.test(lineItemTxt)) document.getElementById('qiBatteryType').value = 'LiFePO4';
+        else if (has100Ah) document.getElementById('qiBatteryType').value = '100Ah';
+        else if (has50Ah) document.getElementById('qiBatteryType').value = '50Ah';
+        else if (hasD12240) document.getElementById('qiBatteryType').value = '24Ah';
         else if (hasD12180) document.getElementById('qiBatteryType').value = '18Ah';
         else document.getElementById('qiBatteryType').value = '18Ah';
 
@@ -7876,7 +7880,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const detected = [];
         if (/r3-pro|rrfb-pro/i.test(lineItemTxt)) detected.push('R3-PRO-P (RRFB Pro+ • Micro-SD)');
         if (/\brs-?data\b|traffic\s*data\s*collection/i.test(lineItemTxt)) detected.push('RS-Data (Traffic Data Collection • Micro-SD)');
-        if (/\bd12180d\b/i.test(lineItemTxt)) detected.push('D12180D (18Ah Standard AGM Battery)');
+        if (/lifepo4|duoheat/i.test(lineItemTxt)) detected.push('100Ah DuoHeat LiFePO4 Battery');
+        else if (has100Ah) detected.push('100Ahr (Ultra-Duty -40C Battery)');
+        else if (has50Ah) detected.push('50Ahr Battery');
+        else if (/\bd12180d\b/i.test(lineItemTxt)) detected.push('D12180D (18Ah Standard AGM Battery)');
         else if (/\bd12240d\b|24\s*ahr/i.test(lineItemTxt)) detected.push('D12240D (24Ah Heavy Duty Battery)');
         if (/se-2181|push\s*button/i.test(lineItemTxt)) detected.push('SE-2181-P29 (Push Button)');
         if (/\bf22172\b/i.test(lineItemTxt)) detected.push('F22172 (4"x4" Wood Post Adapter)');
@@ -13812,7 +13819,9 @@ document.getElementById("ganttHeader").innerHTML =
   };
 
   function renderModalStageStepper() {
-    document.getElementById("modalStageStepper").innerHTML = STAGES.map(function(s) {
+    var _msEl = document.getElementById("modalStageStepper");
+    if (!_msEl) return;
+    _msEl.innerHTML = STAGES.map(function(s) {
       return '&lt;button type="button" class="step-btn' + (s.id === modalSelectedStage ? ' active' : '') + '" onclick="selectModalStage(' + s.id + ')"&gt;' +
         s.short + '&lt;br&gt;&lt;span style="font-weight:500;font-size:10px;"&gt;' + s.name.replace(/^Stage \d - /, '') + '&lt;/span&gt;' +
       '&lt;/button&gt;';
@@ -15417,7 +15426,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #050 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #051 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15432,7 +15441,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #050 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #051 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15547,7 +15556,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #050</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #051</span>
         </button>
       </div>
     </div>
