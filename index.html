@@ -235,7 +235,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #045</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #048</span>
               </span>
             </div>
 
@@ -9567,7 +9567,7 @@ function doPost(e) {
     --warning-soft: #fffbeb;
     --danger: #dc2626;
     --danger-soft: #fef2f2;
-    --row-h: 54px;
+    --row-h: 76px;
     --hdr-h: 54px;
     --radius: 8px;
     --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
@@ -10807,14 +10807,14 @@ function doPost(e) {
         &lt;option value="type"&gt;Color: Product Type&lt;/option&gt;
       &lt;/select&gt;
       &lt;div class="zoom-box"&gt;
-        &lt;button class="btn btn-xs" onclick="adjustZoom(-4)" title="Zoom Out"&gt;−&lt;/button&gt;
-        &lt;input type="range" id="zoomSlider" min="6" max="64" value="24" oninput="setZoom(Number(this.value))" /&gt;
-        &lt;button class="btn btn-xs" onclick="adjustZoom(4)" title="Zoom In"&gt;+&lt;/button&gt;
-        &lt;span id="zoomReadout" class="zoom-readout"&gt;24px/d&lt;/span&gt;
+        &lt;button class="btn btn-xs" onclick="adjustZoom(-8)" title="Zoom Out"&gt;−&lt;/button&gt;
+        &lt;input type="range" id="zoomSlider" min="8" max="140" value="36" oninput="setZoom(Number(this.value))" /&gt;
+        &lt;button class="btn btn-xs" onclick="adjustZoom(8)" title="Zoom In"&gt;+&lt;/button&gt;
+        &lt;span id="zoomReadout" class="zoom-readout"&gt;36px/d&lt;/span&gt;
       &lt;/div&gt;
-      &lt;button class="btn btn-xs" onclick="setZoom(10)"&gt;Month&lt;/button&gt;
-      &lt;button class="btn btn-xs" onclick="setZoom(24)"&gt;Week&lt;/button&gt;
-      &lt;button class="btn btn-xs" onclick="setZoom(44)"&gt;Day&lt;/button&gt;
+      &lt;button class="btn btn-xs" onclick="setZoom(12)"&gt;Month&lt;/button&gt;
+      &lt;button class="btn btn-xs" onclick="setZoom(36)"&gt;Week&lt;/button&gt;
+      &lt;button class="btn btn-xs" onclick="setZoom(84)"&gt;Day&lt;/button&gt;
       &lt;button class="btn btn-xs" onclick="fitTimeline()"&gt;Fit All&lt;/button&gt;
       &lt;button class="btn btn-xs" onclick="scrollToToday()"&gt;Today&lt;/button&gt;
       &lt;button class="btn btn-xs" id="btnIdleDays" onclick="toggleIdleDays()" title="Highlight working days where one or more techs have no scheduled builds"&gt;⚡ Idle Tech Days&lt;/button&gt;
@@ -11425,7 +11425,7 @@ function doPost(e) {
   var builds = [];
   var techs = [];
   var rates = {};
-  var pxPerDay = 24;
+  var pxPerDay = 36;
   var timelineStart = null;
   var timelineDays = 60;
   var modalSubAssys = [];
@@ -12433,7 +12433,8 @@ function doPost(e) {
         return '&lt;span class="stage-dot' + (s.id &lt;= b.stage ? ' active' : '') + '" style="' + (s.id &lt;= b.stage ? 'background:' + stg.color : '') + '"&gt;&lt;/span&gt;';
       }).join("");
 
-      return '&lt;tr data-id="' + b.id + '" class="' + (b.hasMissingParts ? 'missing-parts-row' : '') + '"&gt;' +
+      var _rH = getBuildGanttLayout(b).rowH;
+      return '&lt;tr data-id="' + b.id + '" class="' + (b.hasMissingParts ? 'missing-parts-row' : '') + '" style="height:' + _rH + 'px;"&gt;' +
         '&lt;td class="sticky-col-0"&gt;&lt;div style="display:flex;align-items:center;gap:3px;"&gt;&lt;input type="checkbox" ' + (selectedBuildIds[b.id] ? 'checked ' : '') + 'onchange="toggleBuildSelect(\'' + b.id + '\', this.checked)" /&gt;&lt;span class="drag-grip" title="Drag row up/down to reorder" onmousedown="startRowReorder(event, \'' + b.id + '\')"&gt;⋮⋮&lt;/span&gt;&lt;/div&gt;&lt;/td&gt;' +
         '&lt;td class="sticky-col-1"&gt;&lt;span class="build-id-pill" onclick="openBuildModal(\'' + b.id + '\')"&gt;' + (b.hasMissingParts ? '&lt;span class="blink-attn" title="Missing Parts"&gt;⚠&lt;/span&gt; ' : '') + escapeHtml(b.buildCode) + '&lt;/span&gt;' + (b.isPriority ? '&lt;div style="font-size:9px;font-weight:800;color:#be123c;margin-top:2px;"&gt;🔥 PRIORITY&lt;/div&gt;' : '') + (b.includesInstall ? '&lt;div style="font-size:9px;font-weight:800;color:#6d28d9;margin-top:1px;"&gt;🔧 INSTALL&lt;/div&gt;' : '') + '&lt;/td&gt;' +
         '&lt;td class="sticky-col-2"&gt;' +
@@ -12555,15 +12556,61 @@ function doPost(e) {
   };
 
   // Gantt Timeline Rendering
+  function getBuildGanttLayout(b) {
+    var blks = ensureBuildBlocks(b);
+    var pbObj = ensurePostBlocks(b);
+    var allGanttItems = blks.map(function(blk, bi) {
+      return { kind: 'main', idx: bi, def: STAGE_BLOCK_DEFS[bi], blk: blk };
+    });
+    if (pbObj &amp;&amp; pbObj.pd &amp;&amp; !pbObj.pd.na) {
+      allGanttItems.push({ kind: 'pd', idx: 0, def: { key: 'pd', label: 'Post Drilling (PD)', short: 'Drill', color: '#0ea5e9' }, blk: pbObj.pd });
+    }
+    if (pbObj &amp;&amp; pbObj.pw &amp;&amp; !pbObj.pw.na) {
+      allGanttItems.push({ kind: 'pw', idx: 1, def: { key: 'pw', label: 'Post Wiring (PW)', short: 'Wiring', color: '#ec4899' }, blk: pbObj.pw });
+    }
+    var laneEnds = [];
+    allGanttItems.forEach(function(it) {
+      var sIso = it.blk.start || b.orderDate || todayISO();
+      var eIso = addWorkingSpanEndISO(sIso, it.blk.days);
+      it.sIso = sIso;
+      it.eIso = eIso;
+      var lane = 0;
+      while (lane &lt; laneEnds.length &amp;&amp; sIso &lt;= laneEnds[lane]) lane++;
+      laneEnds[lane] = eIso;
+      it.lane = lane;
+    });
+    var numLanes = Math.max(1, laneEnds.length);
+    var barH = numLanes === 1 ? 36 : (numLanes === 2 ? 26 : 22);
+    var barGap = numLanes === 1 ? 0 : 4;
+    var topPad = numLanes === 1 ? 18 : 6;
+    var rowH = Math.max(76, topPad * 2 + numLanes * barH + Math.max(0, numLanes - 1) * barGap);
+    return { blks: blks, allGanttItems: allGanttItems, numLanes: numLanes, barH: barH, barGap: barGap, topPad: topPad, rowH: rowH };
+  }
+
   function computeTimelineBounds(visibleBuilds) {
     var t = todayISO();
     var minISO = addDaysISO(t, -10);
     var maxISO = addDaysISO(t, 35);
+    function considerDate(iso) {
+      if (!iso || typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+      if (addDaysISO(iso, -5) &lt; minISO) minISO = addDaysISO(iso, -5);
+      if (addDaysISO(iso, 8) &gt; maxISO) maxISO = addDaysISO(iso, 8);
+    }
     visibleBuilds.forEach(function(b) {
-      if (b.orderDate &lt; minISO) minISO = addDaysISO(b.orderDate, -5);
-      var bEnd = getBuildEndISO(b); if (bEnd &amp;&amp; bEnd &gt; maxISO) maxISO = addDaysISO(bEnd, 8);
-      if (b.esd &gt; maxISO) maxISO = addDaysISO(b.esd, 8);
-      if (b.orderDue &gt; maxISO) maxISO = addDaysISO(b.orderDue, 8);
+      considerDate(b.orderDate);
+      considerDate(b.orderDue);
+      considerDate(b.esd);
+      considerDate(getBuildEndISO(b));
+      var bks = ensureBuildBlocks(b);
+      if (Array.isArray(bks)) {
+        bks.forEach(function(bk) {
+          if (bk) { considerDate(bk.start); considerDate(bk.end); }
+        });
+      }
+      if (b.postBlocks) {
+        if (b.postBlocks.pd &amp;&amp; !b.postBlocks.pd.na) { considerDate(b.postBlocks.pd.start); considerDate(b.postBlocks.pd.end); }
+        if (b.postBlocks.pw &amp;&amp; !b.postBlocks.pw.na) { considerDate(b.postBlocks.pw.start); considerDate(b.postBlocks.pw.end); }
+      }
     });
     timelineStart = minISO;
     timelineDays = Math.max(30, diffDaysISO(minISO, maxISO) + 1);
@@ -12695,7 +12742,7 @@ document.getElementById("ganttHeader").innerHTML =
       var b4EndIdx = diffDaysISO(timelineStart, b4EndIso);
       var lineLeft = b0StartIdx * pxPerDay + 4;
       var lineRight = (b4EndIdx + 1) * pxPerDay - 4;
-      var bridgeHtml = '&lt;div style="position:absolute;top:25px;left:' + lineLeft + 'px;width:' + Math.max(8, lineRight - lineLeft) + 'px;border-top:2px dashed #64748b;opacity:0.7;pointer-events:none;z-index:1;"&gt;&lt;/div&gt;';
+      var bridgeHtml = '&lt;div style="position:absolute;top:' + Math.round(rowH / 2) + 'px;left:' + lineLeft + 'px;width:' + Math.max(8, lineRight - lineLeft) + 'px;border-top:2px dashed #64748b;opacity:0.7;pointer-events:none;z-index:1;"&gt;&lt;/div&gt;';
 
       var b1EndIso = addWorkingSpanEndISO(blks[1].start, blks[1].days);
       var waitGapDays = Math.max(0, diffDaysISO(b1EndIso, blks[2].start) - 1);
@@ -12708,32 +12755,13 @@ document.getElementById("ganttHeader").innerHTML =
         }
       }
 
-      var pbObj = ensurePostBlocks(b);
-      var allGanttItems = blks.map(function(blk, bi) {
-        return { kind: 'main', idx: bi, def: STAGE_BLOCK_DEFS[bi], blk: blk };
-      });
-      if (pbObj &amp;&amp; pbObj.pd &amp;&amp; !pbObj.pd.na) {
-        allGanttItems.push({ kind: 'pd', idx: 0, def: { key: 'pd', label: 'Post Drilling (PD)', short: 'Drill', color: '#0ea5e9' }, blk: pbObj.pd });
-      }
-      if (pbObj &amp;&amp; pbObj.pw &amp;&amp; !pbObj.pw.na) {
-        allGanttItems.push({ kind: 'pw', idx: 1, def: { key: 'pw', label: 'Post Wiring (PW)', short: 'Wiring', color: '#ec4899' }, blk: pbObj.pw });
-      }
-      // Assign non-overlapping vertical sub-lanes so parallel blocks on the same day never cover each other!
-      var laneEnds = [];
-      allGanttItems.forEach(function(it) {
-        var sIso = it.blk.start || b.orderDate || todayISO();
-        var eIso = addWorkingSpanEndISO(sIso, it.blk.days);
-        it.sIso = sIso;
-        it.eIso = eIso;
-        var lane = 0;
-        while (lane &lt; laneEnds.length &amp;&amp; sIso &lt;= laneEnds[lane]) lane++;
-        laneEnds[lane] = eIso;
-        it.lane = lane;
-      });
-      var numLanes = Math.max(1, laneEnds.length);
-      var barH = numLanes === 1 ? 32 : (numLanes === 2 ? 21 : 15);
-      var barGap = numLanes === 1 ? 0 : 2;
-      var topPad = numLanes === 1 ? 9 : 4;
+      var layout = getBuildGanttLayout(b);
+      var allGanttItems = layout.allGanttItems;
+      var numLanes = layout.numLanes;
+      var barH = layout.barH;
+      var barGap = layout.barGap;
+      var topPad = layout.topPad;
+      var rowH = layout.rowH;
 
       var segsHtml = allGanttItems.map(function(it) {
         var blk = it.blk;
@@ -12752,13 +12780,13 @@ document.getElementById("ganttHeader").innerHTML =
         var resizeHtml = it.kind === 'main' ? ('&lt;div class="resize-handle right" title="Drag edge to extend/reduce days" onmousedown="startStageBlockResize(event, \'' + b.id + '\', ' + it.idx + ')" style="position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize;background:rgba(255,255,255,0.22);border-radius:0 5px 5px 0;"&gt;&lt;/div&gt;') : '';
         return '&lt;div class="gantt-bar" style="left:' + sLeft + 'px;width:' + sWidth + 'px;top:' + topPx + 'px;height:' + barH + 'px;background:' + techCol + ';border:' + (blk.done ? '2px solid #10b981' : '1px solid rgba(15,23,42,0.25)') + ';border-radius:5px;z-index:' + (4 + it.lane) + ';padding:0 5px;display:flex;flex-direction:' + (numLanes &gt; 1 ? 'row' : 'column') + ';align-items:' + (numLanes &gt; 1 ? 'center' : 'stretch') + ';justify-content:' + (numLanes &gt; 1 ? 'space-between' : 'center') + ';gap:4px;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,0.16);" ' +
           'title="' + escapeHtml(tipTxt) + '"' + dragAttr + '&gt;' +
-          '&lt;div style="font-size:' + (numLanes &gt; 2 ? '8.5px' : '9.5px') + ';font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;"&gt;' + (blk.done ? '✓ ' : '') + def.short + (numLanes === 1 ? (' (' + blk.days + 'd)') : '') + '&lt;/div&gt;' +
-          '&lt;div style="font-size:' + (numLanes &gt; 2 ? '8px' : '8.5px') + ';font-weight:600;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;"&gt;' + escapeHtml(blk.tech || '—') + '&lt;/div&gt;' +
+          '&lt;div style="font-size:' + (numLanes &gt; 2 ? '10px' : '10.5px') + ';font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;"&gt;' + (blk.done ? '✓ ' : '') + def.short + (numLanes === 1 ? (' (' + blk.days + 'd)') : '') + '&lt;/div&gt;' +
+          '&lt;div style="font-size:' + (numLanes &gt; 2 ? '9px' : '9.5px') + ';font-weight:600;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;"&gt;' + escapeHtml(blk.tech || '—') + '&lt;/div&gt;' +
           resizeHtml +
         '&lt;/div&gt;';
       }).join('');
 
-      return '&lt;div class="gantt-row' + (b.hasMissingParts ? ' missing-parts-row' : '') + '" data-id="' + b.id + '"&gt;' +
+      return '&lt;div class="gantt-row' + (b.hasMissingParts ? ' missing-parts-row' : '') + '" data-id="' + b.id + '" style="height:' + rowH + 'px;"&gt;' +
         bridgeHtml + segsHtml +
         (b.orderDue ? (function(){
           var packDelayed = b4EndIso &amp;&amp; b.orderDue &amp;&amp; b4EndIso &gt; b.orderDue;
@@ -14230,26 +14258,30 @@ document.getElementById("ganttHeader").innerHTML =
     if (!mainPool.length) mainPool = techs.map(function(t) { return t.name; });
     var allPool = techs.map(function(t) { return t.name; });
 
-    // 1. Priority Escalation / De-escalation based on Due Date (All Stages Complete) &amp; Shipping Date (Ref)
+    // 1. Priority Escalation / De-escalation based on Stage Timeline Final Shipping &amp; Due Date
     active.forEach(function(b) {
-      var estEnd = getBuildEndISO(b);
+      var blks = ensureBuildBlocks(b);
+      var pbObj = ensurePostBlocks(b);
+      var packEnd = (blks[5] &amp;&amp; blks[5].start) ? addWorkingSpanEndISO(blks[5].start, blks[5].days) : getBuildEndISO(b);
+      var estEnd = packEnd || getBuildEndISO(b);
       var winEnd = b.orderDue || b.esd || estEnd;
+      var isPri = Boolean(b.isPriority || b.priority);
 
       if (b.orderDue) {
         var daysToDue = diffDaysISO(todayISO(), b.orderDue);
         var estSlack = estEnd ? diffDaysISO(estEnd, b.orderDue) : daysToDue;
-        if ((daysToDue &lt; 0 || estSlack &lt; 0) &amp;&amp; !b.priority) {
+        if ((daysToDue &lt; 0 || estSlack &lt; 0) &amp;&amp; !isPri) {
           list.push({
             cat: "priority",
             title: "🔥 Set Priority: " + b.buildCode,
             msg: (daysToDue &lt; 0
               ? "Past Due Date (" + isoToMetric(b.orderDue) + ") with stages incomplete."
-              : "Est. completion (" + isoToMetric(estEnd) + ") exceeds Due Date (" + isoToMetric(b.orderDue) + ")."),
+              : "Packaging finish (" + isoToMetric(estEnd) + ") exceeds Due Date (" + isoToMetric(b.orderDue) + ")."),
             btnLabel: "Apply Priority",
             action: "applyAdvisorPriority('" + b.id + "', true)",
             buildId: b.id
           });
-        } else if (daysToDue &gt;= 0 &amp;&amp; daysToDue &lt;= 2 &amp;&amp; (b.pct || 0) &lt; 80 &amp;&amp; !b.priority) {
+        } else if (daysToDue &gt;= 0 &amp;&amp; daysToDue &lt;= 2 &amp;&amp; (b.pct || 0) &lt; 80 &amp;&amp; !isPri) {
           list.push({
             cat: "priority",
             title: "🔥 Tight Deadline: " + b.buildCode,
@@ -14258,7 +14290,7 @@ document.getElementById("ganttHeader").innerHTML =
             action: "applyAdvisorPriority('" + b.id + "', true)",
             buildId: b.id
           });
-        } else if (b.priority &amp;&amp; estSlack &gt;= 7 &amp;&amp; daysToDue &gt;= 7) {
+        } else if (isPri &amp;&amp; estSlack &gt;= 7 &amp;&amp; daysToDue &gt;= 7) {
           list.push({
             cat: "priority",
             title: "↓ Lower Priority: " + b.buildCode,
@@ -14270,9 +14302,15 @@ document.getElementById("ganttHeader").innerHTML =
         }
       }
 
-      // 2. Tech Assignment, Availability &amp; Load Rebalancing
+      // 2. Tech Assignment, Availability &amp; Load Rebalancing (from Stage Timeline blocks)
+      var blockTechSet = {};
+      blks.forEach(function(bk) { if (bk &amp;&amp; bk.tech) blockTechSet[bk.tech] = true; });
+      if (pbObj &amp;&amp; pbObj.pd &amp;&amp; !pbObj.pd.na &amp;&amp; pbObj.pd.tech) blockTechSet[pbObj.pd.tech] = true;
+      if (pbObj &amp;&amp; pbObj.pw &amp;&amp; !pbObj.pw.na &amp;&amp; pbObj.pw.tech) blockTechSet[pbObj.pw.tech] = true;
+      (b.mainTechs || []).concat(b.subTechs || []).forEach(function(tn) { if (tn) blockTechSet[tn] = true; });
+
       if (b.orderDate &amp;&amp; winEnd) {
-        (b.mainTechs || []).concat(b.subTechs || []).forEach(function(tn) {
+        Object.keys(blockTechSet).forEach(function(tn) {
           var tObj = techs.find(function(x) { return x.name === tn; });
           if (!tObj) return;
           var offHit = (tObj.status === "Off Today" || tObj.status === "External Job") &amp;&amp; b.orderDate &lt;= todayISO() &amp;&amp; todayISO() &lt;= winEnd;
@@ -14293,8 +14331,14 @@ document.getElementById("ganttHeader").innerHTML =
           }
         });
       }
+
+      var subBlk = blks[2];
+      var maBlk = blks[3];
+      var hasSubTech = Boolean((subBlk &amp;&amp; subBlk.tech) || (b.subTechs &amp;&amp; b.subTechs.length));
+      var maTechName = (maBlk &amp;&amp; maBlk.tech) || ((b.mainTechs &amp;&amp; b.mainTechs[0]) || "");
+
       if (b.orderDate &amp;&amp; winEnd) {
-        if ((!b.mainTechs || !b.mainTechs.length) &amp;&amp; mainPool.length) {
+        if (!maTechName &amp;&amp; !(maBlk &amp;&amp; maBlk.done) &amp;&amp; mainPool.length) {
           var bestMain = mainPool[0];
           var bestLoad = countTechLoadInWindow(bestMain, b.orderDate, winEnd, b.id);
           mainPool.forEach(function(tn) {
@@ -14304,13 +14348,13 @@ document.getElementById("ganttHeader").innerHTML =
           list.push({
             cat: "tech",
             title: "👷 Assign Main Tech: " + b.buildCode,
-            msg: "No Main Tech assigned (" + isoToMetric(b.orderDate) + " → " + isoToMetric(winEnd) + "). " + bestMain + " has " + bestLoad + " overlapping build(s).",
+            msg: "No Main Assembly tech assigned (" + isoToMetric(b.orderDate) + " → " + isoToMetric(winEnd) + "). " + bestMain + " has " + bestLoad + " overlapping build(s).",
             btnLabel: "Assign " + bestMain,
             action: "applyAdvisorTech('" + b.id + "', 'mainTechs', '" + escapeHtml(bestMain) + "')",
             buildId: b.id
           });
-        } else if (b.mainTechs &amp;&amp; b.mainTechs.length === 1 &amp;&amp; mainPool.length &gt; 1) {
-          var curTech = b.mainTechs[0];
+        } else if (maTechName &amp;&amp; mainPool.length &gt; 1) {
+          var curTech = maTechName;
           var curLoad = countTechLoadInWindow(curTech, b.orderDate, winEnd, b.id);
           if (curLoad &gt;= 2) {
             var idleCandidate = null;
@@ -14332,8 +14376,8 @@ document.getElementById("ganttHeader").innerHTML =
           }
         }
 
-        var needsSub = (b.subAssemblies || []).some(function(s) { return !s.na &amp;&amp; !s.done &amp;&amp; s.name !== "Assembly"; });
-        if (needsSub &amp;&amp; (!b.subTechs || !b.subTechs.length) &amp;&amp; allPool.length) {
+        var needsSub = (subBlk &amp;&amp; !subBlk.done) &amp;&amp; (b.subAssemblies || []).some(function(s) { return !s.na &amp;&amp; !s.done &amp;&amp; s.name !== "Assembly"; });
+        if (needsSub &amp;&amp; !hasSubTech &amp;&amp; allPool.length) {
           var bestSub = allPool[0];
           var bestSubLoad = countTechLoadInWindow(bestSub, b.orderDate, winEnd, b.id);
           allPool.forEach(function(tn) {
@@ -14655,6 +14699,7 @@ document.getElementById("ganttHeader").innerHTML =
   window.applyAdvisorPriority = function(buildId, val) {
     var b = builds.find(function(x) { return x.id === buildId; });
     if (!b) return;
+    b.isPriority = Boolean(val);
     b.priority = Boolean(val);
     persistState();
     renderAll();
@@ -14664,6 +14709,9 @@ document.getElementById("ganttHeader").innerHTML =
     if (!b) return;
     if (!Array.isArray(b[field])) b[field] = [];
     if (b[field].indexOf(techName) === -1) b[field].push(techName);
+    var blks = ensureBuildBlocks(b);
+    if (field === 'subTechs' &amp;&amp; blks[2] &amp;&amp; !blks[2].tech) blks[2].tech = techName;
+    if (field === 'mainTechs' &amp;&amp; blks[3] &amp;&amp; !blks[3].tech) blks[3].tech = techName;
     persistState();
     renderAll();
   };
@@ -14671,6 +14719,14 @@ document.getElementById("ganttHeader").innerHTML =
     var b = builds.find(function(x) { return x.id === buildId; });
     if (!b) return;
     b.mainTechs = (b.mainTechs || []).map(function(t) { return t === oldTech ? newTech : t; });
+    b.subTechs = (b.subTechs || []).map(function(t) { return t === oldTech ? newTech : t; });
+    if (Array.isArray(b.blocks)) {
+      b.blocks.forEach(function(bk) { if (bk &amp;&amp; bk.tech === oldTech) bk.tech = newTech; });
+    }
+    if (b.postBlocks) {
+      if (b.postBlocks.pd &amp;&amp; b.postBlocks.pd.tech === oldTech) b.postBlocks.pd.tech = newTech;
+      if (b.postBlocks.pw &amp;&amp; b.postBlocks.pw.tech === oldTech) b.postBlocks.pw.tech = newTech;
+    }
     persistState();
     renderAll();
   };
@@ -14922,7 +14978,7 @@ document.getElementById("ganttHeader").innerHTML =
 
   // Zoom, Scroll Sync &amp; Split Divider
   window.setZoom = function(val) {
-    pxPerDay = Math.min(64, Math.max(6, val));
+    pxPerDay = Math.min(140, Math.max(8, val));
     document.getElementById("zoomSlider").value = pxPerDay;
     document.getElementById("zoomReadout").textContent = pxPerDay + "px/d";
     renderGantt(getFilteredBuilds());
@@ -15327,7 +15383,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #045 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #048 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15342,7 +15398,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #045 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #048 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15457,7 +15513,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #045</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #048</span>
         </button>
       </div>
     </div>
