@@ -235,7 +235,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #049</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #050</span>
               </span>
             </div>
 
@@ -908,7 +908,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     <!-- VIEW 4.5: PROWL PRODUCTION CONTROL & PROJECT MANAGER -->
     <!-- ========================================== -->
     <section id="viewProduction" class="hidden">
-      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: calc(100dvh - 134px); min-height: 360px;"></iframe>
+      <iframe id="prowlEmbedFrame" title="PROWL Production Build Gantt" class="w-full rounded-xl border border-slate-300 shadow-lg bg-white" style="height: 680px; min-height: 420px;" scrolling="no"></iframe>
     </section>
 
     <!-- VIEW: BLASTER SHOP TV & RADIO DISPLAY -->
@@ -9610,9 +9610,9 @@ function doPost(e) {
   .app {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    width: 100vw;
-    overflow: hidden;
+    min-height: 100%;
+    width: 100%;
+    overflow: visible;
   }
 
   /* Top Header */
@@ -9787,10 +9787,9 @@ function doPost(e) {
   /* Split Workspace */
   .workspace {
     display: flex;
-    flex: 1;
-    min-height: 0;
+    flex: none;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
     position: relative;
   }
 
@@ -9838,10 +9837,9 @@ function doPost(e) {
 
   /* Left Table Scroll &amp; Grid */
   .table-scroll {
-    flex: 1;
+    flex: none;
     overflow-x: scroll;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
+    overflow-y: visible;
     position: relative;
   }
   table.build-table {
@@ -10167,8 +10165,9 @@ function doPost(e) {
 
   /* Right Gantt Timeline */
   .gantt-scroll {
-    flex: 1;
-    overflow: auto;
+    flex: none;
+    overflow-x: scroll;
+    overflow-y: visible;
     position: relative;
     background: #ffffff;
   }
@@ -10840,6 +10839,8 @@ function doPost(e) {
       &lt;button class="btn btn-xs" id="btnSimpleMaView" onclick="toggleSimpleMaView()" title="Simplified View: show only Main Assembly + QC1; dragging shifts all blocks together"&gt;🎯 Simple MA View&lt;/button&gt;
       &lt;button class="btn btn-xs" id="btnIdleDays" onclick="toggleIdleDays()" title="Highlight working days where one or more techs have no scheduled builds"&gt;⚡ Idle Tech Days&lt;/button&gt;
       &lt;button class="btn btn-xs" id="btnColManager" onclick="openProwlColManager()" title="Show, hide, reorder &amp; reset table columns"&gt;⚙️ Columns&lt;/button&gt;
+    
+      &lt;div id="prowlTechColorLegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:10px;margin-left:auto;"&gt;&lt;/div&gt;
     &lt;/div&gt;
 
     &lt;!-- TAB 4: TEAM &amp; SETUP --&gt;
@@ -10922,8 +10923,6 @@ function doPost(e) {
               &lt;th&gt;Type&lt;/th&gt;
               &lt;th&gt;Qty / Days&lt;/th&gt;
               &lt;th&gt;Status&lt;/th&gt;
-              &lt;th&gt;Sub-Assy&lt;/th&gt;
-              &lt;th&gt;Assembly&lt;/th&gt;
               &lt;th&gt;Start Date&lt;/th&gt;
               &lt;th&gt;Due Date (All Stages)&lt;/th&gt;
               &lt;th&gt;Shipping Date (Ref)&lt;/th&gt;
@@ -10941,7 +10940,6 @@ function doPost(e) {
 
     &lt;!-- Right Gantt Timeline --&gt;
     &lt;div class="right-pane" id="rightPane"&gt;
-      &lt;div id="prowlTechColorLegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 8px;background:#f8fafc;border-bottom:1px solid #cbd5e1;font-size:10px;"&gt;&lt;/div&gt;
       &lt;div class="gantt-scroll" id="ganttScroll"&gt;
         &lt;div class="gantt-canvas" id="ganttCanvas"&gt;
           &lt;div class="gantt-header" id="ganttHeader"&gt;&lt;/div&gt;
@@ -12487,18 +12485,7 @@ function doPost(e) {
             '&lt;/select&gt;';
           })() +
         '&lt;/td&gt;' +
-        '&lt;td&gt;' +
-          '&lt;button class="subassy-btn' + (allSubsDone ? ' all-done' : '') + '" onclick="openSubAssyPopover(event, \'' + b.id + '\')"&gt;' +
-            (allSubsDone ? '✓ ' : '⚙ ') + doneSubs.length + '/' + applicableSubs.length +
-          '&lt;/button&gt;' +
-        '&lt;/td&gt;' +
-        '&lt;td&gt;' +
-          (assyItem ? (
-            '&lt;button class="subassy-btn' + (assyPct &gt;= 100 ? ' all-done' : '') + '" onclick="openSubAssyPopover(event, \'' + b.id + '\')" title="Assembly Progress (starts after subs)"&gt;' +
-              (assyPct &gt;= 100 ? '✓ 100%' : '🔧 ' + assyPct + '%') +
-            '&lt;/button&gt;'
-          ) : '—') +
-        '&lt;/td&gt;' +
+
 
         '&lt;td&gt;' + renderDateInputHtml(b.id, "orderDate", b.orderDate, false) + '&lt;/td&gt;' +
         '&lt;td&gt;' + renderDateInputHtml(b.id, "orderDue", b.orderDue, risk) + '&lt;/td&gt;' +
@@ -12940,13 +12927,11 @@ document.getElementById("ganttHeader").innerHTML =
     { idx: 4, key: 'type', label: 'Type', sortVal: function(b){ return String(b.type || ''); }, textVal: function(b){ return String(b.type || ''); } },
     { idx: 5, key: 'qty', label: 'Qty / Days', sortVal: function(b){ return Number(b.qty) || 0; }, textVal: function(b){ return String(b.qty || ''); } },
     { idx: 6, key: 'status', label: 'Status', sortVal: function(b){ return String(b.buildStatus || ''); }, textVal: function(b){ return String(b.buildStatus || ''); } },
-    { idx: 8, key: 'subassy', label: 'Sub-Assy', sortVal: null, textVal: function(b){ return (b.subAssemblies||[]).map(function(s){return s.name;}).join(' '); } },
-    { idx: 9, key: 'assembly', label: 'Assembly', sortVal: null, textVal: function(b){ return String(b.buildStatus || ''); } },
-    { idx: 10, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
-    { idx: 11, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
-    { idx: 12, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
-    { idx: 13, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
-    { idx: 14, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
+    { idx: 7, key: 'start', label: 'Start Date', sortVal: function(b){ return String(b.orderDate || ''); }, textVal: function(b){ return String(b.orderDate || ''); } },
+    { idx: 8, key: 'due', label: 'Due Date (All Stages)', sortVal: function(b){ return String(b.orderDue || ''); }, textVal: function(b){ return String(b.orderDue || ''); } },
+    { idx: 9, key: 'esd', label: 'Shipping Date (Ref)', sortVal: function(b){ return String(b.esd || ''); }, textVal: function(b){ return String(b.esd || ''); } },
+    { idx: 10, key: 'notes', label: 'Notes / Parts', sortVal: function(b){ return String(b.notes || ''); }, textVal: function(b){ return String(b.notes || ''); } },
+    { idx: 11, key: 'actions', label: 'Actions', sortVal: null, textVal: function(){ return ''; } }
   ];
   var prowlColOrder = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_order_v3')||'null'); if(Array.isArray(r)&amp;&amp;r.length===14) return r; } catch(e){} return PROWL_COL_DEFS.map(function(c){return c.idx;}); })();
   var prowlHiddenCols = (function(){ try { var r = JSON.parse(localStorage.getItem('prowl_col_hidden_v3')||'[]'); if(Array.isArray(r)) return r; } catch(e){} return []; })();
@@ -13249,6 +13234,15 @@ document.getElementById("ganttHeader").innerHTML =
     renderTable(visible);
     applyProwlColumnLayout();
     renderGantt(visible);
+    setTimeout(function() {
+      try {
+        if (window.parent &amp;&amp; window.parent !== window) {
+          var appEl = document.querySelector('.app');
+          var h = Math.max(document.documentElement.scrollHeight, appEl ? appEl.scrollHeight : 0);
+          window.parent.postMessage({ type: 'DTX_PROWL_HEIGHT', h: h }, '*');
+        }
+      } catch (e) {}
+    }, 30);
   }
 
   // Interactive Gantt Bar Drag (Move Left/Right, Extend/Reduce, Move Up/Down)
@@ -15155,7 +15149,7 @@ document.getElementById("ganttHeader").innerHTML =
         '&lt;td&gt;' + escapeHtml(b.hasMissingParts ? ('MISSING: ' + b.missingPartsDetail) : (b.notes || '')) + '&lt;/td&gt;' +
       '&lt;/tr&gt;';
     }).join('');
-    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Subs&lt;/th&gt;&lt;th&gt;Assembly&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
+    w.document.write('&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;PROWL Production Schedule&lt;/title&gt;&lt;style&gt;@page{size:landscape;margin:8mm;}body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 10px;color:#475569;font-size:10px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;}th{background:#f1f5f9;font-size:9px;text-transform:uppercase;}tr:nth-child(even){background:#f8fafc;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;FOX CANADA E&amp;I — PROWL PRODUCTION SCHEDULE&lt;/h2&gt;&lt;p&gt;Printed: ' + isoToMetric(todayISO()) + ' • Builds Shown: ' + visible.length + '&lt;/p&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Build&lt;/th&gt;&lt;th&gt;% Done&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Qty / Hrs&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Start Date&lt;/th&gt;&lt;th&gt;Order Due&lt;/th&gt;&lt;th&gt;ESD&lt;/th&gt;&lt;th&gt;Notes / Parts&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;' + rows + '&lt;/tbody&gt;&lt;/table&gt;&lt;script&gt;window.onload=function(){window.print();};&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;');
     w.document.close();
   };
 
@@ -15408,6 +15402,12 @@ document.getElementById("ganttHeader").innerHTML =
         frame.setAttribute('data-loaded', '1');
       }
     };
+    window.addEventListener('message', function(ev) {
+      if (ev.data && ev.data.type === 'DTX_PROWL_HEIGHT' && ev.data.h) {
+        var pf = document.getElementById('prowlEmbedFrame');
+        if (pf) pf.style.height = Math.max(460, Number(ev.data.h) + 24) + 'px';
+      }
+    });
     window.loadEmbeddedProwl();
   </script>
   <!-- BOTTOM ACTIVE LOGGED USERS BAR -->
@@ -15417,7 +15417,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #049 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #050 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15432,7 +15432,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #049 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #050 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15547,7 +15547,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #049</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #050</span>
         </button>
       </div>
     </div>
