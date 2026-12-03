@@ -213,6 +213,17 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     body.light-theme .tv-build-group-hdr { background: #f1f5f9 !important; border-bottom: 1px solid #e2e8f0 !important; color: #0f172a !important; }
     .tv-task-row { color: #f8fafc; }
     body.light-theme .tv-task-row { color: #0f172a !important; }
+    body.light-theme [class*="bg-slate-600"].text-white,
+    body.light-theme [class*="bg-slate-700"].text-white,
+    body.light-theme [class*="bg-slate-800"].text-white,
+    body.light-theme [class*="bg-slate-900"].text-white,
+    body.light-theme [class*="bg-blue-"].text-white,
+    body.light-theme [class*="bg-rose-"].text-white,
+    body.light-theme [class*="bg-cyan-"].text-white,
+    body.light-theme [class*="bg-emerald-"].text-white,
+    body.light-theme [class*="bg-indigo-"].text-white,
+    body.light-theme [class*="bg-purple-"].text-white,
+    body.light-theme .tv-task-row span[style*="background"] { color: #ffffff !important; }
     .tv-muted { color: #94a3b8; }
     body.light-theme .tv-muted { color: #475569 !important; }
 
@@ -235,7 +246,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #054</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #055</span>
               </span>
             </div>
 
@@ -8854,7 +8865,11 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           if (data && data.dayHours) gDayHours = data.dayHours;
           if (data && Array.isArray(data.ncrs)) qIssues = data.ncrs;
           if (data && data.tvCfg) tvCfg = { ...tvCfg, ...data.tvCfg };
-          if (data && data.prowlStore && !isBackgroundPoll) { window.dtxProwlStore = data.prowlStore; Object.keys(data.prowlStore).forEach(k => { try { localStorage.setItem(k, data.prowlStore[k]); } catch (e) {} }); if (typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true); }
+          if (data && data.prowlStore) {
+            window.dtxProwlStore = data.prowlStore;
+            Object.keys(data.prowlStore).forEach(k => { try { localStorage.setItem(k, data.prowlStore[k]); } catch (e) {} });
+            if (!isBackgroundPoll && typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true);
+          }
           if (data && Array.isArray(data.users) && typeof dtxUsers !== 'undefined') { dtxUsers = data.users; saveDtxUsers(true); }
           if (data && Array.isArray(data.techPins) && typeof dtxTechPins !== 'undefined') { dtxTechPins = data.techPins; saveDtxTechPins(true); }
           if (data && Array.isArray(data.activeUsers)) { dtxActiveUsers = data.activeUsers; renderActiveUsersBar(); }
@@ -8869,7 +8884,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           if (!isBackgroundPoll) {
             renderGanttControl();
             if (typeof renderQualityModule === 'function') renderQualityModule();
-            if (typeof renderShopTv === 'function') renderShopTv();
+          }
+          if (typeof renderShopTv === 'function') {
+            var _tvSec = document.getElementById('viewShopTv');
+            if (!isBackgroundPoll || (_tvSec && !_tvSec.classList.contains('hidden'))) renderShopTv();
           }
           if (msgEl) msgEl.textContent = 'Pulled latest cloud data.';
         } catch (e) {
@@ -9045,6 +9063,16 @@ function doPost(e) {
       if (gCloudUrl) {
         initialCloudPullPromise = pullFromCloud().finally(() => { initialCloudPullDone = true; });
         setInterval(() => { if (gCloudUrl) pullFromCloud(true); }, 30000);
+        setInterval(() => {
+          const tvEl = document.getElementById('viewShopTv');
+          if (tvEl && !tvEl.classList.contains('hidden') && typeof renderShopTv === 'function') renderShopTv();
+        }, 15000);
+        window.addEventListener('storage', (ev) => {
+          if (ev && (ev.key === 'prowl_builds_v1' || ev.key === 'prowl_techs_v1')) {
+            const tvEl = document.getElementById('viewShopTv');
+            if (tvEl && !tvEl.classList.contains('hidden') && typeof renderShopTv === 'function') renderShopTv();
+          }
+        });
       }
 
       // COMPANY-WIDE AUTH, SHA-256 PASSWORD STORAGE & ROLE/MODULE PERMISSIONS
@@ -15457,7 +15485,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #054 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #055 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15472,7 +15500,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #054 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #055 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15587,7 +15615,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #054</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #055</span>
         </button>
       </div>
     </div>
