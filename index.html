@@ -70,9 +70,8 @@
       main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
       .bg-slate-900, .bg-slate-950, .bg-slate-800 { background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
       .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #0f172a !important; }
-      body.printing-wo * { visibility: hidden; }
-      body.printing-wo #printableWorkOrderContainer, body.printing-wo #printableWorkOrderContainer * { visibility: visible; }
-      body.printing-wo #printableWorkOrderContainer { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
+      body.printing-wo * { visibility: hidden !important; }
+      body.printing-wo #dtxWoPrintSheet, body.printing-wo #dtxWoPrintSheet * { visibility: visible !important; }
       body.printing-tv-doc * { visibility: hidden !important; }
       body.printing-tv-doc #tvPrintDocArea, body.printing-tv-doc #tvPrintDocArea * { visibility: visible !important; color: #0f172a !important; background: #ffffff !important; border-color: #cbd5e1 !important; }
       body.printing-tv-doc #tvPrintDocArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14px; font-family: system-ui, sans-serif; }
@@ -237,6 +236,15 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     .tv-ticker-wrap:hover .tv-ticker-track {
       animation-play-state: paused;
     }
+
+    /* Blaster TV Viewport Lock: no outer window scroll, scroll only #tvWeekBuildsList, clear footer */
+    body.dtx-blaster-active { overflow: hidden !important; height: 100vh !important; }
+    #viewShopTv { height: calc(100vh - 68px); overflow: hidden; display: flex; flex-direction: column; padding-bottom: 36px; gap: 10px; }
+    #viewShopTv.hidden { display: none !important; }
+    #tvSlide0 { flex: 1; min-height: 0; overflow: hidden; }
+    #tvSlide0 > div:first-child { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+    #tvWeekBuildsList { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+    #tvBottomTickerBar { flex-shrink: 0; position: relative !important; bottom: auto !important; margin-top: auto; }
     #tvBottomTickerBar {
       background: #020617;
       border-top: 2px solid #0284c7;
@@ -272,6 +280,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     body.light-theme [class*="bg-slate-600"].text-white,
     body.light-theme [class*="bg-slate-700"].text-white,
     body.light-theme [class*="bg-slate-800"].text-white,
+    body.light-theme span.bg-slate-900.text-white { background-color: #1e293b !important; color: #ffffff !important; }
     body.light-theme [class*="bg-slate-900"].text-white,
     body.light-theme [class*="bg-blue-"].text-white,
     body.light-theme [class*="bg-rose-"].text-white,
@@ -302,7 +311,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #061</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #062</span>
               </span>
             </div>
 
@@ -6994,7 +7003,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       try { const rc = localStorage.getItem(TV_CFG_KEY); if (rc) tvCfg = { ...tvCfg, ...JSON.parse(rc) }; } catch (e) {}
       function saveTvCfg() { try { localStorage.setItem(TV_CFG_KEY, JSON.stringify(tvCfg)); } catch (e) {} }
 
-      let _tvZoomMode = 1.0;
+      let _tvZoomMode = 0.8;
       function applyTvZoom() {
         const tvEl = document.getElementById('viewShopTv');
         const btn = document.getElementById('tvZoomBtn');
@@ -7004,7 +7013,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       applyTvZoom();
       const tvZBtn = document.getElementById('tvZoomBtn');
       if (tvZBtn) tvZBtn.addEventListener('click', () => {
-        _tvZoomMode = _tvZoomMode === 1.0 ? 1.25 : (_tvZoomMode === 1.25 ? 1.45 : 1.0);
+        _tvZoomMode = _tvZoomMode === 0.8 ? 1.0 : (_tvZoomMode === 1.0 ? 1.2 : 0.8);
         applyTvZoom();
       });
       document.getElementById('tvFullscreenBtn').addEventListener('click', () => {
@@ -7362,6 +7371,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             renderShopTv();
           });
         }
+        try { document.body.classList.toggle('dtx-blaster-active', !document.getElementById('viewShopTv')?.classList.contains('hidden')); } catch(e){}
         const tvShownBuilds = _tvTechFilter ? active.filter(b => (b.mainTechs || []).includes(_tvTechFilter) || (b.subTechs || []).includes(_tvTechFilter)) : active;
 
         const techColorMap = {};
@@ -7405,7 +7415,16 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const getTodayBuildTechs = (b) => {
           const names = [];
           const addName = (nm) => { const s = String(nm || '').trim(); if (s && !names.includes(s)) names.push(s); };
-          const addDaysStr = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+          const addDaysStr = (iso, n) => {
+          const d = new Date(iso + 'T00:00:00');
+          let rem = Math.max(0, n);
+          while (rem > 0) {
+            d.setDate(d.getDate() + 1);
+            const dw = d.getDay();
+            if (dw !== 0 && dw !== 6) rem--;
+          }
+          return d.toISOString().slice(0, 10);
+        };
           if (Array.isArray(b.blocks)) {
             b.blocks.forEach(blk => {
               if (!blk || blk.done || !blk.start || !blk.tech) return;
@@ -8066,9 +8085,12 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
                          txt.match(/(?:Qty|Quantity)\s*[:\s]+(\d+)/i);
         if (qtyMatch) document.getElementById('qiQty').value = Math.max(1, parseInt(qtyMatch[1], 10));
 
-        // Post Drilling / Post Wiring: ONLY true if actual posts/poles/drilling/wiring are ordered (NOT "Post Adapter"!)
-        const txtNoAdapter = lineItemTxt.replace(/post\s*adapter/gi, '').replace(/post\s*mount/gi, '');
-        const hasPostsSold = /telespar\s*post|square\s*post|round\s*post|aluminum\s*post|post\s*drill|post\s*wir|4"x4"\s*post|2\s*3\/8"\s*post/i.test(txtNoAdapter);
+        // Post Drilling / Post Wiring: check line-by-line so adapters/brackets/hardware ("fits 2 3/8\" round post") never trigger false Post work
+        const hasPostsSold = lineItemTxt.split(/\r?\n/).some(ln => {
+          if (!ln.trim()) return false;
+          if (/adapter|slip\s*fitter|bracket|collar|mount|clamp|hardware|screw|bolt|nut|washer|sign|plaque|button/i.test(ln) && !/post\s*drill|post\s*wir/i.test(ln)) return false;
+          return /\b(?:pst-|tel-|pole-|post-)\S*|\b(?:10|12|14|16)\s*(?:'|ft)\b.*\b(?:post|pole|telespar)\b|telespar\s*post|breakaway\s*post|schedule\s*40.*(?:pole|post)|post\s*drill|post\s*wir/i.test(ln);
+        });
         document.getElementById('qiPostWork').checked = hasPostsSold;
         document.getElementById('qiPriority').checked = /rush|urgent|priority/i.test(txt);
 
@@ -8120,7 +8142,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         opts = opts || {};
         const bat = opts.battery || '18Ah';
         const color = opts.color || 'Yellow';
-        const dualSingle = opts.dualSingle || 'Dual';
+        const isRrfbProd = /rrfb|100-2111|100-4111/i.test(String(opts.productPn || '') + ' ' + String(opts.productLabel || ''));
+        const dualSingle = isRrfbProd ? (opts.dualSingle || 'Dual') : '';
         const rrfbPro = opts.rrfbPro || (opts.productPn === '100-4111' ? 'Yes' : 'No');
         const includePost = opts.includePost !== false;
         const cleanPost = String(opts.postSpec || '2" Square Telespar 10ft (Standard)').replace(/\$[\d,.]+/g, '').replace(/\b\d+\.\d{2}\b/g, '').trim();
@@ -8151,7 +8174,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           {
             code: `${jobId}-LB`, stage: 'Lightbar / Display (LB)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
             checkpoints: [
-              `Build Qty ${qty}x ${dualSingle} ${prod} — Color: ${color}`,
+              `Build Qty ${qty}x ${dualSingle ? dualSingle + " " : ""}${prod} — Color: ${color}`,
               `All endcaps Drilled (RC_1030_DR) with Double 3/4" Amber Indicators (${dualSingle === 'Dual' ? '4 per system' : '2 per system'})`,
               'Access plate, 4-way DT harness polarity & bench flash-pattern verification passed'
             ]
@@ -8159,7 +8182,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           {
             code: `${jobId}-CA`, stage: 'Cable Harnesses (CA)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
             checkpoints: [
-              `Build ${qty}x ${dualSingle} harness kit(s) for ${cleanPost}`,
+              `Build ${qty}x ${dualSingle ? dualSingle + " " : ""}harness kit(s) for ${cleanPost}`,
               'DT/MLX connectors crimped, wedgelocked & pull-tested',
               'End-to-end continuity & pinout verification passed'
             ]
@@ -8170,7 +8193,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             code: `${jobId}-PD`, stage: 'Post Drilling (PD)', type: 'Sub-Assembly', tech: 'Unassigned', prereq: 'None (Upstream Parallel)', prereqMet: true, status: 'Pending Queue',
             checkpoints: [
               `Post Stock & Profile: ${cleanPost} (Qty ${qty})`,
-              `System Config: ${dualSingle} ${prod} — Color: ${color}`,
+              `System Config: ${dualSingle ? dualSingle + " " : ""}${prod} — Color: ${color}`,
               'Top solar enclosure / slip-fitter wire exit hole height & orientation drilled',
               `Lightbar mounting & wire pass-through holes drilled (${dualSingle === 'Dual' ? 'Front + Back' : 'Single Side'})`,
               hasPb ? 'Pushbutton station & pedestrian sign holes drilled at 42"-48" ADA height' : 'Pushbutton holes: Not Required for this build',
@@ -8483,7 +8506,12 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const blockNames = ['BOM & Pick/Order', 'Sub-Assemblies', 'Main Assembly + QC1', 'QC2 Sign-Off', 'Packaging'];
         const addDaysStr = (iso, n) => {
           const d = new Date(iso + 'T00:00:00');
-          d.setDate(d.getDate() + n);
+          let rem = Math.max(0, n);
+          while (rem > 0) {
+            d.setDate(d.getDate() + 1);
+            const dw = d.getDay();
+            if (dw !== 0 && dw !== 6) rem--;
+          }
           return d.toISOString().slice(0, 10);
         };
         active.forEach(b => {
@@ -10061,6 +10089,14 @@ function doPost(e) {
   }
 
   /* Left Table Scroll &amp; Grid */
+  .top-hscroll-bar {
+    overflow-x: scroll;
+    overflow-y: hidden;
+    height: 14px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-hscroll-inner { height: 1px; }
   .table-scroll {
     flex: none;
     overflow-x: scroll;
@@ -10135,15 +10171,15 @@ function doPost(e) {
     left: 48px;
     z-index: 6;
     background: inherit;
-    width: 102px;
-    min-width: 102px;
-    max-width: 102px;
+    width: 122px;
+    min-width: 122px;
+    max-width: 122px;
   }
   thead th.sticky-col-1 { z-index: 12; background: #f8fafc; }
 
   .sticky-col-2 {
     position: sticky;
-    left: 150px;
+    left: 170px;
     z-index: 6;
     background: inherit;
     min-width: 102px;
@@ -10748,8 +10784,8 @@ function doPost(e) {
     overflow: hidden;
   }
   #buildModalBackdrop .modal-body {
-    font-size: 13.5px;
-    padding: 18px 22px;
+    font-size: 14.5px;
+    padding: 20px 24px;
     gap: 14px;
   }
   #buildModalBackdrop .form-grid {
@@ -10757,24 +10793,26 @@ function doPost(e) {
     gap: 12px;
   }
   #buildModalBackdrop .form-group label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
   }
   #buildModalBackdrop .input,
   #buildModalBackdrop .select {
-    font-size: 13.5px;
-    padding: 6px 10px;
-    min-height: 36px;
+    font-size: 14px;
+    padding: 7px 10px;
+    min-height: 38px;
   }
   #buildModalBackdrop input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
   #modalStageBlocks {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex !important;
+    flex-direction: column !important;
     gap: 10px !important;
-    align-items: start;
+  }
+  #modalStageBlocks .subassy-sliders-grid {
+    padding-right: 10px;
   }
   @media (max-width: 920px) {
     #buildModalBackdrop .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -11175,6 +11213,7 @@ function doPost(e) {
 &lt;main class="workspace" id="workspace"&gt;
     &lt;!-- Left Build Table --&gt;
     &lt;div class="left-pane" id="leftPane"&gt;
+      &lt;div class="top-hscroll-bar" id="topTableHScroll"&gt;&lt;div class="top-hscroll-inner" id="topTableHInner"&gt;&lt;/div&gt;&lt;/div&gt;
       &lt;div class="table-scroll" id="tableScroll"&gt;
         &lt;table class="build-table"&gt;
           &lt;thead&gt;
@@ -11203,6 +11242,7 @@ function doPost(e) {
 
     &lt;!-- Right Gantt Timeline --&gt;
     &lt;div class="right-pane" id="rightPane"&gt;
+      &lt;div class="top-hscroll-bar" id="topGanttHScroll"&gt;&lt;div class="top-hscroll-inner" id="topGanttHInner"&gt;&lt;/div&gt;&lt;/div&gt;
       &lt;div class="gantt-scroll" id="ganttScroll"&gt;
         &lt;div class="gantt-canvas" id="ganttCanvas"&gt;
           &lt;div class="gantt-header" id="ganttHeader"&gt;&lt;/div&gt;
@@ -13529,6 +13569,12 @@ document.getElementById("ganttHeader").innerHTML =
           gBodyEl.style.height = 'auto';
           if (tbH &gt; 0) gBodyEl.style.minHeight = tbH + 'px';
         }
+        var bt = document.getElementById('buildTable');
+        var tIn = document.getElementById('topTableHInner');
+        if (bt &amp;&amp; tIn) tIn.style.width = bt.scrollWidth + 'px';
+        var gc = document.getElementById('ganttCanvas');
+        var gIn = document.getElementById('topGanttHInner');
+        if (gc &amp;&amp; gIn) gIn.style.width = gc.scrollWidth + 'px';
       } catch (e) {}
     }
     syncProwlRowAndHeaderHeights();
@@ -15370,6 +15416,17 @@ document.getElementById("ganttHeader").innerHTML =
   function setupSplitAndSync() {
     var tScroll = document.getElementById("tableScroll");
     var gScroll = document.getElementById("ganttScroll");
+    var tTop = document.getElementById("topTableHScroll");
+    var gTop = document.getElementById("topGanttHScroll");
+    var hSyncing = false;
+    if (tTop &amp;&amp; tScroll) {
+      tTop.addEventListener("scroll", function() { if (hSyncing) return; hSyncing = true; tScroll.scrollLeft = tTop.scrollLeft; hSyncing = false; });
+      tScroll.addEventListener("scroll", function() { if (hSyncing) return; hSyncing = true; tTop.scrollLeft = tScroll.scrollLeft; hSyncing = false; });
+    }
+    if (gTop &amp;&amp; gScroll) {
+      gTop.addEventListener("scroll", function() { if (hSyncing) return; hSyncing = true; gScroll.scrollLeft = gTop.scrollLeft; hSyncing = false; });
+      gScroll.addEventListener("scroll", function() { if (hSyncing) return; hSyncing = true; gTop.scrollLeft = gScroll.scrollLeft; hSyncing = false; });
+    }
     var syncing = false;
 
     tScroll.addEventListener("scroll", function() {
@@ -15742,7 +15799,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #061 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #062 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15757,7 +15814,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #061 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #062 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15872,7 +15929,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #061</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #062</span>
         </button>
       </div>
     </div>
