@@ -246,7 +246,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #055</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #057</span>
               </span>
             </div>
 
@@ -9884,6 +9884,7 @@ function doPost(e) {
     min-width: 100%;
   }
   table.build-table thead th {
+    box-sizing: border-box;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -9916,6 +9917,7 @@ function doPost(e) {
   table.build-table tbody tr.drag-over-bottom td { border-bottom: 2px solid var(--primary); }
 
   table.build-table td {
+    box-sizing: border-box;
     height: var(--row-h);
     border-bottom: 1px solid var(--border);
     border-right: 1px solid var(--border);
@@ -10212,6 +10214,7 @@ function doPost(e) {
     padding-bottom: 18px;
   }
   .gantt-header {
+    box-sizing: border-box;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -10386,6 +10389,7 @@ function doPost(e) {
   }
 
   .gantt-row {
+    box-sizing: border-box;
     position: relative;
     height: var(--row-h);
     border-bottom: 1px solid var(--border);
@@ -12855,9 +12859,10 @@ document.getElementById("ganttHeader").innerHTML =
       '&lt;/div&gt;';
     }).join("");
 
-    var bodyHeight = Math.max(400, visibleBuilds.length * 54);
+    var bodyHeight = Math.max(400, visibleBuilds.reduce(function(acc, b) { return acc + getBuildGanttLayout(b).rowH; }, 0));
     var ganttBody = document.getElementById("ganttBody");
-    ganttBody.style.height = bodyHeight + "px";
+    ganttBody.style.height = "auto";
+    ganttBody.style.minHeight = bodyHeight + "px";
     ganttBody.innerHTML = gridHtml + todayLineHtml + rowsHtml;
   }
 
@@ -13273,7 +13278,7 @@ document.getElementById("ganttHeader").innerHTML =
     renderTable(visible);
     applyProwlColumnLayout();
     renderGantt(visible);
-    function syncProwlRowAndHeaderHeights() {
+    window.syncProwlRowAndHeaderHeights = function syncProwlRowAndHeaderHeights() {
       try {
         var thead = document.querySelector('#buildTable thead');
         var gHdr = document.getElementById('ganttHeader');
@@ -13286,6 +13291,8 @@ document.getElementById("ganttHeader").innerHTML =
           }
         }
         var trs = document.querySelectorAll('#buildTableBody tr[data-id]');
+        var tbodyEl = document.getElementById('buildTableBody');
+        var gBodyEl = document.getElementById('ganttBody');
         trs.forEach(function(tr) {
           var bid = tr.getAttribute('data-id');
           var gRow = document.querySelector('#ganttBody .gantt-row[data-id="' + bid + '"]');
@@ -13294,6 +13301,11 @@ document.getElementById("ganttHeader").innerHTML =
             if (h &gt; 20) gRow.style.height = h + 'px';
           }
         });
+        if (tbodyEl &amp;&amp; gBodyEl) {
+          var tbH = Math.ceil(tbodyEl.getBoundingClientRect().height);
+          gBodyEl.style.height = 'auto';
+          if (tbH &gt; 0) gBodyEl.style.minHeight = tbH + 'px';
+        }
       } catch (e) {}
     }
     syncProwlRowAndHeaderHeights();
@@ -15385,6 +15397,18 @@ document.getElementById("ganttHeader").innerHTML =
   }
 
   function init() {
+    if (!window.__prowlResizeObsBound &amp;&amp; typeof ResizeObserver === 'function') {
+      window.__prowlResizeObsBound = true;
+      var btEl = document.getElementById('buildTable');
+      if (btEl) {
+        new ResizeObserver(function() {
+          if (typeof window.syncProwlRowAndHeaderHeights === 'function') window.syncProwlRowAndHeaderHeights();
+        }).observe(btEl);
+      }
+      window.addEventListener('resize', function() {
+        if (typeof window.syncProwlRowAndHeaderHeights === 'function') window.syncProwlRowAndHeaderHeights();
+      });
+    }
     loadState();
     populateFilters();
     setupSplitAndSync();
@@ -15485,7 +15509,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #055 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #057 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15500,7 +15524,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #055 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #057 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15615,7 +15639,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #055</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #057</span>
         </button>
       </div>
     </div>
