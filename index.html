@@ -249,6 +249,21 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     body.light-theme #tvBottomTickerBar .text-amber-300 { color: #fcd34d !important; }
     body.light-theme #tvBottomTickerBar .text-emerald-300 { color: #6ee7b7 !important; }
     body.light-theme #tvBottomTickerBar .text-rose-300 { color: #fda4af !important; }
+    /* Softer Dark Mode across all Datatrax modules */
+    body:not(.light-theme) { background-color: #1e293b !important; color: #f1f5f9 !important; }
+    body:not(.light-theme) .bg-slate-950,
+    body:not(.light-theme) .bg-slate-950\/70,
+    body:not(.light-theme) .bg-slate-950\/85 { background-color: #1e293b !important; }
+    body:not(.light-theme) .bg-slate-900,
+    body:not(.light-theme) .bg-slate-900\/70,
+    body:not(.light-theme) .bg-slate-900\/80 { background-color: #263348 !important; }
+    body:not(.light-theme) .bg-slate-800 { background-color: #334155 !important; }
+    body:not(.light-theme) .border-slate-800,
+    body:not(.light-theme) .border-slate-700 { border-color: #475569 !important; }
+    body:not(.light-theme) .tv-build-group { background: #263348 !important; border-color: #475569 !important; }
+    body:not(.light-theme) .tv-build-group-hdr { background: #334155 !important; border-color: #475569 !important; }
+    body:not(.light-theme) #tvBottomTickerBar { background: #1e293b !important; border-color: #38bdf8 !important; }
+
 
     body.light-theme [class*="bg-slate-600"].text-white,
     body.light-theme [class*="bg-slate-700"].text-white,
@@ -283,7 +298,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #059</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #060</span>
               </span>
             </div>
 
@@ -1055,13 +1070,13 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       </div>
 
 <!-- Broadcast-Style Bottom Rolling News, Roads, Winter & Weather Ticker -->
-      <div id="tvBottomTickerBar" class="sticky bottom-0 z-30 rounded-xl shadow-lg flex items-center overflow-hidden border border-slate-700/80">
-        <div class="px-3 py-2 bg-rose-600 text-white font-extrabold text-[11px] tracking-wider uppercase shrink-0 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+      <div id="tvBottomTickerBar" class="sticky bottom-0 z-30 rounded-xl shadow-lg flex items-center overflow-hidden border border-slate-600">
+        <div class="px-5 py-3.5 bg-rose-600 text-white font-black text-base sm:text-lg tracking-wider uppercase shrink-0 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-white animate-pulse"></span>
           <span>LIVE • AB</span>
         </div>
-        <div class="tv-ticker-wrap py-2 px-2">
-          <div id="tvTickerTrack" class="tv-ticker-track text-xs font-semibold">
+        <div class="tv-ticker-wrap py-3 px-3">
+          <div id="tvTickerTrack" class="tv-ticker-track text-xl sm:text-2xl font-bold">
             <span class="mx-6 text-cyan-300">Loading Medicine Hat Weather, 511 Alberta Road Conditions, Winter Advisory &amp; CBC News...</span>
           </div>
         </div>
@@ -7041,7 +7056,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         // Duplicate track content for seamless continuous rolling loop
         track.innerHTML = chunkHtml + chunkHtml;
         const totalChars = items.reduce((a, b) => a + b.tag.length + b.txt.length, 0);
-        const durSec = Math.max(35, Math.min(110, Math.round(totalChars * 0.14)));
+        const durSec = Math.max(45, Math.min(130, Math.round(totalChars * 0.17)));
         track.style.animationDuration = durSec + 's';
       }
 
@@ -7502,8 +7517,22 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         });
         const agendaUrl = (tvCfg.gcalUrl || 'https://calendar.google.com/calendar/embed?src=ei.department.calendar%40gmail.com&ctz=America%2FEdmonton&mode=AGENDA').replace(/mode=WEEK/i, 'mode=AGENDA').replace(/mode=MONTH/i, 'mode=AGENDA');
         const agendaSrc = agendaUrl.includes('mode=') ? agendaUrl : (agendaUrl + (agendaUrl.includes('?') ? '&' : '?') + 'mode=AGENDA');
-        gasHtml += `<div class="rounded-xl overflow-hidden border border-slate-700 bg-white mt-2" style="height:240px;"><iframe src="${agendaSrc}" style="border:0;width:118%;height:284px;transform:scale(0.847);transform-origin:0 0;" frameborder="0" scrolling="yes"></iframe></div>`;
-        document.getElementById('tvGasSummaryList').innerHTML = gasHtml;
+        const gasContainer = document.getElementById('tvGasSummaryList');
+        if (gasContainer) {
+          let itemsBox = document.getElementById('tvGasItems');
+          let calWrap = document.getElementById('tvGcalFrameWrap');
+          if (!itemsBox || !calWrap) {
+            gasContainer.innerHTML = '<div id="tvGasItems" class="space-y-1.5"></div><div id="tvGcalFrameWrap" class="rounded-xl overflow-hidden border border-slate-700 bg-white mt-2" style="height:240px;"><iframe id="tvGcalIframe" style="border:0;width:118%;height:284px;transform:scale(0.847);transform-origin:0 0;" frameborder="0" scrolling="yes"></iframe></div>';
+            itemsBox = document.getElementById('tvGasItems');
+            calWrap = document.getElementById('tvGcalFrameWrap');
+          }
+          if (itemsBox) itemsBox.innerHTML = gasHtml;
+          const calIframe = document.getElementById('tvGcalIframe');
+          if (calIframe && calIframe.getAttribute('data-src') !== agendaSrc) {
+            calIframe.setAttribute('data-src', agendaSrc);
+            calIframe.src = agendaSrc;
+          }
+        }
 
         document.querySelectorAll('[data-tv-build]').forEach(el => el.addEventListener('click', () => {
           openTvBuildModal(el.getAttribute('data-tv-build'));
@@ -10816,15 +10845,15 @@ function doPost(e) {
   }
   /* FULL DARK MODE OVERRIDES (PROWL) */
   body.dark-theme {
-    --bg: #020617;
-    --surface: #0f172a;
+    --bg: #1e293b;
+    --surface: #263348;
     --surface-alt: #1e293b;
     --border: #334155;
     --border-strong: #475569;
     --text: #f8fafc;
     --text-muted: #94a3b8;
     --text-light: #64748b;
-    background: #020617 !important;
+    background: #334155 !important;
     color: #f8fafc !important;
   }
   body.dark-theme .topbar,
@@ -10843,9 +10872,9 @@ function doPost(e) {
   body.dark-theme .modal,
   body.dark-theme .modal-body,
   body.dark-theme .popover {
-    background: #0f172a !important;
+    background: #263348 !important;
     color: #f8fafc !important;
-    border-color: #334155 !important;
+    border-color: #475569 !important;
   }
   body.dark-theme .splitter { background: #334155 !important; }
   body.dark-theme .kpi-card,
@@ -10863,48 +10892,48 @@ function doPost(e) {
   body.dark-theme .tech-trigger,
   body.dark-theme .step-btn,
   body.dark-theme .tech-pill-opt {
-    background: #1e293b !important;
+    background: #334155 !important;
     color: #f1f5f9 !important;
     border-color: #475569 !important;
   }
   body.dark-theme .step-btn.active { background: #2563eb !important; color: #ffffff !important; border-color: #3b82f6 !important; }
   body.dark-theme .subassy-item.done { background: #064e3b !important; border-color: #10b981 !important; color: #d1fae5 !important; }
   body.dark-theme .subassy-item.done strong { color: #6ee7b7 !important; }
-  body.dark-theme .subassy-item.na { background: #0f172a !important; color: #64748b !important; }
+  body.dark-theme .subassy-item.na { background: #263348 !important; color: #64748b !important; }
   body.dark-theme .btn-primary { background: #2563eb !important; color: #ffffff !important; border-color: #3b82f6 !important; }
   body.dark-theme .btn-dark { background: #334155 !important; color: #f8fafc !important; }
   body.dark-theme table.build-table thead th,
   body.dark-theme thead th.sticky-col-0,
   body.dark-theme thead th.sticky-col-1,
   body.dark-theme thead th.sticky-col-2 {
-    background: #1e293b !important;
+    background: #334155 !important;
     color: #cbd5e1 !important;
-    border-color: #334155 !important;
+    border-color: #475569 !important;
   }
   body.dark-theme table.build-table tbody tr,
   body.dark-theme table.build-table tbody td,
   body.dark-theme table.build-table tbody td.sticky-col-0,
   body.dark-theme table.build-table tbody td.sticky-col-1,
   body.dark-theme table.build-table tbody td.sticky-col-2 {
-    background: #0f172a !important;
-    border-color: #1e293b !important;
+    background: #263348 !important;
+    border-color: #475569 !important;
     color: #e2e8f0 !important;
   }
   body.dark-theme table.build-table tbody tr:hover td,
   body.dark-theme table.build-table tbody tr:hover td.sticky-col-0,
   body.dark-theme table.build-table tbody tr:hover td.sticky-col-1,
   body.dark-theme table.build-table tbody tr:hover td.sticky-col-2 {
-    background: #1e293b !important;
+    background: #334155 !important;
   }
   body.dark-theme table.build-table tbody tr.missing-parts-row td {
     background: rgba(120, 53, 15, 0.32) !important;
   }
   body.dark-theme .build-id-pill { background: #1e3a8a !important; color: #93c5fd !important; }
-  body.dark-theme .gantt-month-cell { color: #cbd5e1 !important; border-color: #334155 !important; }
-  body.dark-theme .gantt-day-cell { background: #0f172a !important; color: #94a3b8 !important; border-color: #1e293b !important; }
-  body.dark-theme .gantt-day-cell.weekend { background: #1e293b !important; color: #64748b !important; }
+  body.dark-theme .gantt-month-cell { color: #cbd5e1 !important; border-color: #475569 !important; }
+  body.dark-theme .gantt-day-cell { background: #263348 !important; color: #94a3b8 !important; border-color: #475569 !important; }
+  body.dark-theme .gantt-day-cell.weekend { background: #334155 !important; color: #64748b !important; }
   body.dark-theme .gantt-day-cell.today { background: #1e3a8a !important; color: #93c5fd !important; }
-  body.dark-theme .gantt-grid-col { border-color: #1e293b !important; }
+  body.dark-theme .gantt-grid-col { border-color: #475569 !important; }
   body.dark-theme .gantt-grid-col.weekend { background: rgba(30, 41, 59, 0.55) !important; }
   body.dark-theme .gantt-grid-col.holiday { background: rgba(127, 29, 29, 0.35) !important; }
   body.dark-theme .gantt-day-cell.idle-day { background: #451a03 !important; color: #fcd34d !important; box-shadow: inset 0 -2px 0 #f59e0b; }
@@ -10912,12 +10941,12 @@ function doPost(e) {
   body.dark-theme .gantt-grid-col.idle-day { background: rgba(245, 158, 11, 0.14) !important; }
   body.dark-theme #btnIdleDays.active-idle { background: #78350f !important; border-color: #f59e0b !important; color: #fde68a !important; font-weight: 700; }
   body.dark-theme .advisor-panel { background: #172554 !important; border-color: #1e3a8a !important; }
-  body.dark-theme .advisor-card { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+  body.dark-theme .advisor-card { background: #263348 !important; border-color: #475569 !important; color: #e2e8f0 !important; }
   body.dark-theme .advisor-card-msg { color: #94a3b8 !important; }
-  body.dark-theme .gantt-row { background: transparent !important; border-color: #1e293b !important; }
+  body.dark-theme .gantt-row { background: transparent !important; border-color: #475569 !important; }
   body.dark-theme .gantt-row.missing-parts-row { background: rgba(120, 53, 15, 0.25) !important; }
   body.dark-theme .modal-hdr,
-  body.dark-theme .modal-ftr { background: #020617 !important; border-color: #334155 !important; }
+  body.dark-theme .modal-ftr { background: #334155 !important; border-color: #475569 !important; }
 
   @media (max-width: 920px), (max-height: 560px) {
     .app-header { padding: 6px 10px !important; }
@@ -15651,7 +15680,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #059 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #060 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15666,7 +15695,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #059 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #060 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15781,7 +15810,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #059</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #060</span>
         </button>
       </div>
     </div>
