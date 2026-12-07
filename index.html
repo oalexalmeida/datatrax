@@ -56,6 +56,10 @@
       body.printing-toolbox * { visibility: hidden !important; }
       body.printing-toolbox #tvToolboxPrintArea,
       body.printing-toolbox #tvToolboxPrintArea * { visibility: visible !important; }
+      body.printing-wo > *:not(#dtxWoPrintSheet) { display: none !important; }
+      body.printing-wo #dtxWoPrintSheet { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; color: #0f172a !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-wo .dtx-wo-print-page { page-break-after: always; break-after: page; padding: 4mm 6mm; background: #ffffff !important; color: #0f172a !important; }
+      body.printing-wo .dtx-wo-print-page:last-child { page-break-after: auto; break-after: auto; }
       body.printing-toolbox #tvToolboxPrintArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 0.25in 0.35in !important; background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
     }
     @media print {
@@ -298,7 +302,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #060</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #061</span>
               </span>
             </div>
 
@@ -2855,7 +2859,6 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           <tr>
             <th class="py-2 px-2 w-10 text-center">Verify</th>
             <th class="py-2 px-3">Quality Verification Checkpoint</th>
-            <th class="py-2 px-3 w-36 text-center">Serial # / Value</th>
             <th class="py-2 px-3 w-20 text-right">Tech Init</th>
           </tr>
         </thead>
@@ -2864,9 +2867,6 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             <tr>
               <td class="py-2.5 px-2 text-center text-sm font-bold text-slate-800">[ &nbsp; ]</td>
               <td class="py-2.5 px-3 text-slate-800">${cp}</td>
-              <td class="py-2.5 px-3">
-                <div class="h-6 border border-slate-300 rounded bg-white"></div>
-              </td>
               <td class="py-2.5 px-3 text-right">
                 <div class="h-6 w-12 ml-auto border border-slate-300 rounded bg-white"></div>
               </td>
@@ -2928,16 +2928,68 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         openWorkOrderPreviewModal(job.workOrders[0].code);
       });
 
+      function printMetroplexTravelerCodes(codes) {
+        const list = (Array.isArray(codes) ? codes : []).filter(Boolean);
+        if (!list.length) return;
+        let sheet = document.getElementById('dtxWoPrintSheet');
+        if (!sheet) {
+          sheet = document.createElement('div');
+          sheet.id = 'dtxWoPrintSheet';
+          sheet.className = 'hidden';
+          document.body.appendChild(sheet);
+        }
+        const modalEl = document.getElementById('modalWorkOrderPreview');
+        const wasHidden = modalEl ? modalEl.classList.contains('hidden') : true;
+        const pagesHtml = [];
+        list.forEach(code => {
+          openWorkOrderPreviewModal(code);
+          const contentEl = document.getElementById('woPrintContent');
+          if (contentEl) {
+            pagesHtml.push('<div class="dtx-wo-print-page">' + contentEl.innerHTML + '</div>');
+          }
+        });
+        if (wasHidden && modalEl) {
+          modalEl.classList.add('hidden');
+          modalEl.classList.remove('flex');
+        }
+        sheet.innerHTML = pagesHtml.join('');
+        document.body.classList.add('printing-wo');
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove('printing-wo');
+          }, 600);
+        }, 120);
+      }
+
       document.getElementById('btnPrintWorkOrder').addEventListener('click', () => {
         const job = jobs.find(j => j.id === activeJobId) || jobs[0];
-        openWorkOrderPreviewModal(job.workOrders[0].code);
-        setTimeout(() => window.print(), 300);
+        if (!job || !Array.isArray(job.workOrders) || !job.workOrders.length) return;
+        printMetroplexTravelerCodes(job.workOrders.map(w => w.code));
       });
 
       document.getElementById('btnPrintModalDoc').addEventListener('click', () => {
-        document.body.classList.add('printing-wo');
-        window.print();
-        setTimeout(() => document.body.classList.remove('printing-wo'), 500);
+        const codeEl = document.getElementById('woHeaderCode');
+        const txt = codeEl ? codeEl.textContent : '';
+        const mCode = txt.match(/(EI-\d+-[A-Z0-9]+)/i);
+        if (mCode) {
+          printMetroplexTravelerCodes([mCode[1]]);
+        } else {
+          const contentEl = document.getElementById('woPrintContent');
+          let sheet = document.getElementById('dtxWoPrintSheet');
+          if (!sheet) {
+            sheet = document.createElement('div');
+            sheet.id = 'dtxWoPrintSheet';
+            sheet.className = 'hidden';
+            document.body.appendChild(sheet);
+          }
+          if (contentEl) sheet.innerHTML = '<div class="dtx-wo-print-page">' + contentEl.innerHTML + '</div>';
+          document.body.classList.add('printing-wo');
+          setTimeout(() => {
+            window.print();
+            setTimeout(() => document.body.classList.remove('printing-wo'), 600);
+          }, 120);
+        }
       });
       const hdrPrintBtn = document.getElementById('btnHeaderPrint');
       if (hdrPrintBtn) hdrPrintBtn.addEventListener('click', () => {
@@ -8138,7 +8190,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             'Sub-Assembly Intake (SP, LB, ENC, CA) physically verified & received',
             'Slip fitter mounted with 5/16" hex bolts at 60 deg tilt',
             'External antenna installed (adhesive removed, 1/2" wrench gentle torque)',
-            `Battery (${bat}), Color (${color})${(rrfbPro === 'Yes' || hasDataColl) ? ', Micro-SD Card (401-0155) installed' : ''} & controller verified`,
+            `Battery (${bat}), Color (${color})${(rrfbPro === 'Yes' || (opts && opts.hasDataCollection)) ? ', Micro-SD Card (401-0155) installed' : ''} & controller verified`,
             'Settings: [ ] Default • QC1 functional & flash verification passed'
           ]
         });
@@ -8190,7 +8242,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         const postSpecMatch = rawTxt.match(/(?:Telespar|2-3\/8|Round Post|SS40|Breakaway|10'|12'|14')[^\n$]{0,55}/i);
         const rawPs = postSpecMatch ? postSpecMatch[0].replace(/\$[\d,.]+/g, '').replace(/\b\d+\.\d{2}\b/g, '').trim() : '';
         const postSpec = rawPs || '2" Square Telespar / 10ft (No Adapter)';
-        const newWos = window.buildFoxWorkOrders(jobId, { battery: bat, color: colorVal, dualSingle: dualSingleVal, rrfbPro: rrfbProVal, productPn, includePost, postSpec, productLabel, qty });
+        const newWos = window.buildFoxWorkOrders(jobId, { battery: bat, color: colorVal, dualSingle: dualSingleVal, rrfbPro: rrfbProVal, productPn, includePost, postSpec, productLabel, qty, hasDataCollection: hasDataColl });
         const newJob = {
           id: jobId,
           quote: quoteNum,
@@ -13487,7 +13539,7 @@ document.getElementById("ganttHeader").innerHTML =
         var _gs = document.getElementById('ganttScroll'); if (_gs) _gs.scrollTop = 0;
         if (window.parent &amp;&amp; window.parent !== window) {
           var appEl = document.querySelector('.app');
-          var h = Math.max(document.documentElement.scrollHeight, appEl ? appEl.scrollHeight : 0);
+          var h = appEl ? Math.max(appEl.offsetHeight, appEl.scrollHeight) : document.documentElement.scrollHeight;
           window.parent.postMessage({ type: 'DTX_PROWL_HEIGHT', h: h }, '*');
         }
       } catch (e) {}
@@ -13850,7 +13902,9 @@ document.getElementById("ganttHeader").innerHTML =
   };
 
   // Full Add / Edit Build Modal
+  window._dtxSavedParentScrollY = 0;
   window.openBuildModal = function(buildId) {
+    try { window._dtxSavedParentScrollY = (window.parent &amp;&amp; window.parent !== window) ? window.parent.scrollY : window.scrollY; } catch (e) {}
     var fType = document.getElementById("fType");
     fType.innerHTML = Object.keys(rates).map(function(k) {
       return '&lt;option value="' + escapeHtml(k) + '"&gt;' + escapeHtml(k) + ' (' + rates[k] + '/day)&lt;/option&gt;';
@@ -13984,6 +14038,14 @@ document.getElementById("ganttHeader").innerHTML =
 
   window.closeBuildModal = function() {
     document.getElementById("buildModalBackdrop").classList.remove("open");
+    setTimeout(function() {
+      try {
+        window.scrollTo(0, 0);
+        if (window.parent &amp;&amp; window.parent !== window) {
+          window.parent.scrollTo(0, window._dtxSavedParentScrollY || 0);
+        }
+      } catch (e) {}
+    }, 40);
   };
 
   window.normalizeBuildCodeInput = function(el) {
@@ -15680,7 +15742,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #060 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #061 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15695,7 +15757,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #060 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #061 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15810,7 +15872,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #060</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #061</span>
         </button>
       </div>
     </div>
