@@ -213,6 +213,43 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     body.light-theme .tv-build-group-hdr { background: #f1f5f9 !important; border-bottom: 1px solid #e2e8f0 !important; color: #0f172a !important; }
     .tv-task-row { color: #f8fafc; }
     body.light-theme .tv-task-row { color: #0f172a !important; }
+    @keyframes tvTickerScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .tv-ticker-wrap {
+      overflow: hidden;
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .tv-ticker-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+      animation: tvTickerScroll 55s linear infinite;
+    }
+    .tv-ticker-wrap:hover .tv-ticker-track {
+      animation-play-state: paused;
+    }
+    #tvBottomTickerBar {
+      background: #020617;
+      border-top: 2px solid #0284c7;
+      color: #f8fafc;
+    }
+    body.light-theme #tvBottomTickerBar {
+      background: #0f172a !important;
+      border-top: 2px solid #0284c7 !important;
+      color: #f8fafc !important;
+    }
+    body.light-theme #tvBottomTickerBar .text-slate-100,
+    body.light-theme #tvBottomTickerBar .text-white { color: #f8fafc !important; }
+    body.light-theme #tvBottomTickerBar .text-cyan-300 { color: #67e8f9 !important; }
+    body.light-theme #tvBottomTickerBar .text-amber-300 { color: #fcd34d !important; }
+    body.light-theme #tvBottomTickerBar .text-emerald-300 { color: #6ee7b7 !important; }
+    body.light-theme #tvBottomTickerBar .text-rose-300 { color: #fda4af !important; }
+
     body.light-theme [class*="bg-slate-600"].text-white,
     body.light-theme [class*="bg-slate-700"].text-white,
     body.light-theme [class*="bg-slate-800"].text-white,
@@ -246,7 +283,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #057</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #059</span>
               </span>
             </div>
 
@@ -974,27 +1011,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         </div>
 
         <div class="space-y-4">
-          <!-- Live Rotating Medicine Hat Weather & Info Ticker (Closures / Markets / News) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div id="tvWeatherWidget" class="bg-slate-900 border border-cyan-500/40 rounded-2xl p-3.5 space-y-1.5 cursor-pointer" onclick="cycleBlasterWeatherSlide()" title="Click to cycle weather details">
-              <div class="flex items-center justify-between">
-                <span id="tvWeatherTitle" class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wider">🌤️ Medicine Hat</span>
-                <span id="tvWeatherIcon" class="text-xl">⛅</span>
-              </div>
-              <div id="tvWeatherTemp" class="text-2xl font-black font-mono text-white leading-tight">--°C</div>
-              <div id="tvWeatherMeta" class="text-xs font-bold text-slate-200 leading-snug">Loading weather...</div>
-              <div id="tvWeatherSub" class="text-[10px] font-mono text-cyan-300">Auto-rotating • Tap for next</div>
-            </div>
-            <div id="tvHolidayWidget" class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3.5 space-y-1.5 cursor-pointer" onclick="cycleBlasterInfoSlide()" title="Click to cycle Closure / Markets / News">
-              <div class="flex items-center justify-between gap-1">
-                <span id="tvInfoCardLabel" class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider">📅 Next Shop Closure</span>
-                <span id="tvInfoCardDot" class="text-[10px] font-mono text-slate-400">1/3</span>
-              </div>
-              <div id="tvNextHolidayName" class="text-sm font-black text-white leading-snug line-clamp-2">--</div>
-              <div id="tvNextHolidayDate" class="text-xs font-mono font-bold text-emerald-400 leading-snug">--</div>
-              <div id="tvInfoCardSub" class="text-[10px] text-slate-400 truncate">Closure • CAD/Markets • News</div>
-            </div>
-          </div>
+
 
           <!-- Shop Capacity & Priority Pulse -->
           <div id="tvShopPulseWidget" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[11px]"></div>
@@ -1037,7 +1054,20 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         </div>
       </div>
 
-<div id="tvPrintDocArea" class="hidden"></div>
+<!-- Broadcast-Style Bottom Rolling News, Roads, Winter & Weather Ticker -->
+      <div id="tvBottomTickerBar" class="sticky bottom-0 z-30 rounded-xl shadow-lg flex items-center overflow-hidden border border-slate-700/80">
+        <div class="px-3 py-2 bg-rose-600 text-white font-extrabold text-[11px] tracking-wider uppercase shrink-0 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          <span>LIVE • AB</span>
+        </div>
+        <div class="tv-ticker-wrap py-2 px-2">
+          <div id="tvTickerTrack" class="tv-ticker-track text-xs font-semibold">
+            <span class="mx-6 text-cyan-300">Loading Medicine Hat Weather, 511 Alberta Road Conditions, Winter Advisory &amp; CBC News...</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="tvPrintDocArea" class="hidden"></div>
 
             <!-- BLASTER TECH TASK UPDATE & ACTIVITY LOG MODAL -->
       <div id="tvBuildTaskModal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -6984,50 +7014,128 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         if (subEl) subEl.textContent = s.sub;
       }
 
+      let _tvWinterMeta = null;
+      let _tvRoadSlides = [];
+
+      function renderTvBottomTicker() {
+        const track = document.getElementById('tvTickerTrack');
+        if (!track) return;
+        const items = [];
+        (_tvWeatherSlides || []).forEach(s => {
+          items.push({ tag: s.title, cls: 'text-cyan-300', txt: `${s.main} — ${s.meta}` });
+        });
+        if (_tvWinterMeta) {
+          items.push({ tag: '❄️ WINTER & SHOP', cls: 'text-amber-300', txt: _tvWinterMeta });
+        }
+        (_tvRoadSlides || []).forEach(r => {
+          items.push({ tag: r.label, cls: 'text-rose-300', txt: r.text });
+        });
+        (_tvInfoSlides || []).forEach(s => {
+          const c = s.label.includes('Closure') ? 'text-emerald-300' : (s.label.includes('Market') ? 'text-amber-300' : 'text-sky-300');
+          items.push({ tag: s.label, cls: c, txt: `${s.headline}${s.detail ? ' (' + s.detail + ')' : ''}` });
+        });
+        if (!items.length) return;
+        const chunkHtml = items.map(it =>
+          `<span class="inline-flex items-center gap-1.5 mx-6"><strong class="${it.cls} uppercase tracking-wide">${it.tag}:</strong><span class="text-slate-100">${it.txt}</span><span class="text-slate-500 ml-4">◆</span></span>`
+        ).join('');
+        // Duplicate track content for seamless continuous rolling loop
+        track.innerHTML = chunkHtml + chunkHtml;
+        const totalChars = items.reduce((a, b) => a + b.tag.length + b.txt.length, 0);
+        const durSec = Math.max(35, Math.min(110, Math.round(totalChars * 0.14)));
+        track.style.animationDuration = durSec + 's';
+      }
+
       async function refreshTvWeather() {
         const now = Date.now();
-        if (now - _tvWeatherLastFetch < 600000 && _tvWeatherSlides.length) return;
+        if (now - _tvWeatherLastFetch < 600000 && _tvWeatherSlides.length) {
+          renderTvBottomTicker();
+          return;
+        }
         _tvWeatherLastFetch = now;
         try {
-          const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.0405&longitude=-110.6764&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code&timezone=America%2FEdmonton&forecast_days=2');
+          const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.0405&longitude=-110.6764&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,sunset,weather_code&timezone=America%2FEdmonton&forecast_days=2');
           const d = await r.json();
           if (d && d.current) {
             const temp = Math.round(d.current.temperature_2m);
+            const feels = Math.round(d.current.apparent_temperature ?? d.current.temperature_2m);
             const wind = Math.round(d.current.wind_speed_10m);
+            const gusts = Math.round(d.current.wind_gusts_10m ?? wind);
             const hum = Math.round(d.current.relative_humidity_2m || 0);
+            const snowNow = Number(d.current.snowfall || 0);
             const code = d.current.weather_code;
             const icon = code === 0 ? '☀️' : (code <= 3 ? '⛅' : (code >= 71 ? '❄️' : (code >= 51 ? '🌧️' : '☁️')));
             const hi = d.daily?.temperature_2m_max ? Math.round(d.daily.temperature_2m_max[0]) : '--';
             const lo = d.daily?.temperature_2m_min ? Math.round(d.daily.temperature_2m_min[0]) : '--';
             const pop0 = d.daily?.precipitation_probability_max ? Math.round(d.daily.precipitation_probability_max[0]) : 0;
             const psum0 = d.daily?.precipitation_sum ? Number(d.daily.precipitation_sum[0]).toFixed(1) : '0.0';
+            const snow0 = d.daily?.snowfall_sum ? Number(d.daily.snowfall_sum[0]).toFixed(1) : '0.0';
+            const sunsetIso = d.daily?.sunset ? d.daily.sunset[0] : '';
+            const sunsetTime = sunsetIso ? sunsetIso.slice(11, 16) : '--:--';
             const hi1 = d.daily?.temperature_2m_max ? Math.round(d.daily.temperature_2m_max[1]) : '--';
             const lo1 = d.daily?.temperature_2m_min ? Math.round(d.daily.temperature_2m_min[1]) : '--';
             const pop1 = d.daily?.precipitation_probability_max ? Math.round(d.daily.precipitation_probability_max[1]) : 0;
+
             _tvWeatherSlides = [
-              { title: '🌤️ Medicine Hat Now', icon, main: `${temp}°C`, meta: `H: ${hi}° / L: ${lo}° • Wind ${wind} km/h`, sub: `1/3 • Humidity ${hum}%` },
-              { title: '🌧️ Precip & Moisture', icon: pop0 >= 40 ? '🌧️' : '💧', main: `${pop0}% Chance`, meta: `Expected: ${psum0} mm • Humidity ${hum}%`, sub: `2/3 • Wind ${wind} km/h` },
-              { title: '📆 Tomorrow Forecast', icon: pop1 >= 40 ? '🌧️' : '⛅', main: `${hi1}° / ${lo1}°C`, meta: `Precip Chance: ${pop1}%`, sub: `3/3 • Medicine Hat, AB` }
+              { title: `${icon} MEDICINE HAT NOW`, icon, main: `${temp}°C (Feels ${feels}°C)`, meta: `H: ${hi}° / L: ${lo}° • Wind ${wind} km/h (Gusts ${gusts} km/h) • Humidity ${hum}%`, sub: '' },
+              { title: '📆 TOMORROW', icon: '⛅', main: `${hi1}° / ${lo1}°C`, meta: `Precip Chance: ${pop1}% • Today Precip ${pop0}% (${psum0} mm / Snow ${snow0} cm)`, sub: '' }
             ];
+
+            const iceRisk = (temp <= 2 && (pop0 >= 30 || snowNow > 0 || Number(snow0) > 0 || hum >= 80))
+              ? '⚠️ Black-Ice / Frost Risk on Hwy 1 & Bridges'
+              : (temp <= -15 ? '🥶 Extreme Cold — Allow extra warm-up & battery cold-soak checks' : '✅ Normal Winter Conditions');
+            const windAlert = gusts >= 50 ? ` • 💨 High Crosswinds (${gusts} km/h)` : '';
+            _tvWinterMeta = `Wind Chill ${feels}°C • Sunset ${sunsetTime} • ${iceRisk}${windAlert} • Keep bay doors closed & check AGM/DuoHeat LiFePO4 storage`;
+
             renderBlasterWeatherSlide();
+            renderTvBottomTicker();
           }
         } catch (e) {
-          _tvWeatherSlides = [{ title: '🌤️ Medicine Hat', icon: '⛅', main: '--°C', meta: 'Medicine Hat, AB', sub: 'Offline' }];
-          renderBlasterWeatherSlide();
+          _tvWeatherSlides = [{ title: '🌤️ MEDICINE HAT', icon: '⛅', main: '--°C', meta: 'Offline / Weather Unavailable', sub: '' }];
+          renderTvBottomTicker();
         }
       }
 
       async function loadBlasterInfoFeed(holidayName, holidayDateStr) {
         const slides = [
-          { label: '📅 Next Shop Closure', headline: holidayName || 'Christmas Eve', detail: holidayDateStr || '--', sub: 'Fox Canada Holiday Calendar' }
+          { label: '📅 SHOP CLOSURE', headline: holidayName || 'Christmas Eve', detail: holidayDateStr || '--', sub: '' }
         ];
+        // Live 511 Alberta Road & Highway Conditions (Medicine Hat / Hwy 1 / Hwy 3 / Hwy 41)
+        const roadSlides = [];
+        try {
+          const r511 = await fetch('https://511.alberta.ca/api/v2/get/event');
+          if (r511.ok) {
+            const evs = await r511.json();
+            if (Array.isArray(evs)) {
+              const mhHits = evs.filter(ev => {
+                const blob = `${ev.RoadwayName || ''} ${ev.Description || ''} ${ev.LocationDescription || ''}`.toLowerCase();
+                return /medicine hat|dunmore|redcliff|cypress|brooks|suffield|bow island|hwy 1|highway 1|hwy 3|highway 3|hwy 41/i.test(blob);
+              }).slice(0, 4);
+              mhHits.forEach(ev => {
+                roadSlides.push({
+                  label: `🛣️ 511 AB (${ev.RoadwayName || 'Hwy'})`,
+                  text: (ev.Description || ev.EventType || 'Road advisory').replace(/\s+/g, ' ').trim()
+                });
+              });
+            }
+          }
+        } catch (e) {}
+        if (!roadSlides.length) {
+          roadSlides.push({
+            label: '🛣️ SE ALBERTA ROADS (HWY 1 / 3 / 41)',
+            text: _tvWinterMeta && _tvWinterMeta.includes('Black-Ice')
+              ? 'Winter Driving Caution — Watch for frost/black ice on Trans-Canada Hwy 1, Hwy 3 & river bridges (511.alberta.ca)'
+              : 'Hwy 1 Trans-Canada, Hwy 3 & Hwy 41 (Medicine Hat–Brooks–Lethbridge): Check 511.alberta.ca before field dispatches'
+          });
+        }
+        _tvRoadSlides = roadSlides;
+
         // Live USD/CAD & Market pulse
         try {
           const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
           if (fxRes.ok) {
             const fx = await fxRes.json();
             const cad = fx?.rates?.CAD ? fx.rates.CAD.toFixed(4) : '--';
-            slides.push({ label: '📈 FX & Market Pulse', headline: `1 USD = $${cad} CAD`, detail: `1 CAD = $${fx?.rates?.CAD ? (1 / fx.rates.CAD).toFixed(4) : '--'} USD`, sub: 'Live Bank/FX Rate • Updated Today' });
+            slides.push({ label: '💵 CAD/USD', headline: `1 USD = $${cad} CAD`, detail: `1 CAD = $${fx?.rates?.CAD ? (1 / fx.rates.CAD).toFixed(4) : '--'} USD`, sub: '' });
           }
         } catch (e) {}
         // Live Canada / Calgary News headlines via RSS-to-JSON
@@ -7035,13 +7143,13 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
           const nRes = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://www.cbc.ca/webfeed/rss/rss-canada-calgary'));
           if (nRes.ok) {
             const nd = await nRes.json();
-            const items = Array.isArray(nd?.items) ? nd.items.slice(0, 3) : [];
-            items.forEach((it, idx) => {
+            const items = Array.isArray(nd?.items) ? nd.items.slice(0, 4) : [];
+            items.forEach((it) => {
               slides.push({
-                label: `📰 CBC Alberta News (${idx + 1}/${items.length})`,
+                label: '📰 CBC ALBERTA NEWS',
                 headline: (it.title || 'Alberta News Update'),
-                detail: it.pubDate ? new Date(it.pubDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Live Feed',
-                sub: 'CBC News Calgary / Alberta'
+                detail: it.pubDate ? new Date(it.pubDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+                sub: ''
               });
             });
           }
@@ -7049,6 +7157,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         _tvInfoSlides = slides;
         if (_tvInfoIdx >= _tvInfoSlides.length) _tvInfoIdx = 0;
         renderBlasterInfoSlide();
+        renderTvBottomTicker();
       }
 
       if (!window._tvRotateTimer) {
@@ -10549,23 +10658,56 @@ function doPost(e) {
   .modal {
     background: var(--surface);
     border-radius: 12px;
-    width: 100%;
-    max-width: 780px;
+    width: 95vw;
+    max-width: 1240px;
     max-height: 92vh;
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-lg);
     overflow: hidden;
   }
+  #buildModalBackdrop .modal-body {
+    font-size: 13.5px;
+    padding: 18px 22px;
+    gap: 14px;
+  }
+  #buildModalBackdrop .form-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #buildModalBackdrop .form-group label {
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  #buildModalBackdrop .input,
+  #buildModalBackdrop .select {
+    font-size: 13.5px;
+    padding: 6px 10px;
+    min-height: 36px;
+  }
+  #buildModalBackdrop input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+  #modalStageBlocks {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px !important;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    #buildModalBackdrop .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #modalStageBlocks { grid-template-columns: 1fr; }
+  }
   .modal-hdr {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 18px;
+    padding: 14px 22px;
     border-bottom: 1px solid var(--border);
     background: var(--surface-alt);
   }
-  .modal-hdr h2 { font-size: 15px; font-weight: 800; }
+  .modal-hdr h2 { font-size: 18px; font-weight: 800; }
   .modal-body {
     padding: 16px 18px;
     overflow-y: auto;
@@ -15509,7 +15651,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #057 • 2026-12-03</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #059 • 2026-12-03</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -15524,7 +15666,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 43;
     window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #057 • 2026-12-03';
+    window.DTX_BUILD_TAG = 'Build #059 • 2026-12-03';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -15639,7 +15781,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #057</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #059</span>
         </button>
       </div>
     </div>
