@@ -3961,7 +3961,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       const users = (typeof window.getDtxUsers === 'function' ? window.getDtxUsers() : null) || (() => { try { return JSON.parse(localStorage.getItem('datatrax_users_v1') || '[]'); } catch (e) { return []; } })();
       const rtRecipients = [...new Set(users.filter(u => u.email && (u.notifyMode === 'realtime' || u.notifyMode === 'both')).map(u => u.email.trim()))];
       if (!rtRecipients.length) return;
-      const syncUrl = (() => { try { return localStorage.getItem('datatrax_cloud_sync_url_v1') || ''; } catch (e) { return ''; } })();
+      const syncUrl = (typeof window.dtxApi === 'function') ? 'api' : '';
       const subject = `[Datatrax Alert] ${eventType}: ${title}`;
       const body = `Datatrax Real-Time Alert\nTime: ${new Date().toLocaleString()}\nEvent: ${eventType}\nItem: ${title}\nDetails: ${details}\n\n---\nThis is an automated message from Datatrax. Please do not reply to this email.`;
       const htmlBody = window.buildDatatraxEmailHtml({
@@ -3981,7 +3981,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       });
       if (syncUrl) {
         try {
-          await fetch(syncUrl, { method: 'POST', body: JSON.stringify({ action: 'sendEmail', to: rtRecipients.join(','), subject, body, htmlBody, logoB64: window.FOX_LOGO_B64 }) });
+          await window.dtxApi('sendEmail', { notify: 'realtime', subject, body, htmlBody, logoB64: window.FOX_LOGO_B64 });
         } catch (e) {}
       }
     };
@@ -4051,10 +4051,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         ]
       });
 
-      const syncUrl = (() => { try { return localStorage.getItem('datatrax_cloud_sync_url_v1') || ''; } catch (e) { return ''; } })();
+      const syncUrl = (typeof window.dtxApi === 'function') ? 'api' : '';
       if (syncUrl) {
         try {
-          await fetch(syncUrl, { method: 'POST', body: JSON.stringify({ action: 'sendEmail', to: eodRecipients.join(','), subject, body, htmlBody, logoB64: window.FOX_LOGO_B64 }) });
+          await window.dtxApi('sendEmail', { notify: 'eod', subject, body, htmlBody, logoB64: window.FOX_LOGO_B64 });
           alert(`✅ Formatted HTML EOD Digest sent via Sheet DB to: ${eodRecipients.join(', ')}`);
           return;
         } catch (e) {}
@@ -5438,6 +5438,22 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
   </div>
 
   <!-- EMERGENCY REMOTE KILL SWITCH OVERLAY -->
+  <div id="dtxPwOverlay" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden text-xs">
+      <div class="px-6 py-5 border-b border-slate-800 bg-slate-950/80">
+        <h2 class="text-base font-extrabold text-white tracking-tight">Choose a new password</h2>
+        <p class="text-[11px] text-slate-400">An administrator set a temporary password for your account. Pick your own to continue.</p>
+      </div>
+      <form id="dtxPwForm" action="javascript:void(0)" class="p-6 space-y-3">
+        <input id="dtxPwOld" type="password" autocomplete="current-password" placeholder="Temporary password" required class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500">
+        <input id="dtxPwNew" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)" required class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500">
+        <input id="dtxPwConfirm" type="password" autocomplete="new-password" placeholder="Confirm new password" required class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500">
+        <div id="dtxPwError" class="hidden p-2.5 rounded-lg bg-rose-950/70 border border-rose-700 text-rose-200 text-[11px]"></div>
+        <button type="submit" class="w-full py-2.5 rounded-lg font-bold bg-blue-600 hover:bg-blue-500 text-white text-xs transition">Save password</button>
+      </form>
+    </div>
+  </div>
+
   <div id="dtxKillOverlay" class="hidden fixed inset-0 z-[999] flex items-center justify-center bg-slate-950 text-white p-6">
     <div class="max-w-md w-full bg-slate-900 border-2 border-rose-600 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
       <div class="w-16 h-16 mx-auto rounded-full bg-rose-950 border border-rose-500 flex items-center justify-center text-3xl">🛑</div>
@@ -7637,7 +7653,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       let _tvVerifiedTech = null;
       function isTvPinRequired() {
         const isAdmin = window.dtxCurrentUser && window.dtxCurrentUser.role === 'admin';
-        return !isAdmin && Array.isArray(dtxTechPins) && dtxTechPins.length > 0;
+        return !isAdmin && Boolean(window.__dtxPinRequired);
       }
       function addTvBuildLog(b, actionText) {
         if (!Array.isArray(b.activityLog)) b.activityLog = [];
@@ -7848,9 +7864,10 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         if (pinErr) pinErr.classList.add('hidden');
         if (pinInput) { pinInput.value = ''; if (needPin) setTimeout(() => pinInput.focus(), 60); }
         const unlockBtn = document.getElementById('tvTmPinUnlockBtn');
-        if (unlockBtn) unlockBtn.onclick = () => {
+        if (unlockBtn) unlockBtn.onclick = async () => {
           const entered = (document.getElementById('tvTmPinInput').value || '').trim();
-          const hit = (dtxTechPins || []).find(t => String(t.pin) === entered);
+          const pinRes = await window.dtxApi('verifyPin', { pin: entered });
+        const hit = (pinRes && pinRes.ok) ? { name: pinRes.name } : null;
           if (!hit) {
             if (pinErr) pinErr.classList.remove('hidden');
             return;
@@ -9033,34 +9050,135 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       let initialCloudPullDone = !gCloudUrl;
       let initialCloudPullPromise = null;
 
+      // ---- Session token + API helper (login is verified by the server; the browser never holds hashes) ----
+      const DTX_TOKEN_KEY = 'datatrax_token_v2';
+      let dtxToken = '';
+      try { dtxToken = localStorage.getItem(DTX_TOKEN_KEY) || ''; } catch (e) {}
+      function setDtxToken(t) {
+        dtxToken = t || '';
+        try { if (t) localStorage.setItem(DTX_TOKEN_KEY, t); else localStorage.removeItem(DTX_TOKEN_KEY); } catch (e) {}
+      }
+      let dtxRevs = {};                      // server revision per section, sent back with every push
+      const _lastJson = {};                  // last synced JSON per section, so we only push what changed
+      const dtxSynced = { builds: {}, techs: {} };   // last server copy of builds/techs (for Shop TV per-record updates)
+
+      async function dtxApi(action, payload) {
+        if (!gCloudUrl) return { ok: false, error: 'no_url' };
+        try {
+          const res = await fetch(gCloudUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(Object.assign({ action: action, token: dtxToken }, payload || {}))
+          });
+          const data = await res.json();
+          if (data && data.error === 'auth' && action !== 'login') dtxSessionExpired();
+          return data;
+        } catch (e) { return { ok: false, error: 'network' }; }
+      }
+      window.dtxApi = dtxApi;
+
+      function dtxSessionExpired() {
+        setDtxToken('');
+        window.dtxCurrentUser = null;
+        window.__dtxSessionRec = null;
+        try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        const ov = document.getElementById('dtxLoginOverlay');
+        if (ov) ov.classList.remove('hidden');
+      }
+
+      function applyKill(on) {
+        const killOv = document.getElementById('dtxKillOverlay');
+        window.__dtxSiteDisabled = Boolean(on);
+        if (killOv) killOv.classList.toggle('hidden', !on);
+      }
+
+      function sectionValues() {
+        return {
+          builds: gBuilds, techs: gTechs, dayHours: gDayHours, ncrs: qIssues, tvCfg: tvCfg,
+          prowlStore: window.dtxProwlStore || {},
+          activeUsers: (typeof dtxActiveUsers !== 'undefined' ? dtxActiveUsers : [])
+        };
+      }
+      function snapshotSynced() {
+        const v = sectionValues();
+        Object.keys(v).forEach(k => { try { _lastJson[k] = JSON.stringify(v[k]); } catch (e) {} });
+        try {
+          const ps = v.prowlStore || {};
+          dtxSynced.builds = {}; dtxSynced.techs = {};
+          (JSON.parse(ps['prowl_builds_v1'] || '[]') || []).forEach(b => { if (b && b.id !== undefined) dtxSynced.builds[b.id] = JSON.stringify(b); });
+          (JSON.parse(ps['prowl_techs_v1'] || '[]') || []).forEach((t, i) => { dtxSynced.techs[i] = JSON.stringify(t); });
+        } catch (e) {}
+      }
+
+      let _pushBusy = false, _pushAgain = false;
       async function pushToCloud(forcePush) {
         writeWindowNameState();
-        if (!gCloudUrl) return;
+        if (!gCloudUrl || !dtxToken || !window.dtxCurrentUser) return;
         if (!forcePush && !initialCloudPullDone && initialCloudPullPromise) {
           try { await initialCloudPullPromise; } catch (e) {}
         }
         const msgEl = document.getElementById('gCloudStatusMsg');
+        if (_pushBusy) { _pushAgain = true; return; }
+        _pushBusy = true;
         try {
-          await fetch(gCloudUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({
-              builds: gBuilds,
-              techs: gTechs,
-              dayHours: gDayHours,
-              ncrs: qIssues,
-              tvCfg,
-              prowlStore: window.dtxProwlStore || {},
-              users: (typeof dtxUsers !== 'undefined' ? dtxUsers : []),
-              techPins: (typeof dtxTechPins !== 'undefined' ? dtxTechPins : []),
-              activeUsers: (typeof dtxActiveUsers !== 'undefined' ? dtxActiveUsers : []),
-              siteDisabled: Boolean(window.__dtxSiteDisabled)
-            })
-          });
-          if (msgEl) msgEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
-        } catch (e) {
-          if (msgEl) msgEl.textContent = 'Cloud push failed.';
+          const vals = sectionValues();
+          const changed = {};
+          Object.keys(vals).forEach(k => { let j = ''; try { j = JSON.stringify(vals[k]); } catch (e) {} if (j !== _lastJson[k]) changed[k] = vals[k]; });
+          const isViewer = window.dtxCurrentUser.role === 'viewer';
+
+          // Presence is best-effort, so it is pushed on its own and never counts as a conflict.
+          if ('activeUsers' in changed) {
+            const pr = await dtxApi('push', { sections: { activeUsers: changed.activeUsers }, force: true });
+            if (pr && pr.ok) { try { _lastJson.activeUsers = JSON.stringify(changed.activeUsers); } catch (e) {} }
+            delete changed.activeUsers;
+          }
+
+          if (isViewer) {
+            // Shop TV / viewer accounts update individual builds and techs, never whole sections.
+            const ps = vals.prowlStore || {};
+            let n = 0;
+            try {
+              for (const b of (JSON.parse(ps['prowl_builds_v1'] || '[]') || [])) {
+                if (!b || b.id === undefined) continue;
+                const js = JSON.stringify(b);
+                if (dtxSynced.builds[b.id] !== js) {
+                  const r = await dtxApi('tvUpdateBuild', { build: b });
+                  if (r && r.ok) { dtxSynced.builds[b.id] = js; n++; }
+                }
+              }
+              const techs = JSON.parse(ps['prowl_techs_v1'] || '[]') || [];
+              for (let i = 0; i < techs.length; i++) {
+                const t = techs[i]; if (!t) continue;
+                const js = JSON.stringify(t);
+                if (dtxSynced.techs[i] !== js) {
+                  const r = await dtxApi('tvUpdateTech', { index: i, name: t.name, status: t.status, offDates: t.offDates });
+                  if (r && r.ok) { dtxSynced.techs[i] = js; n++; }
+                }
+              }
+            } catch (e) {}
+            if (msgEl && n) msgEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
+            return;
+          }
+
+          if (!Object.keys(changed).length) return;
+          const res = await dtxApi('push', { sections: changed, baseRev: dtxRevs });
+          if (res && res.ok) {
+            Object.assign(dtxRevs, res.revs || {});
+            Object.keys(res.revs || {}).forEach(k => { try { _lastJson[k] = JSON.stringify(changed[k]); } catch (e) {} });
+            const conflicts = Object.keys(res.conflicts || {});
+            if (conflicts.length) {
+              if (msgEl) msgEl.textContent = 'Someone else saved ' + conflicts.join(', ') + ' first. Latest loaded; please redo your last change.';
+              if (typeof showToast === 'function') showToast('Someone else saved changes first. Latest data loaded; please redo your last change.', 'error');
+              await pullFromCloud(false);
+            } else if (msgEl) {
+              msgEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
+            }
+          } else if (msgEl && !(res && res.error === 'auth')) {
+            msgEl.textContent = 'Cloud push failed.';
+          }
+        } finally {
+          _pushBusy = false;
+          if (_pushAgain) { _pushAgain = false; pushToCloud(); }
         }
       }
 
@@ -9068,29 +9186,45 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         if (!gCloudUrl) { initialCloudPullDone = true; return; }
         const msgEl = document.getElementById('gCloudStatusMsg');
         try {
-          const sep = gCloudUrl.includes('?') ? '&' : '?';
-          const res = await fetch(gCloudUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
-          const data = await res.json();
-          const killOv = document.getElementById('dtxKillOverlay');
-          if (data && data.siteDisabled) {
-            if (killOv) killOv.classList.remove('hidden');
+          if (!dtxToken) {
+            // Not signed in: the server only reveals whether the site is disabled.
+            const sep = gCloudUrl.includes('?') ? '&' : '?';
+            const res0 = await fetch(gCloudUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
+            const k = await res0.json();
+            applyKill(Boolean(k && k.siteDisabled));
             return;
-          } else if (killOv) {
-            killOv.classList.add('hidden');
           }
-          if (data && Array.isArray(data.builds)) gBuilds = data.builds;
-          if (data && Array.isArray(data.techs)) gTechs = data.techs;
-          if (data && data.dayHours) gDayHours = data.dayHours;
-          if (data && Array.isArray(data.ncrs)) qIssues = data.ncrs;
-          if (data && data.tvCfg) tvCfg = { ...tvCfg, ...data.tvCfg };
-          if (data && data.prowlStore) {
-            window.dtxProwlStore = data.prowlStore;
-            Object.keys(data.prowlStore).forEach(k => { try { localStorage.setItem(k, data.prowlStore[k]); } catch (e) {} });
+          const data = await dtxApi('pull');
+          if (!data || !data.ok) {
+            if (msgEl && (!data || data.error !== 'auth')) msgEl.textContent = 'Could not pull from cloud.';
+            return;
+          }
+          if (data.siteDisabled) { applyKill(true); return; }
+          applyKill(false);
+
+          const S = data.sections || {};
+          dtxRevs = data.revs || {};
+          if (data.me) {
+            const prev = window.dtxCurrentUser;
+            const changedAccess = !prev || prev.role !== data.me.role || JSON.stringify(prev.blocked || []) !== JSON.stringify(data.me.blocked || []);
+            window.dtxCurrentUser = Object.assign({}, prev || {}, data.me);
+            if (prev && changedAccess && typeof applyRoleRestrictions === 'function') applyRoleRestrictions();
+          }
+          window.__dtxPinRequired = Boolean(data.pinRequired);
+          if (Array.isArray(data.notifyUsers)) window.__dtxNotifyUsers = data.notifyUsers;
+          if (Array.isArray(S.builds)) gBuilds = S.builds;
+          if (Array.isArray(S.techs)) gTechs = S.techs;
+          if (S.dayHours) gDayHours = S.dayHours;
+          if (Array.isArray(S.ncrs)) qIssues = S.ncrs;
+          if (S.tvCfg) tvCfg = { ...tvCfg, ...S.tvCfg };
+          if (S.prowlStore) {
+            window.dtxProwlStore = S.prowlStore;
+            Object.keys(S.prowlStore).forEach(k => { try { localStorage.setItem(k, S.prowlStore[k]); } catch (e) {} });
             if (!isBackgroundPoll && typeof window.loadEmbeddedProwl === 'function') window.loadEmbeddedProwl(true);
           }
-          if (data && Array.isArray(data.users) && typeof dtxUsers !== 'undefined') { dtxUsers = data.users; saveDtxUsers(true); }
-          if (data && Array.isArray(data.techPins) && typeof dtxTechPins !== 'undefined') { dtxTechPins = data.techPins; saveDtxTechPins(true); }
-          if (data && Array.isArray(data.activeUsers)) { dtxActiveUsers = data.activeUsers; renderActiveUsersBar(); }
+          if (Array.isArray(data.users) && typeof dtxUsers !== 'undefined') { dtxUsers = data.users; saveDtxUsers(true); }
+          if (Array.isArray(data.techPins) && typeof dtxTechPins !== 'undefined') { dtxTechPins = data.techPins; }
+          if (Array.isArray(S.activeUsers)) { dtxActiveUsers = S.activeUsers; renderActiveUsersBar(); }
           try {
             localStorage.setItem(G_KEY, JSON.stringify(gBuilds));
             localStorage.setItem(G_TECH_KEY, JSON.stringify(gTechs));
@@ -9098,6 +9232,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
             localStorage.setItem(Q_KEY, JSON.stringify(qIssues));
             localStorage.setItem(TV_CFG_KEY, JSON.stringify(tvCfg));
           } catch (e) {}
+          snapshotSynced();
           writeWindowNameState();
           if (!isBackgroundPoll) {
             renderGanttControl();
@@ -9154,7 +9289,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       document.getElementById('gSyncClose').addEventListener('click', () => document.getElementById('gSyncModal').classList.replace('flex', 'hidden'));
 
       function buildBakedHtmlString() {
-        const stateObj = { syncUrl: gCloudUrl, builds: gBuilds, techs: gTechs, dayHours: gDayHours, ncrs: qIssues, tvCfg, prowlStore: window.dtxProwlStore || {}, users: (typeof dtxUsers !== 'undefined' ? dtxUsers : []), activeUsers: (typeof dtxActiveUsers !== 'undefined' ? dtxActiveUsers : []) };
+        const stateObj = { syncUrl: gCloudUrl, builds: gBuilds, techs: gTechs, dayHours: gDayHours, ncrs: qIssues, tvCfg, prowlStore: window.dtxProwlStore || {} };
         let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
         const tag = `<script id="datatraxEmbeddedState" type="application/json">${JSON.stringify(stateObj).replace(/<\//g, '<\\/')}<\/script>`;
         if (docHtml.includes('id="datatraxEmbeddedState"')) {
@@ -9214,59 +9349,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
         pushToCloud(true);
       });
       document.getElementById('gBtnCopyGas').addEventListener('click', () => {
-        const gasCode = `function doGet(e) {
-  const props = PropertiesService.getScriptProperties();
-  const p = (e && e.parameter) ? e.parameter : {};
-  if (p.key === 'FOX2026') {
-    if (p.kill === '1') {
-      props.setProperty('DTX_KILL', '1');
-      return HtmlService.createHtmlOutput('<h2>🛑 Datatrax DISABLED</h2><p>All active sessions will lock within 30 seconds.</p>');
-    }
-    if (p.restore === '1') {
-      props.setProperty('DTX_KILL', '0');
-      return HtmlService.createHtmlOutput('<h2>✅ Datatrax RESTORED</h2><p>Normal access has been re-enabled.</p>');
-    }
-  }
-  const killed = props.getProperty('DTX_KILL') === '1';
-  const count = Number(props.getProperty('DTX_CHUNKS') || 0);
-  let out = '{}';
-  if (count) {
-    out = '';
-    for (let i = 0; i < count; i++) out += (props.getProperty('DTX_' + i) || '');
-  }
-  const obj = JSON.parse(out || '{}');
-  if (killed) obj.siteDisabled = true;
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
-  const props = PropertiesService.getScriptProperties();
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed.action === 'sendEmail' && parsed.to) {
-      const emailOpts = {
-        to: parsed.to,
-        name: 'Datatrax',
-        subject: parsed.subject || 'Datatrax Notification',
-        body: parsed.body || ''
-      };
-      if (parsed.htmlBody) emailOpts.htmlBody = parsed.htmlBody;
-      if (parsed.logoB64) {
-        emailOpts.inlineImages = {
-          foxlogo: Utilities.newBlob(Utilities.base64Decode(parsed.logoB64), 'image/png', 'fox-logo.png')
-        };
-      }
-      MailApp.sendEmail(emailOpts);
-      return ContentService.createTextOutput('{"ok":true,"emailed":true}').setMimeType(ContentService.MimeType.JSON);
-    }
-    if (typeof parsed.siteDisabled === 'boolean') props.setProperty('DTX_KILL', parsed.siteDisabled ? '1' : '0');
-  } catch (err) {}
-  const size = 8000;
-  const count = Math.ceil(raw.length / size);
-  for (let i = 0; i < count; i++) props.setProperty('DTX_' + i, raw.slice(i * size, (i + 1) * size));
-  props.setProperty('DTX_CHUNKS', String(count));
-  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
-}`;
+        const gasCode = "/**\n * Datatrax backend v2. Deploy together with the matching index.html (Build #062): the older app cannot sign in to this script.\n *\n * What changed vs the old script:\n *  - Login is checked here, not in the browser. Data is only returned with a valid session token.\n *  - Public GET returns only {siteDisabled}. No users, hashes or PINs are ever public.\n *  - Saves are per section with a revision number, so two editors no longer overwrite each other.\n *  - sendEmail requires a logged-in admin/lead and is rate limited (was an open relay).\n *  - The emergency kill URL key lives in Script Properties (KILL_KEY), not in source or README.\n *\n * First-time setup (run once from the Apps Script editor):\n *  1. Project Settings > Script Properties > add KILL_KEY = <new secret>\n *  2. Run migrateFromOldBlob()  (copies old data + users; old passwords keep working and are\n *     upgraded to a stronger hash on each user's first login). If it reports not enough space, save a\n *     backup of your /exec JSON and run migrateInPlace() instead.\n *  3. Deploy as Web app (Execute as: Me, Access: Anyone) and verify\n *  4. Only after everything works: run deleteOldBlob()\n */\n\nconst PROP = PropertiesService.getScriptProperties();\nconst SECTIONS = ['builds', 'techs', 'dayHours', 'ncrs', 'tvCfg', 'prowlStore', 'activeUsers'];\nconst CHUNK = 8000;            // ASCII-only after escaping, so safely under the 9 KB property limit\nconst SESSION_MS = 12 * 3600 * 1000;           // normal users: 12 hours\nconst VIEWER_SESSION_MS = 30 * 24 * 3600 * 1000; // Shop TV (viewer): 30 days so the totem stays signed in\nconst MAX_FAILS = 5;\nconst LOCK_SECONDS = 15 * 60;\nconst HASH_ROUNDS = 1000;      // raise if login stays fast enough\nconst EMAIL_PER_HOUR = 30;\nconst MAX_RECIPIENTS = 20;\n\n/* ---------- helpers ---------- */\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction ascii_(s) {\n  return s.replace(/[\\u0080-\\uFFFF]/g, c => '\\\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4));\n}\nfunction putBig_(name, str) {\n  const old = Number(PROP.getProperty(name + '_n') || 0);\n  const n = Math.ceil(str.length / CHUNK);\n  const batch = {};\n  for (let i = 0; i < n; i++) batch[name + '_' + i] = str.slice(i * CHUNK, (i + 1) * CHUNK);\n  batch[name + '_n'] = String(n);\n  PROP.setProperties(batch, false);\n  for (let i = n; i < old; i++) PROP.deleteProperty(name + '_' + i);\n}\nfunction getBig_(name) {\n  const n = Number(PROP.getProperty(name + '_n') || 0);\n  let s = '';\n  for (let i = 0; i < n; i++) s += PROP.getProperty(name + '_' + i) || '';\n  return s;\n}\nfunction getJson_(name, fallback) {\n  const s = getBig_(name);\n  if (!s) return fallback;\n  try { return JSON.parse(s); } catch (e) { return fallback; }\n}\nfunction putJson_(name, obj) { putBig_(name, ascii_(JSON.stringify(obj))); }\n\nfunction hex_(bytes) { return bytes.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }\nfunction sha256_(s) {\n  return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8));\n}\nfunction hashPw_(salt, pw) {\n  let h = sha256_(salt + ':' + pw);\n  for (let i = 0; i < HASH_ROUNDS; i++) h = sha256_(h + salt + pw);\n  return h;\n}\nfunction getUsers_() { return getJson_('USERS', []); }\nfunction saveUsers_(u) { putJson_('USERS', u); }\nfunction publicUser_(u) {\n  return { username: u.username, role: u.role, blocked: u.blocked || [], mustChange: !!u.mustChange };\n}\nfunction adminUser_(u) {   // admins also see email, notify mode and PIN (never salt/hash)\n  return {\n    username: u.username, role: u.role, blocked: u.blocked || [], mustChange: !!u.mustChange,\n    email: u.email || '', notifyMode: u.notifyMode || 'none', pin: u.pin || ''\n  };\n}\n\n/* ---------- session ---------- */\n\nfunction authUser_(token) {\n  if (!token) return null;\n  const raw = PROP.getProperty('SESS_' + token);\n  if (!raw) return null;\n  const sess = JSON.parse(raw);\n  if (!sess.exp || sess.exp < Date.now()) { PROP.deleteProperty('SESS_' + token); return null; }\n  const name = String(sess.u).toLowerCase();\n  // Re-read the user every request so role changes, blocks and deletions apply immediately\n  return getUsers_().find(x => x.username.toLowerCase() === name) || null;\n}\n\nfunction purgeSessions_() {\n  const now = Date.now();\n  PROP.getKeys().filter(k => k.indexOf('SESS_') === 0).forEach(k => {\n    try { if (JSON.parse(PROP.getProperty(k)).exp < now) PROP.deleteProperty(k); } catch (e) { PROP.deleteProperty(k); }\n  });\n}\n\nfunction login_(d) {\n  const cache = CacheService.getScriptCache();\n  const name = String(d.username || '').trim().toLowerCase();\n  const pw = String(d.password || '');\n  const failKey = 'F_' + name;\n  const fails = Number(cache.get(failKey) || 0);\n  if (fails >= MAX_FAILS) return { ok: false, error: 'locked' };\n  const users = getUsers_();\n  const u = users.find(x => x.username.toLowerCase() === name);\n  let ok = false;\n  if (u && pw) {\n    ok = u.legacy ? sha256_(u.salt + ':' + pw) === u.hash : hashPw_(u.salt, pw) === u.hash;\n    if (ok && u.legacy) {            // upgrade old hash on first successful login\n      u.salt = Utilities.getUuid();\n      u.hash = hashPw_(u.salt, pw);\n      u.legacy = false;\n      saveUsers_(users);\n    }\n  }\n  if (!ok) {\n    cache.put(failKey, String(fails + 1), LOCK_SECONDS);\n    return { ok: false, error: 'invalid' };\n  }\n  cache.remove(failKey);\n  if (Math.random() < 0.15) purgeSessions_();\n  const ttl = u.role === 'viewer' ? VIEWER_SESSION_MS : SESSION_MS;\n  const token = Utilities.getUuid() + Utilities.getUuid();\n  PROP.setProperty('SESS_' + token, JSON.stringify({ u: u.username, exp: Date.now() + ttl }));\n  return { ok: true, token: token, expiresAt: Date.now() + ttl, user: publicUser_(u) };\n}\n\n/* ---------- web entry points ---------- */\n\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  const key = PROP.getProperty('KILL_KEY');\n  if (key && p.key === key) {\n    if (p.kill === '1') {\n      PROP.setProperty('DTX_KILL', '1');\n      return HtmlService.createHtmlOutput('<h2>Datatrax DISABLED<\/h2><p>All active sessions will lock within 30 seconds.<\/p>');\n    }\n    if (p.restore === '1') {\n      PROP.setProperty('DTX_KILL', '0');\n      return HtmlService.createHtmlOutput('<h2>Datatrax RESTORED<\/h2><p>Normal access has been re-enabled.<\/p>');\n    }\n  }\n  return out_({ siteDisabled: PROP.getProperty('DTX_KILL') === '1' });\n}\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, error: 'bad_json' }); }\n  const action = String(d.action || '');\n  if (action === 'login') return out_(login_(d));\n\n  const user = authUser_(d.token);\n  if (!user) return out_({ ok: false, error: 'auth' });\n  const isAdmin = user.role === 'admin';\n\n  const lock = LockService.getScriptLock();\n  lock.waitLock(10000);\n  try {\n    switch (action) {\n      case 'logout':\n        PROP.deleteProperty('SESS_' + d.token);\n        return out_({ ok: true });\n      case 'pull':\n        return out_(pull_(user));\n      case 'push':\n        return out_(push_(user, d));\n      case 'changePassword':\n        return out_(changePassword_(user, d));\n      case 'verifyPin':\n        return out_(verifyPin_(d));\n      case 'tvUpdateBuild':\n        return out_(tvUpdateBuild_(user, d));\n      case 'tvUpdateTech':\n        return out_(tvUpdateTech_(user, d));\n      case 'sendEmail':\n        return out_(sendEmail_(user, d));\n      case 'setKill':\n        if (!isAdmin) return out_({ ok: false, error: 'forbidden' });\n        PROP.setProperty('DTX_KILL', d.siteDisabled ? '1' : '0');\n        return out_({ ok: true });\n      case 'adminSaveUser':\n        return out_(isAdmin ? adminSaveUser_(d) : { ok: false, error: 'forbidden' });\n      case 'adminDeleteUser':\n        return out_(isAdmin ? adminDeleteUser_(d) : { ok: false, error: 'forbidden' });\n      case 'adminSavePins':\n        if (!isAdmin) return out_({ ok: false, error: 'forbidden' });\n        putJson_('PINS', Array.isArray(d.techPins) ? d.techPins : []);\n        return out_({ ok: true });\n      default:\n        return out_({ ok: false, error: 'unknown_action' });\n    }\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/* ---------- actions ---------- */\n\nfunction pull_(user) {\n  const sections = {}, revs = {};\n  SECTIONS.forEach(s => {\n    sections[s] = getJson_('S_' + s, null);\n    revs[s] = Number(PROP.getProperty('REV_' + s) || 0);\n  });\n  const res = {\n    ok: true,\n    sections: sections,\n    revs: revs,\n    siteDisabled: PROP.getProperty('DTX_KILL') === '1',\n    me: publicUser_(user)\n  };\n  const pins = getJson_('PINS', []);\n  res.pinRequired = pins.length > 0;           // tells the Shop TV to ask for a PIN without sending the PIN list\n  if (user.role === 'admin') {\n    res.users = getUsers_().map(adminUser_);   // never include hashes or salts\n    res.techPins = pins;\n  }\n  if (user.role === 'admin' || user.role === 'lead') {\n    res.notifyUsers = getUsers_().filter(u => u.email)\n      .map(u => ({ username: u.username, email: u.email, notifyMode: u.notifyMode || 'none' }));\n  }\n  return res;\n}\n\nfunction push_(user, d) {\n  let incoming = d.sections || {};\n  const base = d.baseRev || {};\n  if (user.role === 'viewer') {   // viewers (Shop TV): presence only here; everything else via tvUpdateBuild / tvUpdateTech\n    if (!('activeUsers' in incoming)) return { ok: false, error: 'readonly' };\n    incoming = { activeUsers: incoming.activeUsers };\n  }\n  const revs = {}, conflicts = {};\n  SECTIONS.forEach(s => {\n    if (!(s in incoming)) return;\n    const cur = Number(PROP.getProperty('REV_' + s) || 0);\n    if (!d.force && base[s] !== undefined && Number(base[s]) !== cur) { conflicts[s] = cur; return; }\n    putJson_('S_' + s, incoming[s]);\n    PROP.setProperty('REV_' + s, String(cur + 1));\n    revs[s] = cur + 1;\n  });\n  return { ok: true, revs: revs, conflicts: conflicts };\n}\n\nfunction changePassword_(user, d) {\n  const users = getUsers_();\n  const u = users.find(x => x.username === user.username);\n  const oldPw = String(d.oldPassword || ''), newPw = String(d.newPassword || '');\n  const okOld = u.legacy ? sha256_(u.salt + ':' + oldPw) === u.hash : hashPw_(u.salt, oldPw) === u.hash;\n  if (!okOld) return { ok: false, error: 'invalid' };\n  if (newPw.length < 8) return { ok: false, error: 'too_short' };\n  u.salt = Utilities.getUuid();\n  u.hash = hashPw_(u.salt, newPw);\n  u.legacy = false;\n  u.mustChange = false;\n  saveUsers_(users);\n  return { ok: true };\n}\n\nfunction verifyPin_(d) {\n  // Techs enter only their PIN on the Shop TV, so look up by PIN and return the name.\n  // Rate limited per session token: 10 wrong tries locks PIN entry for 15 minutes.\n  const cache = CacheService.getScriptCache();\n  const failKey = 'P_' + d.token;\n  const fails = Number(cache.get(failKey) || 0);\n  if (fails >= 10) return { ok: false, error: 'locked' };\n  const pin = String(d.pin || '').trim();\n  const hit = pin ? getJson_('PINS', []).find(p => String(p.pin) === pin) : null;\n  if (!hit) { cache.put(failKey, String(fails + 1), LOCK_SECONDS); return { ok: false }; }\n  cache.remove(failKey);\n  return { ok: true, name: hit.name };\n}\n\n/* ---------- Shop TV: narrow write access for any logged-in role ---------- */\n// The TV (viewer account) may change ONE build or ONE tech at a time. It can never replace a\n// whole section. prowlStore holds each list as a JSON string, so we merge into the stored list.\n\nfunction mergeStoreList_(storeKey, item, idField) {\n  const store = getJson_('S_prowlStore', {}) || {};\n  let list = [];\n  try { list = JSON.parse(store[storeKey] || '[]'); } catch (e) { list = []; }\n  if (!Array.isArray(list)) list = [];\n  const i = list.findIndex(x => x && x[idField] === item[idField]);\n  if (i < 0) return { ok: false, error: 'not_found' };\n  list[i] = item;\n  store[storeKey] = JSON.stringify(list);\n  putJson_('S_prowlStore', store);\n  PROP.setProperty('REV_prowlStore', String(Number(PROP.getProperty('REV_prowlStore') || 0) + 1));\n  return { ok: true, rev: Number(PROP.getProperty('REV_prowlStore')) };\n}\n\nfunction tvUpdateBuild_(user, d) {\n  if (!d.build || d.build.id === undefined) return { ok: false, error: 'bad_request' };\n  return mergeStoreList_('prowl_builds_v1', d.build, 'id');\n}\n\nfunction tvUpdateTech_(user, d) {\n  // Check-in/out only: touches status and offDates, nothing else on the tech record.\n  const store = getJson_('S_prowlStore', {}) || {};\n  let list = [];\n  try { list = JSON.parse(store['prowl_techs_v1'] || '[]'); } catch (e) { list = []; }\n  const t = Array.isArray(list) ? list[Number(d.index)] : null;\n  if (!t || (d.name && t.name !== d.name)) return { ok: false, error: 'not_found' };\n  if (typeof d.status === 'string') t.status = d.status.slice(0, 40);\n  if (Array.isArray(d.offDates)) t.offDates = d.offDates.map(String).slice(0, 400);\n  store['prowl_techs_v1'] = JSON.stringify(list);\n  putJson_('S_prowlStore', store);\n  PROP.setProperty('REV_prowlStore', String(Number(PROP.getProperty('REV_prowlStore') || 0) + 1));\n  return { ok: true, rev: Number(PROP.getProperty('REV_prowlStore')) };\n}\n\nfunction sendEmail_(user, d) {\n  let to;\n  if (d.notify === 'realtime' || d.notify === 'eod') {\n    // Recipients come from the saved user list on the server, never from the browser.\n    if (d.notify === 'eod' && user.role === 'viewer') return { ok: false, error: 'forbidden' };\n    const modes = d.notify === 'eod' ? ['eod', 'both'] : ['realtime', 'both'];\n    to = getUsers_().filter(u => u.email && modes.indexOf(u.notifyMode) >= 0).map(u => u.email.trim());\n    to = to.filter((e, i) => to.indexOf(e) === i);\n    if (!to.length) return { ok: true, emailed: false, recipients: 0 };\n  } else {\n    if (user.role !== 'admin') return { ok: false, error: 'forbidden' };   // explicit recipients: admin only (credential emails)\n    to = String(d.to || '').split(',').map(s => s.trim()).filter(Boolean);\n  }\n  if (!to.length || to.length > MAX_RECIPIENTS) return { ok: false, error: 'recipients' };\n  const cache = CacheService.getScriptCache();\n  const sent = Number(cache.get('E_count') || 0);\n  if (sent >= EMAIL_PER_HOUR) return { ok: false, error: 'rate_limited' };\n  cache.put('E_count', String(sent + 1), 3600);\n  const opts = { to: to.join(','), name: 'Datatrax', subject: d.subject || 'Datatrax Notification', body: d.body || '' };\n  if (d.htmlBody) opts.htmlBody = d.htmlBody;\n  if (d.logoB64) {\n    opts.inlineImages = { foxlogo: Utilities.newBlob(Utilities.base64Decode(d.logoB64), 'image/png', 'fox-logo.png') };\n  }\n  MailApp.sendEmail(opts);\n  return { ok: true, emailed: true, recipients: to.length };\n}\n\nfunction adminSaveUser_(d) {\n  const name = String(d.username || '').trim();\n  if (!/^[A-Za-z0-9._-]{2,40}$/.test(name)) return { ok: false, error: 'bad_username' };\n  if (['admin', 'lead', 'viewer'].indexOf(d.role) < 0) return { ok: false, error: 'bad_role' };\n  const users = getUsers_();\n  let u = users.find(x => x.username.toLowerCase() === name.toLowerCase());\n  if (!u) {\n    if (!d.password) return { ok: false, error: 'password_required' };\n    u = { username: name, role: d.role, salt: '', hash: '', legacy: false, blocked: [] };\n    users.push(u);\n  }\n  if (u.role === 'admin' && d.role !== 'admin' && users.filter(x => x.role === 'admin').length < 2) {\n    return { ok: false, error: 'last_admin' };\n  }\n  u.role = d.role;\n  u.blocked = Array.isArray(d.blocked) ? d.blocked : [];\n  u.email = String(d.email || '').trim().slice(0, 120);\n  u.notifyMode = String(d.notifyMode || 'none').slice(0, 20);\n  u.pin = String(d.pin || '').trim().slice(0, 12);\n  if (d.password) {\n    if (String(d.password).length < 8) return { ok: false, error: 'too_short' };\n    u.salt = Utilities.getUuid();\n    u.hash = hashPw_(u.salt, String(d.password));\n    u.legacy = false;\n    u.mustChange = d.mustChange !== false;   // temp passwords force a change by default\n  }\n  saveUsers_(users);\n  return { ok: true };\n}\n\nfunction adminDeleteUser_(d) {\n  const users = getUsers_();\n  const target = users.find(x => x.username.toLowerCase() === String(d.username || '').toLowerCase());\n  if (!target) return { ok: false, error: 'not_found' };\n  if (target.role === 'admin' && users.filter(x => x.role === 'admin').length < 2) return { ok: false, error: 'last_admin' };\n  saveUsers_(users.filter(x => x !== target));\n  return { ok: true };\n}\n\n/* ---------- one-time migration (run from the editor) ---------- */\n\nfunction readOldBlob_() {\n  const count = Number(PROP.getProperty('DTX_CHUNKS') || 0);\n  let raw = '';\n  for (let i = 0; i < count; i++) raw += PROP.getProperty('DTX_' + i) || '';\n  return raw;\n}\n\nfunction migrateFromOldBlob() {\n  const raw = readOldBlob_();\n  // Script Properties hold about 500 KB in total. The old copy stays in place while the new copy is\n  // written, so check there is room for both before touching anything.\n  const used = PROP.getKeys().reduce((n, k) => n + k.length + (PROP.getProperty(k) || '').length, 0);\n  if (used + raw.length * 1.15 > 480000) {\n    Logger.log('STOPPED, nothing was changed. Not enough Script Properties space to hold the old and new copies side by side '\n      + '(in use: ' + used + ' chars, old blob: ' + raw.length + ' chars).');\n    Logger.log('1) Open your /exec URL in a browser and save the JSON it shows as a backup. '\n      + '2) Then run migrateInPlace(), which removes the old copy first.');\n    return;\n  }\n  migrateCore_(raw);\n}\n\n// Use only if migrateFromOldBlob() reported not enough space, and only after saving a backup of the old JSON.\nfunction migrateInPlace() {\n  const raw = readOldBlob_();\n  if (!raw) { Logger.log('No old data found. Nothing to migrate.'); return; }\n  deleteOldBlob();\n  migrateCore_(raw);\n}\n\nfunction migrateCore_(raw) {\n  const old = JSON.parse(raw || '{}');\n  SECTIONS.forEach(s => {\n    if (old[s] !== undefined) {\n      putJson_('S_' + s, old[s]);\n      PROP.setProperty('REV_' + s, '1');\n    }\n  });\n  const users = (Array.isArray(old.users) ? old.users : []).map(u => ({\n    username: u.username, role: u.role || 'viewer', salt: u.salt, hash: u.hash,\n    legacy: true, blocked: u.blocked || [],\n    email: u.email || '', notifyMode: u.notifyMode || 'none', pin: u.pin || ''\n  }));\n  saveUsers_(users);\n  putJson_('PINS', Array.isArray(old.techPins) ? old.techPins : []);\n  Logger.log('Migrated sections: ' + SECTIONS.filter(s => old[s] !== undefined).join(', '));\n  Logger.log('Users: ' + users.length + ', tech PINs: ' + (old.techPins || []).length);\n  Logger.log('Old blob length: ' + raw.length + ' chars (left in place unless you used migrateInPlace; run deleteOldBlob() after verifying).');\n}\n\nfunction deleteOldBlob() {\n  const count = Number(PROP.getProperty('DTX_CHUNKS') || 0);\n  for (let i = 0; i < count; i++) PROP.deleteProperty('DTX_' + i);\n  PROP.deleteProperty('DTX_CHUNKS');\n}\n";
         const box = document.getElementById('gGasPreviewBox');
         if (box) {
           box.value = gasCode;
@@ -9297,10 +9380,8 @@ function doPost(e) {
       const USERS_KEY = 'datatrax_users_v1';
       const TECH_PINS_KEY = 'datatrax_tech_pins_v1';
       let dtxTechPins = [];
-      try { const rtp = localStorage.getItem(TECH_PINS_KEY); if (rtp) dtxTechPins = JSON.parse(rtp) || []; } catch (e) {}
       function saveDtxTechPins(skipCloud) {
-        try { localStorage.setItem(TECH_PINS_KEY, JSON.stringify(dtxTechPins)); } catch (e) {}
-        if (!skipCloud && typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush(true);
+        if (!skipCloud && typeof window.dtxApi === 'function') window.dtxApi('adminSavePins', { techPins: dtxTechPins });
       }
       const SESSION_KEY = 'datatrax_session_user_v1';
       const MODULES_FOR_ACL = [
@@ -9362,37 +9443,15 @@ function doPost(e) {
         return result;
       }
 
-      // Pre-computed salted SHA-256 hashes for starter accounts
-      let dtxUsers = [
-        { username: 'alex', role: 'admin', salt: 'fxc1', hash: '', defaultPass: 'FoxAdmin2026!', blocked: [] },
-        { username: 'lead', role: 'lead', salt: 'fxc2', hash: '', defaultPass: 'FoxLead2026!', blocked: ['viewHr', 'viewSupervisor'] },
-        { username: 'shop', role: 'viewer', salt: 'fxc3', hash: '', defaultPass: 'FoxShop2026!', blocked: ['viewHr', 'viewSupervisor', 'viewPlm'] }
-      ];
-
+      // User accounts live on the server only. This browser never stores password hashes, salts or default passwords.
+      let dtxUsers = [];
       async function initUserHashes() {
-        try {
-          const ru = localStorage.getItem(USERS_KEY);
-          if (ru) {
-            const parsed = JSON.parse(ru);
-            if (Array.isArray(parsed) && parsed.length) dtxUsers = parsed;
-          }
-        } catch (e) {}
-        for (const u of dtxUsers) {
-          if (!u.hash && u.defaultPass) {
-            u.hash = await sha256Hex(u.salt + ':' + u.defaultPass);
-            delete u.defaultPass;
-          }
-        }
-        saveDtxUsers(true);
+        // Remove user/PIN caches left on this device by older builds
+        try { localStorage.removeItem(USERS_KEY); localStorage.removeItem(TECH_PINS_KEY); } catch (e) {}
+        dtxUsers = [];
       }
-      window.getDtxUsers = () => dtxUsers;
-      function saveDtxUsers(skipCloud) {
-        window.dtxUsers = dtxUsers;
-        try { localStorage.setItem(USERS_KEY, JSON.stringify(dtxUsers)); } catch (e) {}
-        if (!skipCloud && typeof window.dtxTriggerCloudPush === 'function') {
-          window.dtxTriggerCloudPush(true);
-        }
-      }
+      window.getDtxUsers = () => (dtxUsers && dtxUsers.length) ? dtxUsers : (window.__dtxNotifyUsers || []);
+      function saveDtxUsers(skipCloud) { window.dtxUsers = dtxUsers; }
 
       const ACTIVE_USERS_KEY = 'datatrax_active_users_v1';
       let dtxActiveUsers = [];
@@ -9469,44 +9528,71 @@ function doPost(e) {
 
       document.getElementById('dtxLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        await initUserHashes();
         const uname = document.getElementById('dtxLoginUser').value.trim().toLowerCase();
         const pass = document.getElementById('dtxLoginPass').value;
         const errEl = document.getElementById('dtxLoginError');
-        const user = dtxUsers.find(x => x.username.toLowerCase() === uname);
-        if (!user) {
-          errEl.textContent = 'Invalid username or password.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const h = await sha256Hex(user.salt + ':' + pass);
-        if (h !== user.hash) {
-          errEl.textContent = 'Invalid username or password.';
-          errEl.classList.remove('hidden');
+        const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
+        if (!gCloudUrl) { showErr('The cloud connection is not configured.'); return; }
+        const submitBtn = e.submitter || document.querySelector('#dtxLoginForm button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        const res = await dtxApi('login', { username: uname, password: pass });
+        if (submitBtn) submitBtn.disabled = false;
+        if (!res || !res.ok) {
+          showErr(res && res.error === 'locked' ? 'Too many attempts. Please try again in 15 minutes.'
+            : res && res.error === 'network' ? 'Cannot reach the server. Check your connection and try again.'
+            : 'Invalid username or password.');
           return;
         }
         errEl.classList.add('hidden');
-        window.dtxCurrentUser = user;
-        const sessRec = { username: user.username, expiresAt: Date.now() + 8 * 3600 * 1000 };
+        setDtxToken(res.token);
+        window.dtxCurrentUser = res.user;
+        const sessRec = { username: res.user.username, expiresAt: res.expiresAt };   // no token here: it lives only in its own key
         window.__dtxSessionRec = sessRec;
         try { localStorage.setItem(SESSION_KEY, JSON.stringify(sessRec)); } catch (err) {}
         try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessRec)); } catch (err) {}
-        if (typeof writeWindowNameState === 'function') writeWindowNameState();
         document.getElementById('dtxLoginOverlay').classList.add('hidden');
         document.getElementById('dtxLoginPass').value = '';
         applyRoleRestrictions();
-        registerLoggedUser(user, true);
+        await pullFromCloud(false);
+        if (typeof writeWindowNameState === 'function') writeWindowNameState();
+        registerLoggedUser(window.dtxCurrentUser || res.user, true);
+        if (window.dtxCurrentUser && window.dtxCurrentUser.mustChange) { showPwChange(); return; }
         if (typeof switchView === 'function') switchView('viewLanding');
       });
 
-      document.getElementById('btnHeaderLogout').addEventListener('click', () => {
-        if (window.dtxCurrentUser) { dtxActiveUsers = dtxActiveUsers.filter(x => x.username !== window.dtxCurrentUser.username); try { localStorage.setItem(ACTIVE_USERS_KEY, JSON.stringify(dtxActiveUsers)); } catch (e) {} renderActiveUsersBar(); }
+      // Forced password change after an administrator sets a temporary password
+      function showPwChange() { const ov = document.getElementById('dtxPwOverlay'); if (ov) ov.classList.remove('hidden'); }
+      document.getElementById('dtxPwForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('dtxPwError');
+        const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
+        const oldPw = document.getElementById('dtxPwOld').value;
+        const newPw = document.getElementById('dtxPwNew').value;
+        const conf = document.getElementById('dtxPwConfirm').value;
+        if (newPw.length < 8) { showErr('Use at least 8 characters.'); return; }
+        if (newPw !== conf) { showErr('The new passwords do not match.'); return; }
+        const r = await dtxApi('changePassword', { oldPassword: oldPw, newPassword: newPw });
+        if (!r || !r.ok) { showErr(r && r.error === 'invalid' ? 'Current password is incorrect.' : 'Could not change the password. Try again.'); return; }
+        errEl.classList.add('hidden');
+        if (window.dtxCurrentUser) window.dtxCurrentUser.mustChange = false;
+        document.getElementById('dtxPwForm').reset();
+        document.getElementById('dtxPwOverlay').classList.add('hidden');
+        if (typeof switchView === 'function') switchView('viewLanding');
+      });
+
+      document.getElementById('btnHeaderLogout').addEventListener('click', async () => {
+        if (window.dtxCurrentUser) {
+          dtxActiveUsers = dtxActiveUsers.filter(x => x.username !== window.dtxCurrentUser.username);
+          try { localStorage.setItem(ACTIVE_USERS_KEY, JSON.stringify(dtxActiveUsers)); } catch (err) {}
+          try { await pushToCloud(true); } catch (err) {}
+        }
+        try { await dtxApi('logout'); } catch (err) {}
+        setDtxToken('');
         window.dtxCurrentUser = null;
         window.__dtxSessionRec = null;
         try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
         try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
         if (typeof writeWindowNameState === 'function') writeWindowNameState();
-        if (typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush(true);
         document.getElementById('dtxLoginOverlay').classList.remove('hidden');
       });
 
@@ -9614,9 +9700,11 @@ function doPost(e) {
         }));
         list.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', () => {
           const un = btn.getAttribute('data-del-user');
-          dtxUsers = dtxUsers.filter(x => x.username !== un);
-          saveDtxUsers();
-          renderUserAdmin();
+          window.dtxApi('adminDeleteUser', { username: un }).then(async (r) => {
+            if (!r || !r.ok) { if (typeof showToast === 'function') showToast(r && r.error === 'last_admin' ? 'You cannot remove the last admin.' : 'Could not remove that user.', 'error'); return; }
+            await pullFromCloud(true);
+            renderUserAdmin();
+          });
         }));
       }
 
@@ -9630,14 +9718,14 @@ function doPost(e) {
         renderUserAdmin();
         const kPrev = document.getElementById('dtxKillUrlPreview');
         const rPrev = document.getElementById('dtxRestoreUrlPreview');
-        if (kPrev) kPrev.textContent = (gCloudUrl || '') + '?kill=1&key=FOX2026';
-        if (rPrev) rPrev.textContent = (gCloudUrl || '') + '?restore=1&key=FOX2026';
+        if (kPrev) kPrev.textContent = (gCloudUrl || '') + '?kill=1&key=<your KILL_KEY>';
+        if (rPrev) rPrev.textContent = (gCloudUrl || '') + '?restore=1&key=<your KILL_KEY>';
         document.getElementById('dtxUserModal').classList.replace('hidden', 'flex');
       });
       const btnKill = document.getElementById('btnEmergencyKillSite');
       if (btnKill) btnKill.addEventListener('click', () => {
         window.__dtxSiteDisabled = true;
-        pushToCloud(true);
+        window.dtxApi('setKill', { siteDisabled: true });
         const killOv = document.getElementById('dtxKillOverlay');
         if (killOv) killOv.classList.remove('hidden');
       });
@@ -9670,18 +9758,18 @@ function doPost(e) {
           errEl.classList.remove('hidden');
           return;
         }
-        let salt = idx >= 0 ? dtxUsers[idx].salt : ('fxc_' + Math.random().toString(36).slice(2, 7));
-        let hash = idx >= 0 ? dtxUsers[idx].hash : '';
-        if (pass) {
-          salt = 'fxc_' + Math.random().toString(36).slice(2, 7);
-          hash = await sha256Hex(salt + ':' + pass);
-        }
         const pin = (document.getElementById('duPin')?.value || '').trim();
         const existingPin = idx >= 0 ? (dtxUsers[idx].pin || '') : '';
         const finalPin = pin || existingPin;
         const isNewUser = idx < 0;
-        if (idx >= 0) dtxUsers[idx] = { username, role, email, notifyMode, pin: finalPin, salt, hash, blocked };
-        else dtxUsers.push({ username, role, email, notifyMode, pin: finalPin, salt, hash, blocked });
+        const saveRes = await window.dtxApi('adminSaveUser', { username, role, email, notifyMode, pin: finalPin, blocked, password: pass || undefined });
+        if (!saveRes || !saveRes.ok) {
+          const msgs = { too_short: 'Password must be at least 8 characters.', bad_username: 'Username may only use letters, numbers, dot, dash and underscore.', last_admin: 'You cannot demote the last admin.', password_required: 'Password is required for a new user.' };
+          errEl.textContent = msgs[saveRes && saveRes.error] || 'Could not save the user. Try again.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        await pullFromCloud(true);   // refresh the user list from the server
         if (finalPin && Array.isArray(dtxTechPins)) {
           const tpIdx = dtxTechPins.findIndex(p => String(p.name || '').toLowerCase() === username.toLowerCase());
           if (tpIdx >= 0) dtxTechPins[tpIdx].pin = finalPin;
@@ -9709,7 +9797,7 @@ function doPost(e) {
             `---`,
             `This is an automated message from Datatrax. Please do not reply to this email.`
           ].join('\n');
-          const syncUrl = (() => { try { return localStorage.getItem('datatrax_cloud_sync_url_v1') || ''; } catch (err) { return ''; } })();
+          const syncUrl = gCloudUrl || '';
           if (syncUrl) {
             const credHtml = (typeof window.buildDatatraxEmailHtml === 'function') ? window.buildDatatraxEmailHtml({
               badge: isNewUser ? 'NEW ACCOUNT' : 'ACCOUNT UPDATED',
@@ -9732,8 +9820,8 @@ function doPost(e) {
                 ]
               }]
             }) : '';
-            fetch(syncUrl, { method: 'POST', body: JSON.stringify({ action: 'sendEmail', to: email, subject, body, htmlBody: credHtml, logoB64: window.FOX_LOGO_B64 || '' }) })
-              .then(() => { if (typeof showToast === 'function') showToast(`📧 Credentials emailed to ${email}`, 'success'); })
+            window.dtxApi('sendEmail', { to: email, subject, body, htmlBody: credHtml, logoB64: window.FOX_LOGO_B64 || '' })
+              .then((r) => { if (typeof showToast === 'function') showToast((r && r.ok && r.emailed) ? `📧 Credentials emailed to ${email}` : 'Could not send the credentials email.', (r && r.ok) ? 'success' : 'error'); })
               .catch(() => {});
           } else {
             window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -9744,27 +9832,17 @@ function doPost(e) {
         renderUserAdmin();
       });
 
-      // Restore 8-hour login session across reloads (localStorage, sessionStorage, window.name, or Cloud DB) without flashing login
+      // Restore the login across reloads by validating the saved token with the server
       initUserHashes().then(async () => {
         try {
-          let rec = null;
-          const rawLs = (() => { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } })();
-          const rawSs = (() => { try { return sessionStorage.getItem(SESSION_KEY); } catch (e) { return null; } })();
-          const wn = (typeof readWindowNameState === 'function') ? readWindowNameState() : null;
-          const raw = rawLs || rawSs;
-          if (raw) {
-            rec = raw.startsWith('{') ? JSON.parse(raw) : { username: raw, expiresAt: Date.now() + 8 * 3600 * 1000 };
-          } else if (wn && wn.session) {
-            rec = wn.session;
-          }
-          if (rec && rec.username && (!rec.expiresAt || rec.expiresAt > Date.now())) {
-            const hit = dtxUsers.find(x => x.username === rec.username);
-            if (hit) {
-              window.__dtxSessionRec = rec;
-              window.dtxCurrentUser = hit;
+          if (dtxToken && gCloudUrl) {
+            if (initialCloudPullPromise) await initialCloudPullPromise; else await pullFromCloud(false);
+            if (window.dtxCurrentUser && dtxToken) {
+              window.__dtxSessionRec = { username: window.dtxCurrentUser.username };
               document.getElementById('dtxLoginOverlay').classList.add('hidden');
               applyRoleRestrictions();
-              registerLoggedUser(hit, false, true);
+              registerLoggedUser(window.dtxCurrentUser, false, true);
+              if (window.dtxCurrentUser.mustChange) showPwChange();
               return;
             }
           }
@@ -9773,9 +9851,6 @@ function doPost(e) {
           }
           if (typeof renderLandingPage === 'function') renderLandingPage();
           if (typeof renderPartDuplicateMonitors === 'function') renderPartDuplicateMonitors();
-          if (typeof initialCloudPullPromise !== 'undefined' && initialCloudPullPromise) {
-            await Promise.race([initialCloudPullPromise, new Promise(r => setTimeout(r, 2500))]);
-          }
         } catch (e) {
           if (!window.dtxCurrentUser) {
             document.getElementById('dtxLoginOverlay').classList.remove('hidden');
