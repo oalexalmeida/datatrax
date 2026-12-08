@@ -293,6 +293,57 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     body.light-theme .tv-muted { color: #475569 !important; }
 
   </style>
+<style id="dtx-tv-bigscreen">
+/* Blaster big-screen sizing for a 1080p TV viewed from across the shop */
+#viewShopTv { height: calc((100vh - 68px) / var(--tvz, 1)) !important; padding-bottom: 104px !important; }
+#viewShopTv .text-xs { font-size: 22px !important; line-height: 1.3 !important; }
+#viewShopTv .text-sm { font-size: 26px !important; line-height: 1.3 !important; }
+#viewShopTv .text-base { font-size: 26px !important; line-height: 1.3 !important; }
+#viewShopTv .text-lg { font-size: 30px !important; line-height: 1.25 !important; }
+#viewShopTv .text-xl { font-size: 34px !important; line-height: 1.2 !important; }
+#viewShopTv .text-2xl { font-size: 42px !important; line-height: 1.15 !important; }
+#viewShopTv [class*="text-[9px]"] { font-size: 16px !important; }
+#viewShopTv [class*="text-[10px]"] { font-size: 18px !important; }
+#viewShopTv [class*="text-[11px]"] { font-size: 20px !important; }
+#viewShopTv .tv-task-row { padding-top: 12px !important; padding-bottom: 12px !important; }
+#tvBuildTaskModal .text-xs { font-size: 12px !important; } #tvBuildTaskModal .text-sm { font-size: 14px !important; } #tvBuildTaskModal .text-base { font-size: 16px !important; }
+#tvBuildTaskModal .text-lg { font-size: 18px !important; } #tvBuildTaskModal .text-xl { font-size: 20px !important; } #tvBuildTaskModal .text-2xl { font-size: 24px !important; }
+#tvBuildTaskModal [class*="text-[9px]"] { font-size: 9px !important; } #tvBuildTaskModal [class*="text-[10px]"] { font-size: 10px !important; } #tvBuildTaskModal [class*="text-[11px]"] { font-size: 11px !important; }
+#tvBuildTaskModal .tv-task-row { padding-top: 8px !important; padding-bottom: 8px !important; }
+#viewShopTv:not(.hidden) #tvBottomTickerBar { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; margin: 0 !important; border-radius: 0 !important; z-index: 40 !important; zoom: calc(1 / var(--tvz, 1)); }
+#viewShopTv #tvBottomTickerBar > div:first-child { font-size: 30px !important; padding: 18px 28px !important; }
+#viewShopTv #tvTickerTrack { font-size: 36px !important; line-height: 1.2 !important; }
+
+/* --- layout fit for 1920x1080 --- */
+body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important; }
+#viewShopTv { display: flex !important; flex-direction: column !important; gap: 10px !important; overflow: hidden !important; padding-bottom: 96px !important; }
+#viewShopTv > div:first-child { flex: 0 0 auto; padding: 6px 10px !important; }
+#viewShopTv > div:first-child .text-xs, #viewShopTv > div:first-child .text-sm, #viewShopTv > div:first-child [class*="text-["] { font-size: 13px !important; line-height: 1.2 !important; }
+#viewShopTv > div:first-child select, #viewShopTv > div:first-child input { font-size: 13px !important; min-width: 180px; }
+#tvSlide0 { flex: 1 1 auto; min-height: 0; grid-template-columns: 1.7fr 1fr !important; }
+#tvSlide0 > div { min-height: 0; overflow: hidden; }
+#tvSlide0 > div:first-child { display: flex; flex-direction: column; }
+#tvSlide0 #tvWeekBuildsList { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+#tvSlide0 #tvWeekBuildsList::-webkit-scrollbar { display: none; }
+#tvSlide0 > div:last-child { overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; }
+#tvSlide0 > div:last-child > * { flex: 0 0 auto; margin: 0 !important; padding: 10px 14px !important; }
+#tvSlide0 > div:last-child .text-xs { font-size: 20px !important; }
+#tvSlide0 > div:last-child .text-sm { font-size: 22px !important; }
+#tvSlide0 > div:last-child .text-lg { font-size: 26px !important; }
+#tvSlide0 > div:last-child .text-base { font-size: 22px !important; }
+#tvSlide0 > div:first-child { grid-column: span 1 / span 1 !important; }
+#tvMorningCheckIn, #tvMorningCheckIn * { font-size: 19px !important; line-height: 1.25 !important; }
+#tvMorningCheckIn { padding: 6px 10px !important; }
+#tvTechFilterBar, #tvTechFilterBar * { font-size: 19px !important; }
+#tvSlide0 > div:first-child { padding: 12px 14px !important; gap: 8px !important; }
+#tvSlide0 > div:first-child h3 { font-size: 28px !important; }
+#tvWeekBuildsList > * { flex-shrink: 0 !important; }
+#viewShopTv > div:first-child { align-items: center !important; }
+#viewShopTv > div:first-child > div:nth-child(n+2) { zoom: .85; }
+#tvSlide0 > div:last-child .text-2xl, #tvSlide0 > div:last-child [class*="text-3xl"] { font-size: 32px !important; }
+#tvGasSummaryList { max-height: 190px; overflow: hidden; }
+#tvToolboxBtn { display: none !important; }
+</style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
 
@@ -7019,17 +7070,17 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
       try { const rc = localStorage.getItem(TV_CFG_KEY); if (rc) tvCfg = { ...tvCfg, ...JSON.parse(rc) }; } catch (e) {}
       function saveTvCfg() { try { localStorage.setItem(TV_CFG_KEY, JSON.stringify(tvCfg)); } catch (e) {} }
 
-      let _tvZoomMode = 0.8;
+      let _tvZoomMode = 1.0;
       function applyTvZoom() {
         const tvEl = document.getElementById('viewShopTv');
         const btn = document.getElementById('tvZoomBtn');
-        if (tvEl) tvEl.style.zoom = String(_tvZoomMode);
+        if (tvEl) { tvEl.style.zoom = String(_tvZoomMode); tvEl.style.setProperty('--tvz', String(_tvZoomMode)); }
         if (btn) btn.textContent = '🔍 TV Size: ' + Math.round(_tvZoomMode * 100) + '%';
       }
       applyTvZoom();
       const tvZBtn = document.getElementById('tvZoomBtn');
       if (tvZBtn) tvZBtn.addEventListener('click', () => {
-        _tvZoomMode = _tvZoomMode === 0.8 ? 1.0 : (_tvZoomMode === 1.0 ? 1.2 : 0.8);
+        _tvZoomMode = _tvZoomMode === 1.0 ? 1.15 : (_tvZoomMode === 1.15 ? 1.3 : 1.0);
         applyTvZoom();
       });
       document.getElementById('tvFullscreenBtn').addEventListener('click', () => {
@@ -16027,5 +16078,27 @@ document.getElementById("ganttHeader").innerHTML =
       }
     })();
   </script>
+<script id="dtx-tv-autoscroll">
+(function(){
+  var PX_PER_SEC=45, EDGE_PAUSE=4000, USER_PAUSE=30000;
+  var pos=0, holdUntil=0, last=performance.now(), dir=1;
+  function list(){return document.getElementById('tvWeekBuildsList');}
+  function tvVisible(){var v=document.getElementById('viewShopTv');return v&&!v.classList.contains('hidden');}
+  function modalOpen(){var m=document.getElementById('tvBuildTaskModal');return m&&!m.classList.contains('hidden');}
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(ev){
+    document.addEventListener(ev,function(e){var l=list();if(l&&e.target&&l.contains(e.target)){holdUntil=Date.now()+USER_PAUSE;pos=l.scrollTop;}},{passive:true,capture:true});
+  });
+  setInterval(function(){
+    var now=performance.now(), dt=(now-last)/1000; last=now;
+    var l=list(); if(!l||!tvVisible()||modalOpen()) return;
+    var max=l.scrollHeight-l.clientHeight; if(max<=4){l.scrollTop=0;return;}
+    if(Date.now()<holdUntil){pos=l.scrollTop;return;}
+    pos+=dir*PX_PER_SEC*dt;
+    if(pos>=max){pos=max;dir=-1;holdUntil=Date.now()+EDGE_PAUSE;}
+    else if(pos<=0){pos=0;dir=1;holdUntil=Date.now()+EDGE_PAUSE;}
+    l.scrollTop=pos;
+  },50);
+})();
+</script>
 </body>
 </html>
