@@ -3030,7 +3030,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         const pagesHtml = [];
         list.forEach(code => {
           openWorkOrderPreviewModal(code);
-          const contentEl = document.getElementById('woPrintContent');
+          const contentEl = document.getElementById('printableWorkOrderContainer');
           if (contentEl) {
             pagesHtml.push('<div class="dtx-wo-print-page">' + contentEl.innerHTML + '</div>');
           }
@@ -3062,7 +3062,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         if (mCode) {
           printMetroplexTravelerCodes([mCode[1]]);
         } else {
-          const contentEl = document.getElementById('woPrintContent');
+          const contentEl = document.getElementById('printableWorkOrderContainer');
           let sheet = document.getElementById('dtxWoPrintSheet');
           if (!sheet) {
             sheet = document.createElement('div');
@@ -12582,7 +12582,14 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   function rrfbPlan(type, qty) {
     var t = String(type || '').trim().toLowerCase();
     var mainUnit = null, subSet = 0;
-    if (/^rrfb/.test(t)) { mainUnit = RRFB_HRS.mainUnit; subSet = RRFB_HRS.subSet; }
+    if (/^rrfb/.test(t)) {
+      mainUnit = RRFB_HRS.mainUnit; subSet = 0;
+      /* sub-assembly hours per set of 2 = the prep tasks in the RRFB template (30 min each); post drilling/wiring, QC and packing are counted elsewhere */
+      (SUBASSY_TEMPLATES["RRFB"] || []).forEach(function(tk) {
+        if (!/^(assembly|qc1|qc2|packing|post drilling|post wiring)$/i.test(tk.name)) subSet += (tk.hrs || 0) * (tk.mult || 1);
+      });
+      if (!subSet) subSet = RRFB_HRS.subSet;
+    }
     else if (t === 'rs-12 full matrix') mainUnit = 8;
     else if (t === 'rs-12') mainUnit = 4;
     else if (t === 'flashing beacon' || t === 'flashing sign') mainUnit = 4;
