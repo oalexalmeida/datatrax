@@ -11964,59 +11964,59 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 
   var SUBASSY_TEMPLATES = {
     "RRFB": [
-      { name: "Lightbar", mult: 2, hrs: 1 },
-      { name: "Cabling", mult: 1, hrs: 3 },
+      { name: "Lightbar", mult: 2, hrs: 0.5 },
+      { name: "Cabling", mult: 1, hrs: 0.5 },
       { name: "Solar Panel", mult: 1, hrs: 0.5 },
       { name: "Enclosure", mult: 1, hrs: 0.5 },
       { name: "Post Drilling", mult: 1, hrs: 0.5 },
       { name: "Assembly", mult: 1, hrs: 2 },
       { name: "QC1", mult: 1, hrs: 0.5 },
-      { name: "Post Wiring", mult: 1, hrs: 0.25 },
+      { name: "Post Wiring", mult: 1, hrs: 0.5 },
       { name: "QC2", mult: 1, hrs: 0.5 },
       { name: "Packing", mult: 1, hrs: 1 }
     ],
     "RS-12": [
-      { name: "Cabling", mult: 1, hrs: 2 },
+      { name: "Cabling", mult: 1, hrs: 0.5 },
       { name: "Solar Panel", mult: 1, hrs: 0.5 },
       { name: "Enclosure", mult: 1, hrs: 0.5 },
       { name: "Post Drilling", mult: 1, hrs: 0.5 },
       { name: "Assembly", mult: 1, hrs: 4 },
       { name: "QC1", mult: 1, hrs: 0.5 },
-      { name: "Post Wiring", mult: 1, hrs: 0.25 },
+      { name: "Post Wiring", mult: 1, hrs: 0.5 },
       { name: "QC2", mult: 1, hrs: 0.5 },
       { name: "Packing", mult: 1, hrs: 1 }
     ],
     "RS-12 Full Matrix": [
-      { name: "Cabling", mult: 1, hrs: 2 },
+      { name: "Cabling", mult: 1, hrs: 0.5 },
       { name: "Solar Panel", mult: 1, hrs: 0.5 },
       { name: "Enclosure", mult: 1, hrs: 0.5 },
       { name: "Post Drilling", mult: 1, hrs: 0.5 },
       { name: "Assembly", mult: 1, hrs: 8 },
       { name: "QC1", mult: 1, hrs: 0.5 },
-      { name: "Post Wiring", mult: 1, hrs: 0.25 },
+      { name: "Post Wiring", mult: 1, hrs: 0.5 },
       { name: "QC2", mult: 1, hrs: 0.5 },
       { name: "Packing", mult: 1, hrs: 1 }
     ],
     "Flashing Beacon": [
-      { name: "Cabling", mult: 1, hrs: 2 },
+      { name: "Cabling", mult: 1, hrs: 0.5 },
       { name: "Solar Panel", mult: 1, hrs: 0.5 },
       { name: "Enclosure", mult: 1, hrs: 0.5 },
       { name: "Post Drilling", mult: 1, hrs: 0.5 },
       { name: "Assembly", mult: 1, hrs: 4 },
       { name: "QC1", mult: 1, hrs: 0.5 },
-      { name: "Post Wiring", mult: 1, hrs: 0.25 },
+      { name: "Post Wiring", mult: 1, hrs: 0.5 },
       { name: "QC2", mult: 1, hrs: 0.5 },
       { name: "Packing", mult: 1, hrs: 1 }
     ],
     "Flashing Sign": [
-      { name: "Cabling", mult: 1, hrs: 2 },
+      { name: "Cabling", mult: 1, hrs: 0.5 },
       { name: "Solar Panel", mult: 1, hrs: 0.5 },
       { name: "Enclosure", mult: 1, hrs: 0.5 },
-      { name: "Sign", mult: 1, hrs: 1 },
+      { name: "Sign", mult: 1, hrs: 0.5 },
       { name: "Post Drilling", mult: 1, hrs: 0.5 },
       { name: "Assembly", mult: 1, hrs: 4 },
       { name: "QC1", mult: 1, hrs: 0.5 },
-      { name: "Post Wiring", mult: 1, hrs: 0.25 },
+      { name: "Post Wiring", mult: 1, hrs: 0.5 },
       { name: "QC2", mult: 1, hrs: 0.5 },
       { name: "Packing", mult: 1, hrs: 1 }
     ]
@@ -12074,23 +12074,27 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     }
     if (!Array.isArray(b.blocks) || b.blocks.length !== 6) {
       var baseStart = b.orderDate || todayISO();
-      var estMain = Math.max(1, Math.round(calcEstDays(b.type, b.qty) || 2));
+      var rp0 = rrfbPlan(b.type, b.qty);
+      var estMain = rp0 ? hoursToDays(rp0.main) : Math.max(1, Math.round(calcEstDays(b.type, b.qty) || 2));
+      var subD = rp0 ? hoursToDays(rp0.sub) : 1;
+      var qcD = rp0 ? hoursToDays(rp0.qc) : 1;
+      var packD = rp0 ? hoursToDays(rp0.pack) : 1;
       var pickEnd = addWorkingSpanEndISO(baseStart, 1);
       var subStart = nextWorkdayISO(pickEnd);
-      var subEnd = addWorkingSpanEndISO(subStart, 1);
+      var subEnd = addWorkingSpanEndISO(subStart, subD);
       var mainStart = nextWorkdayISO(subEnd);
       var mainEnd = addWorkingSpanEndISO(mainStart, estMain);
       var qc2Start = nextWorkdayISO(mainEnd);
-      var qc2End = addWorkingSpanEndISO(qc2Start, 1);
+      var qc2End = addWorkingSpanEndISO(qc2Start, qcD);
       var packStart = nextWorkdayISO(qc2End);
       // Standard tech is ALWAYS blank ('') until explicitly assigned!
       b.blocks = [
         { key: 'bom', start: baseStart, days: 1, tech: '', pct: 0, done: false },
         { key: 'pick', start: baseStart, days: 1, tech: '', pct: 0, done: false },
-        { key: 'sub', start: subStart, days: 1, tech: '', pct: 0, done: false },
+        { key: 'sub', start: subStart, days: subD, tech: '', pct: 0, done: false },
         { key: 'main', start: mainStart, days: estMain, tech: '', pct: 0, done: false },
-        { key: 'qc2', start: qc2Start, days: 1, tech: '', pct: 0, done: false },
-        { key: 'pack', start: packStart, days: 1, tech: '', pct: 0, done: false }
+        { key: 'qc2', start: qc2Start, days: qcD, tech: '', pct: 0, done: false },
+        { key: 'pack', start: packStart, days: packD, tech: '', pct: 0, done: false }
       ];
     }
     return b.blocks;
@@ -12213,6 +12217,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     }
 
     var htmlParts = [];
+    var _rp = rrfbPlan(document.getElementById('fType') ? document.getElementById('fType').value : '', document.getElementById('fQty') ? document.getElementById('fQty').value : 1);
+    if (_rp) htmlParts.push('&lt;div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:600;line-height:1.5;"&gt;⏱ Time plan: BOM ' + _rp.bom + ' h · Pick/Order ' + _rp.pick + ' h (shared) · Sub-assemblies ' + _rp.sub + ' h · Main assembly ' + _rp.main + ' h · QC ' + _rp.qc + ' h · Packaging ' + _rp.pack + ' h = &lt;strong&gt;' + _rp.total + ' h&lt;/strong&gt; &lt;button type="button" class="btn btn-xs" onclick="recalcModalStageDays()"&gt;↻ Apply to stage days&lt;/button&gt;&lt;/div&gt;');
     STAGE_BLOCK_DEFS.forEach(function(def, i) {
       var blk = modalBlocks[i] || { key: def.key, start: todayISO(), days: def.defaultDays, tech: '', pct: 0, done: false };
       var endIso = addWorkingSpanEndISO(blk.start, blk.days);
@@ -12555,6 +12561,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     return Math.min(100, Math.round((doneHrs / totalHrs) * 100));
   }
   function calcBuildTotalHours(b) {
+    var rp = rrfbPlan(b.type, b.qty);
+    if (rp) return rp.total;
     var unitHrs = calcBuildUnitHours(b.subAssemblies, b.type);
     if (unitHrs &gt; 0) return Number((unitHrs * Math.max(1, Number(b.qty) || 1)).toFixed(2));
     return Number((calcEstDays(b.type, b.qty) * 8).toFixed(2));
@@ -12568,7 +12576,27 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (b.endDate &amp;&amp; (!b.orderDate || b.endDate &gt;= b.orderDate)) return b.endDate;
     return b.orderDate ? computeBuildESD(b) : (b.orderDue || "");
   }
+  /* RRFB time model (hours): BOM 1 h and Pick/Order 1 h per build (shared by all units on the order);
+     sub-assemblies 2.5 h per set of 2; main assembly 2.5 h per unit; QC 1 h per set of 2; packaging 1 h per set of 2. */
+  var RRFB_HRS = { bom: 1, pick: 1, subSet: 2.5, mainUnit: 2.5, qcSet: 1, packSet: 1 };
+  function rrfbPlan(type, qty) {
+    var t = String(type || '').trim().toLowerCase();
+    var mainUnit = null, subSet = 0;
+    if (/^rrfb/.test(t)) { mainUnit = RRFB_HRS.mainUnit; subSet = RRFB_HRS.subSet; }
+    else if (t === 'rs-12 full matrix') mainUnit = 8;
+    else if (t === 'rs-12') mainUnit = 4;
+    else if (t === 'flashing beacon' || t === 'flashing sign') mainUnit = 4;
+    if (mainUnit === null) return null;
+    var q = Math.max(1, Math.round(Number(qty) || 1));
+    var sets = Math.ceil(q / 2);
+    var H = { bom: RRFB_HRS.bom, pick: RRFB_HRS.pick, sub: sets * subSet, main: q * mainUnit, qc: sets * RRFB_HRS.qcSet, pack: sets * RRFB_HRS.packSet };
+    H.total = Number((H.bom + H.pick + H.sub + H.main + H.qc + H.pack).toFixed(2));
+    return H;
+  }
+  function hoursToDays(h) { return Math.max(1, Math.ceil((Number(h) || 0) / 8)); }
   function calcEstDays(type, qty, subAssys) {
+    var rp = rrfbPlan(type, qty);
+    if (rp) return Number((rp.total / 8).toFixed(2));
     if (subAssys &amp;&amp; subAssys.length) {
       var unitHrs = calcBuildUnitHours(subAssys, type);
       if (unitHrs &gt; 0) return Number(((unitHrs * Math.max(1, qty)) / 8).toFixed(2));
@@ -12809,6 +12837,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var rawRates = safeStorage.get("prowl_rates_v1");
       rates = rawRates ? JSON.parse(rawRates) : Object.assign({}, DEFAULT_RATES);
     } catch (e) { rates = Object.assign({}, DEFAULT_RATES); }
+    if (!rates["RRFB-Pro"]) rates["RRFB-Pro"] = DEFAULT_RATES["RRFB-Pro"];
 
     try {
       var rawTechs = safeStorage.get("prowl_techs_v1");
@@ -12893,6 +12922,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       .withSuccessHandler(function(data) {
         if (data) {
           if (data.rates) rates = data.rates;
+          if (!rates["RRFB-Pro"]) rates["RRFB-Pro"] = DEFAULT_RATES["RRFB-Pro"];
           if (data.techs) techs = data.techs;
           if (data.customHolidays) customHolidays = data.customHolidays;
           if (Array.isArray(data.builds)) builds = data.builds.map(normalizeBuild);
@@ -14435,6 +14465,18 @@ document.getElementById("ganttHeader").innerHTML =
     }
     recalcModalESD();
     renderModalSubAssyList();
+    if (rrfbPlan(type, qty)) window.recalcModalStageDays();
+  };
+
+  window.recalcModalStageDays = function() {
+    var type = document.getElementById("fType").value;
+    var qty = Math.max(1, Number(document.getElementById("fQty").value) || 1);
+    var rp = rrfbPlan(type, qty);
+    if (!rp || !Array.isArray(modalBlocks) || modalBlocks.length !== 6) return;
+    var days = [1, 1, hoursToDays(rp.sub), hoursToDays(rp.main), hoursToDays(rp.qc), hoursToDays(rp.pack)];
+    modalBlocks.forEach(function(blk, i) { if (!blk.done) blk.days = days[i]; });
+    cascadeBlocksFrom(modalBlocks, 0, false);
+    renderModalStageBlocks();
   };
 
   window.resetModalSubAssemblies = function() {
