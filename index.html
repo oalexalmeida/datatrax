@@ -373,7 +373,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #062</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #063</span>
               </span>
             </div>
 
@@ -486,6 +486,12 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
           <span>🏷️ Hoist Part Master</span>
         </button>
 
+        <!-- Module: Magnus Inventory & Purchase Requests -->
+        <button id="navMagnus" class="nav-tab px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap">
+          <span>📦 Magnus Inventory</span>
+        </button>
+
+
         <!-- Module 8: Where-Used Tracer -->
         <button id="navWhereUsed" class="nav-tab px-3 py-1.5 rounded-lg flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -516,6 +522,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       <button data-jump-view="viewWorkOrders" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-emerald-300 font-semibold"><span>📋 METROPLEX</span><span class="text-[10px] text-slate-500">Work Orders</span></button>
       <button data-jump-view="viewPerceptor" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-rose-300 font-semibold"><span>🧾 PERCEPTOR</span><span class="text-[10px] text-slate-500">Quote-to-BOM</span></button>
       <button data-jump-view="viewPlm" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>📦 VECTOR SIGMA — PLM</span><span class="text-[10px] text-slate-500">BOM</span></button>
+      <button data-jump-view="viewMagnus" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>📦 MAGNUS — Inventory</span><span class="text-[10px] text-slate-500">Stock</span></button>
       <button data-jump-view="viewParts" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>🏷️ HOIST — Part Master</span><span class="text-[10px] text-slate-500">Parts</span></button>
       <button data-jump-view="viewWhereUsed" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-200"><span>🔍 SOUNDWAVE — Where-Used</span><span class="text-[10px] text-slate-500">Trace</span></button>
     </div>
@@ -1863,6 +1870,22 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       </div>
     </section>
 
+    <!-- ============ MAGNUS: INVENTORY, PRODUCT CODES & PURCHASE REQUESTS ============ -->
+    <section id="viewMagnus" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 mb-4 border-b border-slate-100 gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Magnus // Inventory &amp; Purchase Requests</h2>
+            <p class="text-xs text-slate-500">Stock is tracked by 7-digit Fox part numbers linked to the supplier part number. Finished products use one product code that carries every option.</p>
+          </div>
+          <div id="mgSavedNote" class="text-[11px] text-slate-500"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div id="mgTabs" class="flex flex-wrap gap-1.5"></div><div id="mgModeBar"></div></div>
+      </div>
+      <div id="mgBody"></div>
+    </section>
+
+
     <!-- ========================================== -->
     <!-- VIEW 8: WHERE-USED REVERSE LOOKUP -->
     <!-- ========================================== -->
@@ -2509,6 +2532,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       { btn: 'navQuality', view: 'viewQuality' },
       { btn: 'navPlm', view: 'viewPlm' },
       { btn: 'navParts', view: 'viewParts' },
+      { btn: 'navMagnus', view: 'viewMagnus' },
       { btn: 'navWhereUsed', view: 'viewWhereUsed' },
       { btn: 'navHr', view: 'viewHr' },
       { btn: 'navDeployment', view: 'viewDeployment' }
@@ -2569,6 +2593,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       if (viewId === 'viewPerceptor' && typeof window.renderPerceptorView === 'function') window.renderPerceptorView();
       if (viewId === 'viewPlm') { renderBomExplorer(); if (typeof updatePlmVinBuilder === 'function') updatePlmVinBuilder(true); }
       if (viewId === 'viewParts') renderPartsCatalog();
+      if (viewId === 'viewMagnus' && window.dtxMagnus) window.dtxMagnus.render();
       if (viewId === 'viewWhereUsed') populateWhereUsedDropdown();
       if (viewId === 'viewSafety') renderSafetyHeadcount();
       if (viewId === 'viewEmployee') renderEmployeePortal();
@@ -2837,6 +2862,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         if (freshPd) wo.checkpoints = freshPd.checkpoints;
       }
 
+      if (wo && Array.isArray(wo.checkpoints) && !/packag/i.test(String(wo.stage || '')) && !wo.checkpoints.some(c => /label every cable/i.test(String(c)))) {
+        wo.checkpoints.push('Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on');
+      }
       document.getElementById('woDocTitle').textContent = `WORK ORDER: ${wo.code}`;
       document.getElementById('woDocSubtitle').textContent = `${wo.stage.toUpperCase()} // SHOP TRAVELER`;
       const resolvedCustomer = job.customer || job.client || '—';
@@ -3015,6 +3043,25 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         openWorkOrderPreviewModal(job.workOrders[0].code);
       });
 
+      /* Scales every traveller down (never up) so it prints on exactly ONE landscape page.
+         Measured at the printable width of A4 landscape (10 mm margins) and applied with CSS zoom. */
+      function fitWoSheetToPage(sheet) {
+        const PAGE_W = 1000, PAGE_H = 665;   // CSS px inside A4 landscape after margins and page padding
+        const keepCls = sheet.className, keepStyle = sheet.getAttribute('style');
+        sheet.className = '';
+        sheet.style.cssText = 'position:absolute;left:-99999px;top:0;display:block;visibility:hidden;width:' + PAGE_W + 'px;';
+        const pages = Array.prototype.slice.call(sheet.querySelectorAll('.dtx-wo-print-page'));
+        const zooms = pages.map(p => {
+          p.style.zoom = ''; p.style.padding = '0'; p.style.width = PAGE_W + 'px';
+          const h = p.scrollHeight;
+          p.style.padding = ''; p.style.width = '';
+          return h > PAGE_H ? Math.max(0.3, PAGE_H / h) : 1;
+        });
+        sheet.className = keepCls;
+        if (keepStyle === null) sheet.removeAttribute('style'); else sheet.setAttribute('style', keepStyle);
+        pages.forEach((p, i) => { p.style.zoom = zooms[i] < 1 ? String(zooms[i]) : ''; p.style.breakInside = 'avoid'; });
+      }
+
       function printMetroplexTravelerCodes(codes) {
         const list = (Array.isArray(codes) ? codes : []).filter(Boolean);
         if (!list.length) return;
@@ -3040,6 +3087,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
           modalEl.classList.remove('flex');
         }
         sheet.innerHTML = pagesHtml.join('');
+        fitWoSheetToPage(sheet);
         document.body.classList.add('printing-wo');
         setTimeout(() => {
           window.print();
@@ -3071,6 +3119,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             document.body.appendChild(sheet);
           }
           if (contentEl) sheet.innerHTML = '<div class="dtx-wo-print-page">' + contentEl.innerHTML + '</div>';
+          fitWoSheetToPage(sheet);
           document.body.classList.add('printing-wo');
           setTimeout(() => {
             window.print();
@@ -5217,6 +5266,1042 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 
   </script>
 
+  <script id="dtx-codes">
+/* DTXCODES: Fox part numbers (7 digits) and final product codes (digits + check digit).
+   Scan form = digits only. Print form = grouped with dashes and a letter product name. */
+(function () {
+  'use strict';
+  var MOUNT = ['', 'Round slip fitter 2-3/8" (standard)', 'Adapter: round to 2" square (F22271)', 'Adapter: round to 2-1/4" square (F24135)', 'Wood post adapter 4x4 (F22172)', 'Wood post adapter 6x6 (F24211)', 'Round post adapter 3.5"', 'Portable stand 1.5"', 'Cantilever arm 18"'];
+  var INSTALL = ['Supply only (customer installs)', 'Installed by Fox'];
+  var PREP = ['No post work', 'Post drilled', 'Post wired', 'Post drilled and wired'];
+  var PTYPE = ['No post supplied by Fox', 'Round 2-3/8"', 'Square Telespar 2-1/4"', 'Round 3.5"'];
+  function d(name, vals, from) { return { name: name, vals: vals, from: from === undefined ? 1 : from }; }   // vals[i] is the label for digit (from + i); null = retired
+  var COLOUR = d('Colour', ['Yellow', 'Black', 'Green / FYG']);
+  var COMMON_END = [d('Mount', MOUNT.slice(1)), d('Install', INSTALL, 0), d('Post prep', PREP, 0), d('Post type', PTYPE, 0)];
+  var SPEC = {
+    '100': { letters: 'RRFB', name: 'RRFB', groups: [4, 2, 1, 3], fields: [
+      d('Config', ['Single', 'Dual', null, 'Pro Single (+SD)', 'Pro Dual (+SD)', null]),
+      COLOUR,
+      d('Solar controller', ['BlueSolar', null, 'SmartSolar', null]),
+      d('Battery', ['18Ah standard AGM', '24Ah heavy duty', '50 / 100Ah (REV3.5)', 'AC / Grid']),
+      d('PXO flood light', ['None', 'Curb Light', 'Crosswalk Light', 'Curb + Crosswalk'], 0),
+      d('Pedestrian notifier side lights', ['No', 'Yes'], 0)
+    ].concat(COMMON_END) },
+    '101': { letters: 'RS12', name: 'RS-12 / Full Matrix', groups: [4, 1, 1, 3], fields: [
+      d('Config', ['RS-12 (12" digits)', 'Full Matrix']),
+      d('Colour', ['Yellow', 'Black', 'Aluminum']),
+      d('Solar controller', ['BlueSolar', 'SmartSolar', 'Morningstar 4A']),
+      d('Battery', ['18Ah AGM', '24Ah AGM', '50Ah / portable', 'Lithium rechargeable pack']),
+      d('Data collection (Micro-SD)', ['No', 'Yes'], 0)
+    ].concat(COMMON_END) },
+    '102': { letters: 'BCN', name: 'Flashing Beacon', groups: [4, 4], fields: [
+      d('Config', ['Single', 'Dual']), d('Colour', ['Yellow', 'Black', 'Green']),
+      d('LED', ['8" Yellow LED + AFDC2-56', '12" Yellow LED', 'Red LED']), d('Battery', ['18Ah', '24Ah', '50 / 100Ah'])
+    ].concat(COMMON_END) },
+    '103': { letters: 'SIGN', name: 'Flashing Sign (RA1-24S)', groups: [4, 4], fields: [
+      d('Config', ['RA1-24S standard', 'RA1-24S + 365-day timer']), d('Colour', ['Yellow', 'Black', 'Red']),
+      d('LED', ['3/4" clear LED + TST 2-pin', 'Perimeter LED']), d('Battery', ['18Ah', '24Ah', '50Ah'])
+    ].concat(COMMON_END) },
+    '104': { letters: 'PATH', name: 'Solar Pathway Light', groups: [4, 1], fields: [
+      d('Config', ['ALT1 + PIR', 'ALT1 continuous']), d('Colour', ['Black 16 ft pole', 'Silver / mill']),
+      d('Solar / controller', ['150W + SmartSolar 75/10', '150W + BlueSolar']), d('Battery', ['100Ah DuoHeat LiFePO4']),
+      d('Install', INSTALL, 0)
+    ] }
+  };
+  var BY_LETTERS = {}; Object.keys(SPEC).forEach(function (k) { BY_LETTERS[SPEC[k].letters] = k; });
+
+  function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function check(body) {   // weights 3,1,3,1... mod 10
+    var sum = 0; for (var i = 0; i < body.length; i++) sum += Number(body[i]) * (i % 2 === 0 ? 3 : 1);
+    return String((10 - (sum % 10)) % 10);
+  }
+  function bodyLen(prod) { return 3 + SPEC[prod].fields.length; }
+
+  /* ----- parts: 7 digits ----- */
+  function partNorm(s) { var x = digits(s); return x.length === 7 ? x : ''; }
+  function partPrint(s) { var x = partNorm(s); return x ? x.slice(0, 3) + '-' + x.slice(3) : String(s || ''); }
+
+  /* ----- products ----- */
+  function encode(prod, vals) {
+    var sp = SPEC[prod]; if (!sp) return null;
+    var body = prod + vals.map(String).join('');
+    var scan = body + check(body);
+    return { scan: scan, print: printForm(scan) };
+  }
+  function printForm(scan) {
+    var x = digits(scan), prod = x.slice(0, 3), sp = SPEC[prod]; if (!sp) return scan;
+    var rest = x.slice(3, x.length - 1), out = [sp.letters], p = 0;
+    sp.groups.forEach(function (g) { if (p < rest.length) out.push(rest.slice(p, p + g)); p += g; });
+    if (p < rest.length) out.push(rest.slice(p));
+    out.push(x.slice(-1));
+    return out.join('-');
+  }
+  function parse(input) {   // accepts scan form, print form (RRFB-2111-00-1-031-1), dashes or spaces
+    var raw = String(input || '').trim().toUpperCase();
+    if (!raw) return { ok: false, error: 'Empty code' };
+    var x = null;
+    Object.keys(BY_LETTERS).forEach(function (L) { if (x === null && raw.indexOf(L) === 0) x = BY_LETTERS[L] + digits(raw.slice(L.length)); });
+    if (x === null) x = digits(raw);
+    var prod = x.slice(0, 3), sp = SPEC[prod];
+    if (!sp) return { ok: false, error: 'Unknown product ' + prod };
+    if (x.length !== bodyLen(prod) + 1) return { ok: false, error: 'This product code needs ' + (bodyLen(prod) + 1) + ' digits, got ' + x.length };
+    var body = x.slice(0, -1);
+    if (check(body) !== x.slice(-1)) return { ok: false, error: 'Check digit does not match. Please recheck the code (expected ' + check(body) + ' at the end).', prod: prod };
+    var vals = body.slice(3).split('').map(Number), parts = [];
+    for (var i = 0; i < sp.fields.length; i++) {
+      var f = sp.fields[i], lab = f.vals[vals[i] - f.from];
+      parts.push({ name: f.name, digit: vals[i], label: lab === undefined ? '? (' + vals[i] + ')' : (lab === null ? 'Legacy / retired value (' + vals[i] + ')' : lab) });
+    }
+    return { ok: true, prod: prod, product: sp.name, vals: vals, parts: parts, scan: x, print: printForm(x) };
+  }
+  function legacyKey(prod, vals) {   // the master BOM this code is built on
+    var cfg = vals[0];
+    if (prod === '100') return (cfg === 4 || cfg === 5) ? '100-4111' : '100-2111';
+    if (prod === '101') return cfg === 2 ? '101-2122' : '101-1122';
+    return { '102': '102-1111', '103': '103-1311', '104': '104-1111' }[prod];
+  }
+  function batteryAh(prod, vals) {
+    var f = SPEC[prod].fields, i; for (i = 0; i < f.length; i++) if (f[i].name === 'Battery') break;
+    var v = vals[i];
+    if (prod === '104') return 'LiFePO4';
+    if (prod === '101' && v === 4) return 'Lithium';
+    return { 1: '18Ah', 2: '24Ah', 3: '50Ah', 4: 'AC' }[v] || '18Ah';
+  }
+  function field(prod, vals, name) { var f = SPEC[prod].fields; for (var i = 0; i < f.length; i++) if (f[i].name === name) return vals[i]; return 0; }
+
+  /* ----- BOM rules: a code gives its exact parts list; unknown parts are flagged, never dropped ----- */
+  function catalogRows() {
+    var out = [], seen = {};
+    try { if (typeof partsCatalog !== 'undefined' && Array.isArray(partsCatalog)) partsCatalog.forEach(function (p) { if (!seen[p.pn]) { seen[p.pn] = 1; out.push(p); } }); } catch (e) {}
+    var B = window.MASTER_BOMS_V2026 || {};
+    Object.keys(B).forEach(function (k) { (B[k] || []).forEach(function (l) { if (l.pn && !seen[l.pn]) { seen[l.pn] = 1; out.push({ pn: l.pn, name: l.name || '', supplier: l.supplier || '', supplierPn: l.supplierPn || '' }); } }); });
+    return out;
+  }
+  function findPart(rx) { var c = catalogRows(); for (var i = 0; i < c.length; i++) if (rx.test((c[i].name || '') + ' ' + (c[i].supplierPn || ''))) return c[i]; return null; }
+  var BATT_RX = { '18Ah': /18\s*ah/i, '24Ah': /24\s*ah/i, '50Ah': /50\s*ah|100\s*ah/i, 'LiFePO4': /lifepo4|duoheat/i, 'Lithium': /lithium/i };
+  var MOUNT_RX = { 1: /2\.?375.*slip|2-?3\/8.*slip/i, 2: /F22271|round to 2["”]?\s*sq/i, 3: /F24135|round to 2\s*1\/4/i, 4: /F22172|4["”]?\s*x\s*4["”]?\s*wood/i, 5: /F24211|6["”]?\s*x\s*6["”]?\s*wood/i, 6: /3\.5.*(round|adapter)/i, 7: /portable|windmaster/i, 8: /cantilever/i };
+  function bomForCode(codeInput, units) {
+    var p = typeof codeInput === 'string' ? parse(codeInput) : codeInput;
+    if (!p || !p.ok) return null;
+    var key = legacyKey(p.prod, p.vals), B = window.MASTER_BOMS_V2026 || {};
+    var base = B[key]; if (!base) return { ok: false, error: 'No master BOM for ' + key };
+    var lines = base.map(function (l) { return { pn: l.pn, name: l.name, qty: Number(l.qty) || 0, supplier: l.supplier, supplierPn: l.supplierPn, rule: '' }; });
+    var notes = [], n = Math.max(1, Number(units) || 1);
+    function undef(name) { lines.push({ pn: '', name: name, qty: 1, undef: true, rule: 'Part not defined yet: manager must register it' }); notes.push('Part not defined: ' + name); }
+    // battery
+    var ah = batteryAh(p.prod, p.vals), bi = -1;
+    lines.forEach(function (l, i) { if (/^403/.test(l.pn)) bi = i; });
+    if (bi >= 0 && BATT_RX[ah]) {
+      var bp = findPart(BATT_RX[ah]);
+      if (bp && /^403|battery/i.test(bp.pn + bp.name)) { if (bp.pn !== lines[bi].pn) { lines[bi] = { pn: bp.pn, name: bp.name, qty: lines[bi].qty, supplier: bp.supplier, supplierPn: bp.supplierPn, rule: 'Battery ' + ah }; } }
+      else { lines[bi].undef = true; lines[bi].rule = 'Battery ' + ah + ' part not defined'; notes.push('Battery ' + ah + ' part not defined'); }
+    }
+    // PXO, side lights (RRFB)
+    var pxo = field(p.prod, p.vals, 'PXO flood light'), side = field(p.prod, p.vals, 'Pedestrian notifier side lights');
+    if (pxo === 1 || pxo === 3) undef('PXO Curb Light');
+    if (pxo === 2 || pxo === 3) undef('PXO Crosswalk Light');
+    if (side === 1) undef('Pedestrian notifier side lights (dual)');
+    // data collection on RS-12 = Micro-SD
+    if (p.prod === '101' && field(p.prod, p.vals, 'Data collection (Micro-SD)') === 1) {
+      var sd = findPart(/micro.?sd/i); if (sd) lines.push({ pn: sd.pn, name: sd.name, qty: 1, supplier: sd.supplier, supplierPn: sd.supplierPn, rule: 'Data collection' }); else undef('Micro-SD card');
+    }
+    // mount adapter
+    var mnt = field(p.prod, p.vals, 'Mount');
+    if (mnt > 1 && MOUNT_RX[mnt]) {
+      var mp = findPart(MOUNT_RX[mnt]); if (mp) lines.push({ pn: mp.pn, name: mp.name, qty: 1, supplier: mp.supplier, supplierPn: mp.supplierPn, rule: 'Mount ' + mnt }); else undef('Mount adapter: ' + MOUNT[mnt]);
+    }
+    lines.forEach(function (l) { l.total = l.qty * n; });
+    return { ok: true, key: key, lines: lines, notes: notes, prep: field(p.prod, p.vals, 'Post prep'), install: field(p.prod, p.vals, 'Install') };
+  }
+
+  window.DTXCODES = { SPEC: SPEC, MOUNT: MOUNT, digits: digits, check: check, partNorm: partNorm, partPrint: partPrint, encode: encode, printForm: printForm, parse: parse, legacyKey: legacyKey, batteryAh: batteryAh, field: field, bomForCode: bomForCode, BY_LETTERS: BY_LETTERS };
+})();
+
+  </script>
+  <script id="dtx-quote">
+/* DTXQUOTE: reads a Salesforce quote (text), applies the SKU rule table, rejects lines without a known SKU,
+   and produces one product code per system plus plain-language flags. Nothing is created automatically. */
+(function () {
+  'use strict';
+  var D = function () { return window.DTXCODES; };
+  // kind: system | battery | mount | post | prep | install | data | pxo | side | item | service | spare
+  var CODE_RULES = [
+    { rx: /\bR3-02Y\b/, kind: 'system', prod: '100', cfg: 2, col: 1, label: 'RRFB Dual lightbar, Yellow' },
+    { rx: /\bR-302Y\b/, kind: 'system', prod: '100', cfg: 2, col: 1, label: 'RRFB Dual lightbar, Yellow', alias: 'R3-02Y' },
+    { rx: /\bR3-PRO-P\b/, kind: 'system', prod: '100', cfg: 5, col: 1, label: 'RRFB-Pro+ Dual, Yellow' },
+    { rx: /\bRS12-D\.1\b/, kind: 'system', prod: '101', cfg: 1, col: 1, bat: 4, label: 'RS-12, lithium pack' },
+    { rx: /\bRS-12D\b/, kind: 'system', prod: '101', cfg: 1, col: 1, label: 'RS-12 radar speed sign' },
+    { rx: /\bRS-12FM\b/, kind: 'system', prod: '101', cfg: 2, col: 1, label: 'RS-12 Full Matrix' },
+    { rx: /\bFB24-8\b/, kind: 'system', prod: '102', cfg: 1, col: 1, led: 1, label: 'Flashing Beacon 8"' },
+    { rx: /\bD12180D\b/, kind: 'battery', bat: 1, label: 'Battery 18Ah standard' },
+    { rx: /\bD12240D\b/, kind: 'battery', bat: 2, label: 'Battery 24Ah heavy duty' },
+    { rx: /\bD100UD\b/, kind: 'battery', bat: 3, label: 'Battery 100Ah ultra duty' },
+    { rx: /\bF22396\b/, kind: 'mount', m: 1, label: 'Round slip fitter 2.375"' },
+    { rx: /\bF22271\b/, kind: 'mount', m: 2, label: 'Adapter round to 2" square', sq: '2' },
+    { rx: /\bF24135\b/, kind: 'mount', m: 3, label: 'Adapter round to 2-1/4" square', sq: '2.25' },
+    { rx: /\bF22172\b/, kind: 'mount', m: 4, label: 'Wood post adapter 4x4' },
+    { rx: /\bF24211\b/, kind: 'mount', m: 5, label: 'Wood post adapter 6x6' },
+    { rx: /\bAD-35R\b/, kind: 'mount', m: 6, label: 'Round post adapter 3.5"' },
+    { rx: /\b22F12-10PG\b/, kind: 'post', pt: 2, label: 'Square Telespar post 2-1/4" x 10 ft', sq: '2.25' },
+    { rx: /\bRP238-10\b/, kind: 'post', pt: 1, label: 'Round post 2-3/8" x 10 ft' },
+    { rx: /\bRP35-10\b/, kind: 'post', pt: 3, label: 'Round post 3.5" x 10 ft' },
+    { rx: /\bPOST-DRILL\b/, kind: 'prep', prep: 1, label: 'Post drilled' },
+    { rx: /\bPOST-WIRE\b/, kind: 'prep', prep: 2, label: 'Post wired' },
+    { rx: /\bPOST-DW\b/, kind: 'prep', prep: 3, label: 'Post drilled and wired' },
+    { rx: /\bSRV-INSTALL\b/, kind: 'install', label: 'Installation by Fox' },
+    { rx: /\bRS-Data\b/i, kind: 'data', label: 'Data collection (Micro-SD)' },
+    { rx: /\bPXO-CURB\b/, kind: 'pxo', v: 1, label: 'PXO Curb Light' },
+    { rx: /\bPXO-XWALK\b/, kind: 'pxo', v: 2, label: 'PXO Crosswalk Light' },
+    { rx: /\bSIDE-NOTIF\b/, kind: 'side', label: 'Pedestrian notifier side lights' },
+    { rx: /\bSE-2181-P29\b/, kind: 'item', per: 'system', label: 'Electronic push button' },
+    { rx: /\bID21[LR]\b/, kind: 'item', per: 'location', label: 'Push-button sign ID21' },
+    { rx: /\bRA4[LR]\b/, kind: 'item', per: 'location', label: 'Pedestrian crossing sign RA4' },
+    { rx: /\bDAB-32-GC-SS-BG\b/, kind: 'item', label: 'Push-button sign hardware' },
+    { rx: /\bHS-238-AM-ZP-IN\b/, kind: 'item', label: 'Sign bracket "-IN"', warn: 'HS-238-AM-ZP-IN: the "-IN" version is not defined yet. Confirm what it is.' },
+    { rx: /\bHS-238-AM-ZP\b/, kind: 'item', label: 'Sign bracket (2 per sign)' },
+    { rx: /\bSPB-R238GA10-SSHB\b/, kind: 'item', label: 'Sign post base' },
+    { rx: /\bWED58\.412\b/, kind: 'item', label: 'Wedge anchor (4 per plate)' },
+    { rx: /\bBC3-MED-MED\b/, kind: 'item', label: 'Break-away system' },
+    { rx: /\b24F12-20PG\b/, kind: 'item', label: 'Telespar anchor' },
+    { rx: /\bGA238-35\b/, kind: 'item', label: 'Ground anchor' },
+    { rx: /\bBP-8X8-35\b/, kind: 'item', label: 'Base plate 8x8' },
+    { rx: /\bBP-25X6\b/, kind: 'item', label: 'Base plate 2-1/2" x 6"' },
+    { rx: /\bSIGN-HW-SS\b/, kind: 'item', label: 'Stainless sign hardware' },
+    { rx: /\bSRV-LOCATE\b/, kind: 'service', label: 'Line locate' },
+    { rx: /\bSRV-HYDRO\b/, kind: 'service', label: 'Hydrovac' },
+    { rx: /\bSP-145\b/, kind: 'service', label: 'Labour (per hour)' },
+    { rx: /\bLB-Y\b/, kind: 'spare', label: 'Replacement lightbar' },
+    { rx: /\bRRFB-C\b/, kind: 'spare', label: 'Solar enclosure with RRFB controller (spare)' },
+    { rx: /\bSP-50W\b/, kind: 'spare', label: '50W solar panel (spare)' },
+    { rx: /\bSP-BEACON\b/, kind: 'spare', label: 'Beacon light (spare)' },
+    { rx: /\bArmadilloDC\b/, kind: 'spare', label: 'Armadillo traffic counter (resale)' }
+  ];
+  // lines that carry no SKU: always rejected, with the SKU sales should use
+  var TEXT_RULES = [
+    { rx: /Pre-?Wired/i, need: 'POST-DW (or POST-DRILL / POST-WIRE)' },
+    { rx: /Installation\s*(?:&|and)?\s*Commissioning/i, need: 'SRV-INSTALL' },
+    { rx: /Line\s*Locate/i, need: 'SRV-LOCATE' },
+    { rx: /Hydrovac/i, need: 'SRV-HYDRO' },
+    { rx: /Ground\s*Anchor/i, need: 'GA238-35' },
+    { rx: /3\.5.{0,3}\s*x\s*10.{0,3}\s*Round\s*Post/i, need: 'RP35-10' },
+    { rx: /3\.5.{0,3}\s*Round\s*Post\s*Adapter/i, need: 'AD-35R' },
+    { rx: /8\s*X\s*8\s*Sign\s*Base\s*Plate/i, need: 'BP-8X8-35' },
+    { rx: /Base\s*Plate/i, need: 'BP-25X6' },
+    { rx: /Round\s*Post\s*SS40/i, need: 'RP238-10' },
+    { rx: /Stainless\s*Steel\s*Sign\s*Hard/i, need: 'SIGN-HW-SS' },
+    { rx: /Primary\s*LED\s*Beacon/i, need: 'SP-BEACON' },
+    { rx: /100\s*Ahr/i, need: 'D100UD' },
+    { rx: /PXO\s*Curb/i, need: 'PXO-CURB' },
+    { rx: /PXO\s*Crosswalk/i, need: 'PXO-XWALK' },
+    { rx: /Notifier\s*Side/i, need: 'SIDE-NOTIF' }
+  ];
+  var ROW = /(\d+(?:\.\d+)?)\s+\$\s?([\d,]+\.\d{2})\s+\$\s?([\d,]+\.\d{2})\s+\$\s?([\d,]+\.\d{2})/g;
+
+  function clean(seg, first) {
+    seg = seg.replace(/FoxCanada[\s\S]*?foxcanada\.net/gi, ' ');
+    if (first) seg = seg.replace(/Line Item Description|Product Code|\bProduct\b|\bCode\b|\bQuantity\b|List Price|\bList\b|\bPreferred\b|\bTotal\b|\bPrice\b/g, ' ');
+    return seg.replace(/\s+/g, ' ').trim();
+  }
+  function meta(t) {
+    var g = function (rx) { var m = t.match(rx); return m ? m[1].trim() : ''; };
+    return { customer: g(/Bill\s*To\s*Name\s+(.+?)(?:\s{2,}|\s+Ship\s*To\s*Name)/), quote: g(/Quote\s*Number\s+(\d+)/), order: g(/Order\s*Number\s+(\d+)/), rep: g(/Sales\s*Rep\s+(.+?)(?:\s{2,}|\s+Estimated|\s+Status)/), po: g(/Client\s*PO\s+(\S+)/) };
+  }
+  var HDR = /Line\s*Item\s*Description|Product\s*Code\s+Line|^\s*(?:Price\s+Price|Preferred|Total|Quantity|List Price)\b/i;
+  var NOISE = /FoxCanada|Box Springs|P:\s*403|E:\s*sales@|W:\s*www\.foxcanada|Medicine Hat, AB Canada/i;
+  function segments(T, rows) {
+    var out = [], m;
+    if (rows && rows.length) {   // position-aware: each text line joins the price line nearest to it on the same page
+      var started = false, ended = false, inTerms = false, anchors = [], extra = [];
+      rows.slice().sort(function (a, b) { return a.p - b.p || b.y - a.y; }).forEach(function (r) {
+        var s = String(r.s);
+        if (ended) return;
+        if (!started) { if (/Line\s*Item\s*Description/i.test(s)) started = true; return; }
+        if (/General Terms and Conditions/i.test(s)) { inTerms = true; return; }
+        if (inTerms) { if (/do not make any payments/i.test(s)) inTerms = false; return; }
+        if (/^\s*Totals\b|^\s*Subtotal\b/.test(s)) { ended = true; return; }
+        if (NOISE.test(s) || HDR.test(s)) return;
+        ROW.lastIndex = 0;
+        if (ROW.test(s)) anchors.push({ p: r.p, y: r.y, parts: [{ y: r.y, s: s }] }); else extra.push(r);
+      });
+      extra.forEach(function (r) {
+        var best = null, bd = 1e9; anchors.forEach(function (a) { if (a.p === r.p && Math.abs(a.y - r.y) < bd) { bd = Math.abs(a.y - r.y); best = a; } });
+        if (best && bd <= 14) best.parts.push({ y: r.y, s: String(r.s) });
+      });
+      anchors.forEach(function (a) { a.parts.sort(function (x, y) { return y.y - x.y; }); var txt = a.parts.map(function (x) { return x.s; }).join(' '); var mm; ROW.lastIndex = 0; mm = ROW.exec(txt); if (mm) out.push({ seg: clean(txt.slice(0, mm.index) + ' ' + txt.slice(mm.index + mm[0].length), false), m: mm }); });
+      return out;
+    }
+    var s0 = T.search(/Line\s*Item\s*Description/i); if (s0 < 0) s0 = T.search(/Product\s*Code/i);
+    var body = s0 >= 0 ? T.slice(s0) : T;
+    body = body.replace(/General Terms and Conditions[\s\S]*?do not make any payments from this quote\./g, ' ');
+    body = body.replace(/(?:Product\s*Code\s*)?Line\s*Item\s*Description(?:\s*(?:Quantity|List|Preferred|Total|Price))*/gi, ' ');
+    var e = body.search(/\bTotals\b|\bSubtotal\b/); if (e > 0) body = body.slice(0, e);
+    var last = 0, first = true; ROW.lastIndex = 0;
+    while ((m = ROW.exec(body))) { out.push({ seg: clean(body.slice(last, m.index), first), m: m }); first = false; last = m.index + m[0].length; }
+    return out;
+  }
+  function read(text, rows) {
+    var T = String(text || ''), res = { lines: [], systems: [], flags: [], rejected: [], meta: meta(T) };
+    segments(T, rows).forEach(function (sg) {
+      var seg = sg.seg, m = sg.m;
+      var qty = Number(m[1]), L = { text: seg.slice(0, 120), qty: qty, price: m[3] };
+      var hit = null, at = 1e9;
+      CODE_RULES.forEach(function (r) { var x = seg.search(r.rx); if (x >= 0 && x < at) { at = x; hit = r; } });
+      if (hit) { L.rule = hit; L.kind = hit.kind; L.label = hit.label; L.seg = seg; }
+      else {
+        var tr = null;
+        TEXT_RULES.forEach(function (r) { if (!tr && r.rx.test(seg)) tr = r; });
+        if (tr) { L.kind = 'reject'; L.reason = 'No SKU on the quote. Sales must use ' + tr.need + '.'; }
+        else {
+          var tok = seg.match(/\b[A-Z0-9][A-Z0-9.]*-[A-Z0-9.-]*\d[A-Z0-9.-]*\b|\b[A-Z]{1,4}\d[A-Z0-9]{2,}\b/);
+          L.kind = 'reject';
+          L.reason = tok ? 'SKU ' + tok[0] + ' is not in the rule table. Add it to the table or correct the quote.' : 'No SKU on the quote line. Sales must put a SKU on every line.';
+        }
+        res.rejected.push(L);
+      }
+      res.lines.push(L);
+    });
+    build(res);
+    return res;
+  }
+  function build(res) {
+    var C = D(), by = function (k) { return res.lines.filter(function (l) { return l.kind === k; }); };
+    var sysLines = by('system'), bats = by('battery'), mounts = by('mount'), posts = by('post'), preps = by('prep');
+    var totalSys = sysLines.reduce(function (a, l) { return a + l.qty; }, 0), F = res.flags;
+    if (!sysLines.length) F.push({ lvl: 'info', msg: 'No system line (RRFB, RS-12, beacon...) found: this quote has no product to build (service, parts or spares only).' });
+    if (sysLines.length > 1) F.push({ lvl: 'warn', msg: sysLines.length + ' different systems on this quote. Battery, mount, post and install lines are applied to every system: check each code.' });
+    if (sysLines.length && !bats.length) F.push({ lvl: 'warn', msg: 'No battery line on the quote. 18Ah assumed: confirm with sales.' });
+    if (bats.length > 1) F.push({ lvl: 'warn', msg: 'More than one battery type on the quote. The first one was used for all systems: split the build if they differ.' });
+    if (bats.length && totalSys && bats.reduce(function (a, l) { return a + l.qty; }, 0) !== totalSys) F.push({ lvl: 'warn', msg: 'Battery quantity does not match the number of systems (' + totalSys + ').' });
+    if (mounts.length && totalSys && mounts.reduce(function (a, l) { return a + l.qty; }, 0) !== totalSys) F.push({ lvl: 'warn', msg: 'Post adapter / mount quantity does not match the number of systems (' + totalSys + ').' });
+    mounts.forEach(function (mn) { posts.forEach(function (p) { if (mn.rule.sq && p.rule.sq && mn.rule.sq !== p.rule.sq) F.push({ lvl: 'warn', msg: 'Adapter (' + mn.rule.label + ') does not match the post on the quote (' + p.rule.label + ').' }); }); });
+    by('item').forEach(function (l) {
+      if (l.rule.warn) F.push({ lvl: 'warn', msg: l.rule.warn });
+      if (l.rule.per === 'system' && totalSys && l.qty !== totalSys) F.push({ lvl: 'warn', msg: l.rule.label + ': quantity ' + l.qty + ' for ' + totalSys + ' systems. Check.' });
+      if (l.rule.per === 'location' && totalSys && l.qty !== totalSys) F.push({ lvl: 'info', msg: l.rule.label + ' ' + l.qty + ' for ' + totalSys + ' systems. Signs are per crosswalk location: confirm.' });
+    });
+    res.lines.forEach(function (l) { if (l.rule && l.rule.alias) F.push({ lvl: 'info', msg: 'SKU ' + l.rule.rx.source.replace(/\\b/g, '') + ' is an old code for ' + l.rule.alias + '. Same item.' }); });
+    sysLines.forEach(function (sl) {
+      var r = sl.rule, prod = r.prod, g = { Config: r.cfg, Colour: r.col, 'Solar controller': 1, LED: r.led || 1, Battery: r.bat || (bats[0] ? bats[0].rule.bat : 1), 'PXO flood light': 0, 'Pedestrian notifier side lights': 0, 'Data collection (Micro-SD)': by('data').length ? 1 : 0, Mount: mounts[0] ? mounts[0].rule.m : 1, Install: by('install').length ? 1 : 0, 'Post prep': preps[0] ? preps[0].rule.prep : 0, 'Post type': posts[0] ? posts[0].rule.pt : 0, 'Solar / controller': 1 };
+      if (/\bblack\b/i.test(sl.seg)) g.Colour = 2;
+      var px = by('pxo').reduce(function (a, l) { return a | l.rule.v; }, 0); g['PXO flood light'] = px;
+      if (by('side').length) g['Pedestrian notifier side lights'] = 1;
+      if (prod === '100' && sl.rule.cfg !== 4 && sl.rule.cfg !== 5) g['Data collection (Micro-SD)'] = 0;
+      var vals = C.SPEC[prod].fields.map(function (f) { return g[f.name] === undefined ? f.from : g[f.name]; });
+      var enc = C.encode(prod, vals), p = C.parse(enc.scan);
+      res.systems.push({ sku: (sl.seg.match(r.rx) || [''])[0], qty: sl.qty, label: r.label, scan: enc.scan, print: enc.print, parts: p.parts, prod: prod, vals: vals, legacy: C.legacyKey(prod, vals), battery: C.batteryAh(prod, vals), prep: g['Post prep'], data: g['Data collection (Micro-SD)'] === 1 || r.cfg === 5 });
+    });
+    if (res.systems.length && (prod100(res.systems))) F.push({ lvl: 'info', msg: 'Solar controller is not stated on the quote: BlueSolar assumed.' });
+    res.ok = res.rejected.length === 0 && res.systems.length > 0;
+    res.status = res.rejected.length ? 'REJECTED' : (res.systems.length ? 'ACCEPTED' : 'NO BUILD');
+  }
+  function prod100(sys) { return sys.some(function (s) { return s.prod === '100' || s.prod === '101'; }); }
+
+  /* ---------- panel inside the Quote Import wizard ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function panel(res) {
+    var head = res.status === 'ACCEPTED' ? ['#065f46', '#d1fae5', 'Quote read: ready to confirm'] : res.status === 'REJECTED' ? ['#991b1b', '#fee2e2', 'REJECTED: send this quote back to sales'] : ['#92400e', '#fef3c7', 'No product to build on this quote'];
+    var h = '<div style="border:1px solid ' + head[0] + ';border-radius:10px;overflow:hidden;margin-top:6px"><div style="background:' + head[1] + ';color:' + head[0] + ';font-weight:800;padding:6px 10px">' + head[2] + '</div><div style="padding:8px 10px;color:#1e293b">';
+    if (res.rejected.length) h += '<div style="font-weight:700;margin-bottom:4px">Lines the system cannot accept:</div><ul style="margin:0 0 8px 16px;list-style:disc">' + res.rejected.map(function (l) { return '<li><b>' + esc(l.text) + '</b><br><span style="color:#991b1b">' + esc(l.reason) + '</span></li>'; }).join('') + '</ul>';
+    res.systems.forEach(function (s) {
+      h += '<div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;margin-bottom:6px"><div><b>' + s.qty + ' x ' + esc(s.label) + '</b> <span style="color:#64748b">(' + esc(s.sku) + ')</span></div><div style="font-family:monospace;font-size:14px;font-weight:800">' + esc(s.print) + ' <span style="font-weight:400;color:#64748b">scan: ' + esc(s.scan) + '</span></div><div style="color:#475569">' + s.parts.map(function (p) { return esc(p.name) + ': ' + esc(p.label); }).join(' | ') + '</div></div>';
+    });
+    var items = res.lines.filter(function (l) { return l.kind === 'item'; }), svc = res.lines.filter(function (l) { return l.kind === 'service' || l.kind === 'spare'; });
+    if (items.length) h += '<div style="margin-bottom:4px"><b>Also pull:</b> ' + items.map(function (l) { return l.qty + ' x ' + esc(l.label); }).join('; ') + '</div>';
+    if (svc.length) h += '<div style="margin-bottom:4px"><b>Service / spares (not built as a product):</b> ' + svc.map(function (l) { return l.qty + ' x ' + esc(l.label); }).join('; ') + '</div>';
+    if (res.flags.length) h += '<div style="font-weight:700;margin-top:4px">Check these:</div><ul style="margin:0 0 0 16px;list-style:disc">' + res.flags.map(function (f) { return '<li style="color:' + (f.lvl === 'warn' ? '#b45309' : '#475569') + '">' + esc(f.msg) + '</li>'; }).join('') + '</ul>';
+    return h + '</div></div>';
+  }
+  function setVal(id, v) { var el = document.getElementById(id); if (el && v != null) el.value = v; }
+  function apply(res) {
+    window.__dtxQuote = res; window.__dtxQuoteOverride = false;
+    var box = document.getElementById('qiDetectedItemsBox'); if (!box) return;
+    box.innerHTML = panel(res); box.classList.remove('hidden');
+    var btn = document.querySelector('#qiConfirmForm button[type="submit"]'), old = document.getElementById('dtxQrOverride'); if (old) old.remove();
+    if (btn) { btn.disabled = res.status !== 'ACCEPTED'; btn.style.opacity = btn.disabled ? '0.45' : ''; }
+    if (res.status !== 'ACCEPTED' && btn) {
+      var o = document.createElement('button'); o.type = 'button'; o.id = 'dtxQrOverride';
+      o.className = 'px-3 py-2 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl'; o.textContent = 'Manager override: create anyway';
+      o.onclick = function () { if (confirm('Create this build even though the quote was rejected?')) { window.__dtxQuoteOverride = true; btn.disabled = false; btn.style.opacity = ''; o.remove(); } };
+      btn.parentNode.insertBefore(o, btn);
+    }
+    var s = res.systems[0]; if (!s) return;
+    setVal('qiProductPn', s.legacy); setVal('qiQty', s.qty);
+    var bs = document.getElementById('qiBatteryType'); if (bs) { var map = { '18Ah': '18Ah', '24Ah': '24Ah', '50Ah': '50Ah', LiFePO4: 'LiFePO4', Lithium: '18Ah', AC: '18Ah' }; bs.value = map[s.battery] || '18Ah'; }
+    var pw = document.getElementById('qiPostWork'); if (pw) pw.checked = s.prep > 0;
+    var dc = document.getElementById('qiDataCollection'); if (dc) dc.checked = !!s.data;
+    var cu = document.getElementById('qiCustomer'); if (res.meta.customer && cu && !cu.value) cu.value = res.meta.customer;
+    if (typeof window.updateQuoteImportPreview === 'function') window.updateQuoteImportPreview();
+  }
+  function hook() {
+    if (window.__dtxQrHooked || typeof window.parseSalesforceQuoteText !== 'function' || typeof window.submitQuoteImportWizard !== 'function') return false;
+    window.__dtxQrHooked = true;
+    var p0 = window.parseSalesforceQuoteText, s0 = window.submitQuoteImportWizard;
+    window.parseSalesforceQuoteText = function () {
+      p0.apply(this, arguments);
+      var t = (document.getElementById('qiRawText') || {}).value || '';
+      if (t.trim()) { try { apply(read(t, window.__dtxPdfText === t ? window.__dtxPdfRows : null)); } catch (e) { console.error('Quote reader', e); } }
+    };
+    window.submitQuoteImportWizard = async function (ev) {
+      var q = window.__dtxQuote;
+      if (q && q.status !== 'ACCEPTED' && !window.__dtxQuoteOverride) { ev && ev.preventDefault && ev.preventDefault(); if (typeof showToast === 'function') showToast('Quote rejected: it cannot be imported until sales fixes it.', 'error'); return; }
+      var id = (document.getElementById('qiJobId') || {}).value;
+      var r = await s0.apply(this, arguments);
+      try {
+        if (q && q.systems[0] && typeof jobs !== 'undefined' && Array.isArray(jobs)) {
+          var jid = (id || '').trim(), j = jobs.filter(function (x) { return x.id === jid; })[0];
+          if (j) { j.productCode = q.systems[0].scan; j.quoteSkus = q.lines.map(function (l) { return l.text.slice(0, 40); }); localStorage.setItem('dtx_jobs', JSON.stringify(jobs)); }
+        }
+      } catch (e) {}
+      return r;
+    };
+    return true;
+  }
+  var tries = 0, iv = setInterval(function () { if (hook() || ++tries > 200) clearInterval(iv); }, 150);
+  window.DTXQUOTE = { read: read, panel: panel };
+})();
+
+  </script>
+  <script id="dtx-magnus">
+/* MAGNUS: inventory by Fox P/N <-> supplier P/N, final product codes, build check and purchase requests.
+   Data lives in localStorage + window.dtxProwlStore['dtx_magnus_v1'] so it syncs through the existing cloud push. */
+(function () {
+  'use strict';
+  var KEY = 'dtx_magnus_v1';
+  var SEED = [{"id":"I001","rack":"A","shelf":1,"desc":"RRFB Light Bar Body Yellow","supplier":"FormTech","supplierPn":"F22147","foxPn":"401-0106","suggest":"","counts":{"W42":35,"W43":15,"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I002","rack":"A","shelf":1,"desc":"RRFB Light Bar Body Black","supplier":"FormTech","supplierPn":"F22147","foxPn":"401-0106","suggest":"","counts":{"W42":16,"W43":16,"W44":16},"qty":16,"asOf":"W44","min":null},{"id":"I003","rack":"A","shelf":2,"desc":"RRFB Light Bar Body Access Plate","supplier":"FormTech","supplierPn":"","foxPn":"","suggest":"401-0107","counts":{"W42":10,"W43":4,"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I004","rack":"A","shelf":3,"desc":"Piezo Push Button Yellow","supplier":"Pelco","supplierPn":"SE-2181-P29","foxPn":"401-0114","suggest":"","counts":{"W42":6,"W43":6,"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I005","rack":"A","shelf":3,"desc":"Piezo Push Button Black","supplier":"Pelco","supplierPn":"","foxPn":"","suggest":"401-0114","counts":{"W42":14,"W43":14,"W44":14},"qty":14,"asOf":"W44","min":null},{"id":"I006","rack":"A","shelf":3,"desc":"Push button mechanic yellow","supplier":"","supplierPn":"","foxPn":"","suggest":"401-0114","counts":{"W42":3,"W43":3,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I007","rack":"A","shelf":3,"desc":"Push button mechanic Black","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":6,"W43":6,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I008","rack":"A","shelf":3,"desc":"Polara push button","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I009","rack":"A","shelf":4,"desc":"SmartSolar","supplier":"Victron","supplierPn":"VESCC075010060R","foxPn":"300-0188","suggest":"","counts":{"W42":4,"W43":4,"W44":4},"qty":4,"asOf":"W44","min":null},{"id":"I010","rack":"A","shelf":4,"desc":"Flood light","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":5,"W43":5,"W44":5},"qty":5,"asOf":"W44","min":null},{"id":"I011","rack":"A","shelf":4,"desc":"Ningbo Light","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":15},"qty":15,"asOf":"W44","min":null},{"id":"I012","rack":"A","shelf":4,"desc":"Top bulb seal (pack)","supplier":"","supplierPn":"","foxPn":"","suggest":"300-0125","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I013","rack":"A","shelf":5,"desc":"Foam Tape 1\"x1/2 (pack)","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":5,"W43":5,"W44":5},"qty":5,"asOf":"W44","min":null},{"id":"I014","rack":"A","shelf":5,"desc":"Foam Tape 1\"x5/16 (pack)","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I015","rack":"A","shelf":5,"desc":"Foam Tape 3/8 x 3/4 (pack)","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I016","rack":"A","shelf":5,"desc":"Hook and loop STRAPS","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I017","rack":"A","shelf":5,"desc":"Hook and loop STRAPS 10m","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I018","rack":"B","shelf":1,"desc":"50W Solar Panel, Backing plate Right","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"300-0131","counts":{"W42":15,"W43":10,"W44":5},"qty":5,"asOf":"W44","min":null},{"id":"I019","rack":"B","shelf":1,"desc":"50W Solar Panel, Backing plate Left","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"300-0130","counts":{"W42":18,"W43":21,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I020","rack":"B","shelf":1,"desc":"RRFB Light Bar Body Endcaps Not Drilled","supplier":"Caps n' Plugs","supplierPn":"RC_1030","foxPn":"401-0111","suggest":"","counts":{"W42":452,"W43":452,"W44":190},"qty":190,"asOf":"W44","min":null},{"id":"I021","rack":"B","shelf":1,"desc":"RRFB Light Bar Body Endcaps Drilled","supplier":"Caps n' Plugs","supplierPn":"RC_1030","foxPn":"401-0111","suggest":"","counts":{"W42":0,"W43":0,"W44":193},"qty":193,"asOf":"W44","min":null},{"id":"I022","rack":"B","shelf":2,"desc":"Digit's cable","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":8,"W43":7,"W44":7},"qty":7,"asOf":"W44","min":null},{"id":"I023","rack":"B","shelf":2,"desc":"4 channel post","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":15,"W43":15,"W44":15},"qty":15,"asOf":"W44","min":null},{"id":"I024","rack":"B","shelf":2,"desc":"HS 2-3/8 Brackets","supplier":"Dyna Engineering","supplierPn":"HS-238","foxPn":"302-0108","suggest":"","counts":{"W42":6,"W43":2,"W44":12},"qty":12,"asOf":"W44","min":null},{"id":"I025","rack":"B","shelf":2,"desc":"Push Button Aluminum Mounting Frame, Yellow","supplier":"FormTech","supplierPn":"F24050","foxPn":"","suggest":"","counts":{"W42":10,"W43":10,"W44":8},"qty":8,"asOf":"W44","min":null},{"id":"I026","rack":"B","shelf":3,"desc":"HS 4in Brackets","supplier":"Dyna Engineering","supplierPn":"HS-400","foxPn":"","suggest":"","counts":{"W42":40,"W43":10,"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I027","rack":"B","shelf":3,"desc":"Optocoupler","supplier":"Fox","supplierPn":"302026-Optp","foxPn":"401-0116","suggest":"","counts":{"W42":180,"W43":174,"W44":169},"qty":169,"asOf":"W44","min":null},{"id":"I028","rack":"B","shelf":3,"desc":"Full Matrix 3 RGB panels (480mm X 320mm) Kit w/ controler","supplier":"TNSense Inc","supplierPn":"FineFlow-M125","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I029","rack":"B","shelf":3,"desc":"Radar Controller w/ 12\" LED Digits and Cabling","supplier":"TNSense","supplierPn":"FMS-300CB","foxPn":"400-0118","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I030","rack":"B","shelf":4,"desc":"Beacon mount Plate","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":8,"W43":9,"W44":9},"qty":9,"asOf":"W44","min":null},{"id":"I031","rack":"B","shelf":4,"desc":"Flasher mount Plate","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":39,"W43":43,"W44":43},"qty":43,"asOf":"W44","min":null},{"id":"I032","rack":"B","shelf":4,"desc":"TNSense Flash plate","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":22,"W43":22,"W44":22},"qty":22,"asOf":"W44","min":null},{"id":"I033","rack":"B","shelf":4,"desc":"cis-N charge controller","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":4,"W43":4,"W44":4},"qty":4,"asOf":"W44","min":null},{"id":"I034","rack":"B","shelf":4,"desc":"SK-12 Solar charge controller","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":7,"W43":7,"W44":7},"qty":7,"asOf":"W44","min":null},{"id":"I035","rack":"B","shelf":4,"desc":"SS-6L Solar charge controller","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I036","rack":"B","shelf":4,"desc":"SG-4 Solar charge controller","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":4,"W43":4,"W44":4},"qty":4,"asOf":"W44","min":null},{"id":"I037","rack":"B","shelf":4,"desc":"GlobalLink 520","supplier":"Amazon","supplierPn":"GlobalLink 520 & 530","foxPn":"","suggest":"","counts":{"W42":2,"W43":0,"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I038","rack":"B","shelf":5,"desc":"Sign mounting Hardware","supplier":"","supplierPn":"","foxPn":"","suggest":"302-0104","counts":{"W42":29,"W43":29,"W44":29},"qty":29,"asOf":"W44","min":null},{"id":"I039","rack":"C","shelf":1,"desc":"4 Pin extension","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":6,"W43":6,"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I040","rack":"C","shelf":1,"desc":"3.50\" Round Slip Fitter black","supplier":"FormTech","supplierPn":"F24003","foxPn":"302-0114","suggest":"","counts":{"W42":5,"W43":5,"W44":5},"qty":5,"asOf":"W44","min":null},{"id":"I041","rack":"C","shelf":2,"desc":"RRFB controller enclosure","supplier":"Amazon","supplierPn":"","foxPn":"","suggest":"300-0136","counts":{"W42":16,"W43":14,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I042","rack":"C","shelf":2,"desc":"Radar Controller w/ 12\" LED Digits and Cabling","supplier":"TNSense","supplierPn":"FMS-300CB","foxPn":"400-0118","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I043","rack":"C","shelf":2,"desc":"other enclosures","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I044","rack":"C","shelf":3,"desc":"3/4 Red LED","supplier":"Amazon","supplierPn":"Side Marker Light (Red)","foxPn":"","suggest":"401-0149","counts":{"W42":248,"W43":260,"W44":260},"qty":260,"asOf":"W44","min":null},{"id":"I045","rack":"C","shelf":3,"desc":"3/4 Clear LED","supplier":"Amazon","supplierPn":"Side Marker Light (Clear)","foxPn":"401-0149","suggest":"","counts":{"W42":75,"W43":75,"W44":75},"qty":75,"asOf":"W44","min":null},{"id":"I046","rack":"C","shelf":3,"desc":"3/4 Amber LED","supplier":"Amazon","supplierPn":"Side Marker Light (Amber)","foxPn":"","suggest":"401-0149","counts":{"W42":192,"W43":192,"W44":110},"qty":110,"asOf":"W44","min":null},{"id":"I047","rack":"C","shelf":3,"desc":"Rubber grommets","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":98,"W43":98,"W44":98},"qty":98,"asOf":"W44","min":null},{"id":"I048","rack":"C","shelf":3,"desc":"TST Industries 2 Pin LED Flasher","supplier":"Motostarz","supplierPn":"RLYG2F","foxPn":"300-0183","suggest":"","counts":{"W42":8,"W43":8,"W44":8},"qty":8,"asOf":"W44","min":null},{"id":"I049","rack":"C","shelf":4,"desc":"Display Electronics cover","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":29,"W43":21,"W44":22},"qty":22,"asOf":"W44","min":null},{"id":"I050","rack":"C","shelf":5,"desc":"Not used solar Back Plate Right","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":37,"W43":37,"W44":37},"qty":37,"asOf":"W44","min":null},{"id":"I051","rack":"C","shelf":5,"desc":"Not used solar Back PlaTe left","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":28,"W43":28,"W44":28},"qty":28,"asOf":"W44","min":null},{"id":"I052","rack":"D","shelf":1,"desc":"Aluminum Solid Spacer, 1.275","supplier":"Dyna Engineering LTD.","supplierPn":"S-38AL1.275","foxPn":"401-0150","suggest":"","counts":{"W42":341,"W43":335,"W44":328},"qty":328,"asOf":"W44","min":null},{"id":"I053","rack":"D","shelf":1,"desc":"1\" x 3\" Bolt","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":25,"W43":25,"W44":25},"qty":25,"asOf":"W44","min":null},{"id":"I054","rack":"D","shelf":1,"desc":"3\" Nut","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":25,"W43":25,"W44":25},"qty":25,"asOf":"W44","min":null},{"id":"I055","rack":"D","shelf":1,"desc":"3\" washer","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":100,"W43":100,"W44":100},"qty":100,"asOf":"W44","min":null},{"id":"I056","rack":"D","shelf":2,"desc":"Led Driver","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":10,"W43":10,"W44":10},"qty":10,"asOf":"W44","min":null},{"id":"I057","rack":"D","shelf":2,"desc":"Led Driver med","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":7,"W43":7,"W44":7},"qty":7,"asOf":"W44","min":null},{"id":"I058","rack":"D","shelf":2,"desc":"Led Driver small","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":5,"W43":5,"W44":5},"qty":5,"asOf":"W44","min":null},{"id":"I059","rack":"D","shelf":2,"desc":"Led Driver LDD-500HW","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":9,"W43":9,"W44":9},"qty":9,"asOf":"W44","min":null},{"id":"I060","rack":"D","shelf":2,"desc":"Led Driver LDH-25-700W","supplier":"","supplierPn":"","foxPn":"","suggest":"401-0154","counts":{"W42":8,"W43":8,"W44":8},"qty":8,"asOf":"W44","min":null},{"id":"I061","rack":"D","shelf":2,"desc":"Led Dimmer","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I062","rack":"D","shelf":3,"desc":"yellow Beacon Housing","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":11,"W43":11,"W44":11},"qty":11,"asOf":"W44","min":null},{"id":"I063","rack":"D","shelf":3,"desc":"Black Beacon Housing","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":5,"W43":5,"W44":5},"qty":5,"asOf":"W44","min":null},{"id":"I064","rack":"D","shelf":4,"desc":"yellow Beacon Hood","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":12,"W43":12,"W44":12},"qty":12,"asOf":"W44","min":null},{"id":"I065","rack":"D","shelf":4,"desc":"Black Beacon Hood","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":3,"W43":3,"W44":3},"qty":3,"asOf":"W44","min":null},{"id":"I066","rack":"D","shelf":4,"desc":"Led flood light","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":3,"W43":3,"W44":3},"qty":3,"asOf":"W44","min":null},{"id":"I067","rack":"D","shelf":4,"desc":"Pelco Rubber seal yellow","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":14,"W43":14,"W44":14},"qty":14,"asOf":"W44","min":null},{"id":"I068","rack":"D","shelf":4,"desc":"Pelco Rubber seal Black","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":6,"W43":6,"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I069","rack":"D","shelf":5,"desc":"12\" Red Traffic light","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I070","rack":"D","shelf":5,"desc":"8\" yellow Traffic light","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I071","rack":"D","shelf":5,"desc":"8\" Red Traffic light","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I072","rack":"D","shelf":5,"desc":"8\" Amber","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I073","rack":"E","shelf":2,"desc":"60 cm STOP Sign Tracking","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":96,"W43":152,"W44":152},"qty":152,"asOf":"W44","min":null},{"id":"I074","rack":"E","shelf":2,"desc":"6 1/2\" Sign Tracking","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":2,"W43":2,"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I075","rack":"E","shelf":2,"desc":"14\" Sign Tracking","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":6,"W43":6,"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I076","rack":"E","shelf":2,"desc":"19\" Sign Tracking","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":1,"W43":1,"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I077","rack":"E","shelf":2,"desc":"22\" Sign Tracking","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":7,"W43":7,"W44":7},"qty":7,"asOf":"W44","min":null},{"id":"I078","rack":"E","shelf":2,"desc":"28\" Sign Tracking","supplier":"Fox","supplierPn":"","foxPn":"","suggest":"","counts":{"W42":18,"W43":22,"W44":22},"qty":22,"asOf":"W44","min":null},{"id":"I079","rack":"F","shelf":2,"desc":"18Ahr AGM Battery","supplier":"Canadian Energy","supplierPn":"D12180D","foxPn":"403-0101","suggest":"","counts":{"W42":43,"W43":35,"W44":23},"qty":23,"asOf":"W44","min":null},{"id":"I080","rack":"F","shelf":3,"desc":"24Ahr AGM Battery","supplier":"Canadian Energy","supplierPn":"D12240D","foxPn":"403-0103","suggest":"","counts":{"W42":8,"W43":6,"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I081","rack":"F","shelf":3,"desc":"100Ahr AGM Battery","supplier":"Canadian Energy","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":10},"qty":10,"asOf":"W44","min":null},{"id":"I082","rack":"G","shelf":1,"desc":"Instapack","supplier":"Uline","supplierPn":"S-11818B","foxPn":"401-0122","suggest":"","counts":{"W44":174},"qty":174,"asOf":"W44","min":null},{"id":"I083","rack":"G","shelf":1,"desc":"8 x 4 x 8\" Battery Box","supplier":"Uline","supplierPn":"S-23950","foxPn":"403-0104","suggest":"","counts":{"W44":45},"qty":45,"asOf":"W44","min":null},{"id":"I084","rack":"G","shelf":"1/2","desc":"36 x 24 x 6\" Sign Box","supplier":"Uline","supplierPn":"S-4811","foxPn":"401-0134","suggest":"","counts":{"W42":0,"W43":0,"W44":80},"qty":80,"asOf":"W44","min":null},{"id":"I085","rack":"G","shelf":1,"desc":"10 x 10 x 14\" Sign Box","supplier":"Uline","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":28},"qty":28,"asOf":"W44","min":null},{"id":"I086","rack":"G","shelf":"1/3","desc":"24 x 4 x 4\" Lightbar Box","supplier":"Uline","supplierPn":"S-4472","foxPn":"401-0123","suggest":"","counts":{"W44":75},"qty":75,"asOf":"W44","min":null},{"id":"I087","rack":"G","shelf":1,"desc":"28 x 24 x 20\" Shipping Box","supplier":"Uline","supplierPn":"S-16785","foxPn":"","suggest":"","counts":{"W44":55},"qty":55,"asOf":"W44","min":null},{"id":"I088","rack":"G","shelf":"3","desc":"2 1/2\" square to 2 3/8 round yellow","supplier":"FormTech","supplierPn":"","foxPn":"","suggest":"302-0103","counts":{"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I089","rack":"G","shelf":"3","desc":"2 1/2\" square to 2 3/8 round black","supplier":"FormTech","supplierPn":"","foxPn":"","suggest":"302-0103","counts":{"W44":1},"qty":1,"asOf":"W44","min":null},{"id":"I090","rack":"G","shelf":"3","desc":"4\" x 4\" wood post mount","supplier":"FormTech","supplierPn":"","foxPn":"","suggest":"302-0116","counts":{"W44":9},"qty":9,"asOf":"W44","min":null},{"id":"I091","rack":"G","shelf":"3","desc":"6\" x 6\" wood post mount","supplier":"FormTech","supplierPn":"","foxPn":"","suggest":"302-0115","counts":{"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I092","rack":"G","shelf":"3","desc":"2 3/8\" to 2 1/4\" post adapter","supplier":"FormTech","supplierPn":"","foxPn":"","suggest":"302-0120","counts":{"W44":2},"qty":2,"asOf":"W44","min":null},{"id":"I093","rack":"-","shelf":"-","desc":"3 way Receptacle","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"400-0112","counts":{"W44":24},"qty":24,"asOf":"W44","min":null},{"id":"I094","rack":"-","shelf":"-","desc":"4 way Receptacle","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"300-0168","counts":{"W44":27},"qty":27,"asOf":"W44","min":null},{"id":"I095","rack":"-","shelf":"-","desc":"2 way Male","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":200},"qty":200,"asOf":"W44","min":null},{"id":"I096","rack":"-","shelf":"-","desc":"3 way Male","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I097","rack":"-","shelf":"-","desc":"2 way Recep","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":76},"qty":76,"asOf":"W44","min":null},{"id":"I098","rack":"-","shelf":"-","desc":"4 way Male","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":125},"qty":125,"asOf":"W44","min":null},{"id":"I099","rack":"-","shelf":"-","desc":"PG9 Gland","supplier":"","supplierPn":"","foxPn":"","suggest":"300-0186","counts":{"W44":65},"qty":65,"asOf":"W44","min":null},{"id":"I100","rack":"-","shelf":"-","desc":"Cable Tie Mount","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":314},"qty":314,"asOf":"W44","min":null},{"id":"I101","rack":"-","shelf":"-","desc":"2 way Male Lock","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":124},"qty":124,"asOf":"W44","min":null},{"id":"I102","rack":"-","shelf":"-","desc":"2 way Recept Lock","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":370},"qty":370,"asOf":"W44","min":null},{"id":"I103","rack":"-","shelf":"-","desc":"3 way Male Lock","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":149},"qty":149,"asOf":"W44","min":null},{"id":"I104","rack":"-","shelf":"-","desc":"3 way Recep Lock","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":436},"qty":436,"asOf":"W44","min":null},{"id":"I105","rack":"-","shelf":"-","desc":"4 way Male Lock","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":59},"qty":59,"asOf":"W44","min":null},{"id":"I106","rack":"-","shelf":"-","desc":"4 way Recep Lock","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":40},"qty":40,"asOf":"W44","min":null},{"id":"I107","rack":"-","shelf":"-","desc":"Hole Plug","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":224},"qty":224,"asOf":"W44","min":null},{"id":"I108","rack":"-","shelf":"-","desc":"Threaded Insert","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":147},"qty":147,"asOf":"W44","min":null},{"id":"I109","rack":"-","shelf":"-","desc":"MLX Recep","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":48},"qty":48,"asOf":"W44","min":null},{"id":"I110","rack":"-","shelf":"-","desc":"MLX Socket","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"300-0114","counts":{"W44":140},"qty":140,"asOf":"W44","min":null},{"id":"I111","rack":"-","shelf":"-","desc":"MLX Plug","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"300-0115","counts":{"W44":58},"qty":58,"asOf":"W44","min":null},{"id":"I112","rack":"-","shelf":"-","desc":"MLX Pin","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"300-0116","counts":{"W44":100},"qty":100,"asOf":"W44","min":null},{"id":"I113","rack":"-","shelf":"-","desc":"1\" Nylon Standoff","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":186},"qty":186,"asOf":"W44","min":null},{"id":"I114","rack":"-","shelf":"-","desc":"Socket Terminal","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":557},"qty":557,"asOf":"W44","min":null},{"id":"I115","rack":"-","shelf":"-","desc":"Pin Terminal","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":521},"qty":521,"asOf":"W44","min":null},{"id":"I116","rack":"-","shelf":"-","desc":"Digits Power Con","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":567},"qty":567,"asOf":"W44","min":null},{"id":"I117","rack":"-","shelf":"-","desc":"Digits Power Pin","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"401-0131","counts":{"W44":240},"qty":240,"asOf":"W44","min":null},{"id":"I118","rack":"-","shelf":"-","desc":"6-32 x 1/4\" Nylon Screw","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"400-0117","counts":{"W44":530},"qty":530,"asOf":"W44","min":null},{"id":"I119","rack":"-","shelf":"-","desc":"Terminal Block Plug","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":51},"qty":51,"asOf":"W44","min":null},{"id":"I120","rack":"-","shelf":"-","desc":"Antenna Whip","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I121","rack":"-","shelf":"-","desc":"Antenna","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":0},"qty":0,"asOf":"W44","min":null},{"id":"I122","rack":"-","shelf":"-","desc":"SD Card","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":16},"qty":16,"asOf":"W44","min":null},{"id":"I123","rack":"-","shelf":"-","desc":"Bluetooth Module","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":6},"qty":6,"asOf":"W44","min":null},{"id":"I124","rack":"-","shelf":"-","desc":"Strap Fuse","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":4},"qty":4,"asOf":"W44","min":null},{"id":"I125","rack":"-","shelf":"-","desc":"JST-4 Connector","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":99},"qty":99,"asOf":"W44","min":null},{"id":"I126","rack":"-","shelf":"-","desc":"2 Pin Terminal Connector","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":140},"qty":140,"asOf":"W44","min":null},{"id":"I127","rack":"-","shelf":"-","desc":"Optocoupler","supplier":"","supplierPn":"","foxPn":"","suggest":"401-0116","counts":{"W44":193},"qty":193,"asOf":"W44","min":null},{"id":"I128","rack":"","shelf":"","desc":"2 conductor wire","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":220},"qty":220,"asOf":"W44","min":null},{"id":"I129","rack":"","shelf":"","desc":"4 conductor wire","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":250},"qty":250,"asOf":"W44","min":null},{"id":"I130","rack":"","shelf":"","desc":"18 AWG wire red","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":853},"qty":853,"asOf":"W44","min":null},{"id":"I131","rack":"","shelf":"","desc":"18 AWG wire black","supplier":"Digikey","supplierPn":"","foxPn":"","suggest":"","counts":{"W44":853},"qty":853,"asOf":"W44","min":null},{"id":"I132","rack":"","shelf":"","desc":"3/8 x 1  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0130","counts":{"W45":140},"qty":140,"asOf":"W45","min":null},{"id":"I133","rack":"","shelf":"","desc":"3/8 x 2  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0110","counts":{"W45":173},"qty":173,"asOf":"W45","min":null},{"id":"I134","rack":"","shelf":"","desc":"3/8 x 2 1/2  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0121","counts":{"W45":102},"qty":102,"asOf":"W45","min":null},{"id":"I135","rack":"","shelf":"","desc":"3/8 x 3  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0110","counts":{"W45":39},"qty":39,"asOf":"W45","min":null},{"id":"I136","rack":"","shelf":"","desc":"3/8 x 3 1/2  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0121","counts":{"W45":38},"qty":38,"asOf":"W45","min":null},{"id":"I137","rack":"","shelf":"","desc":"3/8 x 4  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":82},"qty":82,"asOf":"W45","min":null},{"id":"I138","rack":"","shelf":"","desc":"3/8 x 4 1/2  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0121","counts":{"W45":41},"qty":41,"asOf":"W45","min":null},{"id":"I139","rack":"","shelf":"","desc":"1/2  Set Screw","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":615},"qty":615,"asOf":"W45","min":null},{"id":"I140","rack":"","shelf":"","desc":"3/8 Flat washer","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0109","counts":{"W45":328},"qty":328,"asOf":"W45","min":null},{"id":"I141","rack":"","shelf":"","desc":"3/8 Nylon washer","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0109","counts":{"W45":195},"qty":195,"asOf":"W45","min":null},{"id":"I142","rack":"","shelf":"","desc":"3/8 lock nut","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0111","counts":{"W45":313},"qty":313,"asOf":"W45","min":null},{"id":"I143","rack":"","shelf":"","desc":"3/8 nut","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":177},"qty":177,"asOf":"W45","min":null},{"id":"I144","rack":"","shelf":"","desc":"3/8 x 2  Lag Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0110","counts":{"W45":175},"qty":175,"asOf":"W45","min":null},{"id":"I145","rack":"","shelf":"","desc":"3/8 x 3  Lag Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":1},"qty":1,"asOf":"W45","min":null},{"id":"I146","rack":"","shelf":"","desc":"3/8 x 4  Lag Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":22},"qty":22,"asOf":"W45","min":null},{"id":"I147","rack":"","shelf":"","desc":"USB Software","supplier":"Amazon","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":38},"qty":38,"asOf":"W45","min":null},{"id":"I148","rack":"","shelf":"","desc":"5/16 x 1/2 Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":201},"qty":201,"asOf":"W45","min":null},{"id":"I149","rack":"","shelf":"","desc":"5/16 x 3/4  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"300-0159","counts":{"W45":73},"qty":73,"asOf":"W45","min":null},{"id":"I150","rack":"","shelf":"","desc":"5/16 x 1  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"300-0104","counts":{"W45":132},"qty":132,"asOf":"W45","min":null},{"id":"I151","rack":"","shelf":"","desc":"5/16 x 2  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0123","counts":{"W45":177},"qty":177,"asOf":"W45","min":null},{"id":"I152","rack":"","shelf":"","desc":"5/16 x 3  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":47},"qty":47,"asOf":"W45","min":null},{"id":"I153","rack":"","shelf":"","desc":"5/16 x 3 1/2 Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":80},"qty":80,"asOf":"W45","min":null},{"id":"I154","rack":"","shelf":"","desc":"5/16 x 4  Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0124","counts":{"W45":22},"qty":22,"asOf":"W45","min":null},{"id":"I155","rack":"","shelf":"","desc":"5/16 x 4 1/2 Bolt","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":50},"qty":50,"asOf":"W45","min":null},{"id":"I156","rack":"","shelf":"","desc":"5/16 Flat washer","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"300-0105","counts":{"W45":270},"qty":270,"asOf":"W45","min":null},{"id":"I157","rack":"","shelf":"","desc":"5/16 Nylon washer","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"302-0125","counts":{"W45":280},"qty":280,"asOf":"W45","min":null},{"id":"I158","rack":"","shelf":"","desc":"5/16 Locknut","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":240},"qty":240,"asOf":"W45","min":null},{"id":"I159","rack":"","shelf":"","desc":"5/16 Nut","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":18},"qty":18,"asOf":"W45","min":null},{"id":"I160","rack":"","shelf":"","desc":"Pop Rivet","supplier":"","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":313},"qty":313,"asOf":"W45","min":null},{"id":"I161","rack":"","shelf":"","desc":"1/4 x 1 Self Tap","supplier":"The Bolt Guys","supplierPn":"","foxPn":"","suggest":"","counts":{"W45":78},"qty":78,"asOf":"W45","min":null}];
+  var M = null, tab = 'today', filt = { q: '', rack: '', flag: '' }, chk = { code: '100-2111', qty: 2, buildId: '' };
+
+  /* ---------- tiny helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return 'W' + Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function toast(msg) { var n = $('mgSavedNote'); if (n) n.textContent = msg; }
+
+  /* ---------- storage ---------- */
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) {}
+    if (!raw && window.dtxProwlStore && window.dtxProwlStore[KEY]) raw = window.dtxProwlStore[KEY];
+    try { M = raw ? JSON.parse(raw) : null; } catch (e) { M = null; }
+    if (!M || !Array.isArray(M.items)) M = { v: 1, items: JSON.parse(JSON.stringify(SEED)), pos: [], seededAt: today() };
+    if (!Array.isArray(M.pos)) M.pos = [];
+    if (!M.settings) M.settings = {};
+  }
+  function save() {
+    var raw = JSON.stringify(M);
+    try { localStorage.setItem(KEY, raw); } catch (e) {}
+    window.dtxProwlStore = window.dtxProwlStore || {};
+    window.dtxProwlStore[KEY] = raw;
+    if (typeof window.dtxTriggerCloudPush === 'function') window.dtxTriggerCloudPush();
+    toast('Saved ' + new Date().toLocaleTimeString());
+  }
+
+  /* ---------- catalog (Hoist) access ---------- */
+  var _bomCat = null;
+  function bomCatalog() {   // parts known from the master BOMs, used when Hoist has not loaded them
+    if (_bomCat) return _bomCat;
+    var seen = {}, out = [], B = window.MASTER_BOMS_V2026 || {};
+    Object.keys(B).forEach(function (k) { (B[k] || []).forEach(function (l) { if (l.pn && !seen[l.pn]) { seen[l.pn] = 1; out.push({ pn: l.pn, name: l.name || '', supplier: l.supplier || '', supplierPn: l.supplierPn || '' }); } }); });
+    return (_bomCat = out);
+  }
+  function ownCatalog() { try { return (typeof partsCatalog !== 'undefined' && Array.isArray(partsCatalog)) ? partsCatalog : []; } catch (e) { return []; } }
+  function catalog() {
+    var own = ownCatalog(), have = {}; own.forEach(function (p) { have[p.pn] = 1; });
+    var extra = bomCatalog().filter(function (p) { return !have[p.pn]; });
+    return extra.length ? own.concat(extra) : own;
+  }
+  function catBySupplierPn(spn) {
+    var k = norm(spn); if (!k) return null;
+    var c = catalog();
+    for (var i = 0; i < c.length; i++) if (norm(c[i].supplierPn) === k) return c[i];
+    return null;
+  }
+  function pnd(x) { return String(x == null ? '' : x).replace(/\D/g, ''); }
+  function catByPn(pn) { var c = catalog(), k = pnd(pn); for (var i = 0; i < c.length; i++) if (pnd(c[i].pn) === k) return c[i]; return null; }
+  function foxOf(it) {   // manual link first, then the live link through the supplier P/N
+    if (it.foxPn) return { pn: pnd(it.foxPn).length === 7 ? pnd(it.foxPn) : it.foxPn, how: 'linked' };
+    var c = catBySupplierPn(it.supplierPn);
+    return c ? { pn: pnd(c.pn).length === 7 ? pnd(c.pn) : c.pn, how: 'auto' } : { pn: '', how: '' };
+  }
+  function flagsOf(it) {
+    var f = [], q = num(it.qty);
+    if (!foxOf(it).pn) f.push('nofox');
+    if (q <= 0) f.push('out'); else if (it.min != null && it.min !== '' && q <= num(it.min)) f.push('low');
+    var w = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); });
+    if (q > 0 && w.length >= 4) {
+      var last = w.slice(-4).map(function (k) { return it.counts[k]; });
+      if (last.every(function (v) { return v === last[0]; })) f.push('still');
+    }
+    return f;
+  }
+  var FLAG_LABEL = { out: 'OUT', low: 'LOW', nofox: 'No Fox P/N', still: 'No movement' };
+  var FLAG_CLS = { out: 'bg-rose-100 text-rose-800', low: 'bg-amber-100 text-amber-800', nofox: 'bg-violet-100 text-violet-800', still: 'bg-slate-200 text-slate-700' };
+  function chip(f) { return '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ' + FLAG_CLS[f] + '">' + FLAG_LABEL[f] + '</span>'; }
+
+  function baseBom(code) {   // exact master BOM, else the closest one of the same product
+    var B = window.MASTER_BOMS_V2026 || {};
+    var base = String(code).slice(0, 8);
+    if (B[base]) return { key: base, exact: true, lines: B[base] };
+    var best = null, bs = -1;
+    Object.keys(B).forEach(function (k) {
+      if (k.slice(0, 3) !== base.slice(0, 3)) return;
+      var sc = 0; for (var i = 4; i < 8; i++) if (k[i] === base[i]) sc++;
+      if (sc > bs) { bs = sc; best = k; }
+    });
+    return best ? { key: best, exact: false, lines: B[best] } : null;
+  }
+  function buildToCode(b) {
+    var t = String(b.type || '').toLowerCase();
+    if (/full\s*matrix/.test(t)) return '101-2122';
+    if (/rs-?12/.test(t)) return '101-1122';
+    if (/pro/.test(t) && /rrfb/.test(t)) return '100-4111';
+    if (/rrfb/.test(t)) return '100-2111';
+    if (/beacon/.test(t)) return '102-1111';
+    if (/sign/.test(t)) return '103-1311';
+    if (/pathway|street/.test(t)) return '104-1111';
+    return '';
+  }
+  function activeBuilds() {
+    try {
+      var raw = localStorage.getItem('prowl_builds_v1') || (window.dtxProwlStore && window.dtxProwlStore['prowl_builds_v1']) || '[]';
+      return (JSON.parse(raw) || []).filter(function (b) { return b && !b.archived && String(b.buildStatus || '') !== 'Complete'; });
+    } catch (e) { return []; }
+  }
+
+  /* ---------- stock tab ---------- */
+  function stats() {
+    var s = { n: M.items.length, out: 0, low: 0, nofox: 0, still: 0 };
+    M.items.forEach(function (it) { flagsOf(it).forEach(function (f) { s[f]++; }); });
+    return s;
+  }
+  function viewStock() {
+    var s = stats(), wk = isoWeek(new Date());
+    var racks = {}; M.items.forEach(function (it) { if (it.rack) racks[it.rack] = 1; });
+    var card = function (k, label, cls) {
+      return '<button type="button" data-mgflag="' + k + '" class="text-left rounded-xl border p-3 ' + cls + (filt.flag === k ? ' ring-2 ring-slate-700' : '') + '"><div class="text-2xl font-extrabold">' + s[k] + '</div><div class="text-[11px] font-semibold">' + label + '</div></button>';
+    };
+    var rows = M.items.filter(function (it) {
+      var fl = flagsOf(it);
+      if (filt.flag && fl.indexOf(filt.flag) < 0) return false;
+      if (filt.rack && String(it.rack) !== filt.rack) return false;
+      if (filt.q) {
+        var q = filt.q.toLowerCase(), fx = foxOf(it).pn;
+        if ((it.desc + ' ' + it.supplier + ' ' + it.supplierPn + ' ' + fx).toLowerCase().indexOf(q) < 0) return false;
+      }
+      return true;
+    }).map(function (it) {
+      var fx = foxOf(it), fl = flagsOf(it);
+      var hist = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); }).map(function (k) { return k + ': ' + it.counts[k]; }).join('  ');
+      var foxCell = fx.pn
+        ? '<button type="button" data-mglink="' + it.id + '" class="font-mono font-bold text-cyan-700 hover:underline">' + h(fx.pn) + '</button>' + (fx.how === 'auto' ? '<div class="text-[9px] text-slate-400">via supplier P/N</div>' : '')
+        : '<button type="button" data-mglink="' + it.id + '" class="px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-bold">Link / register</button>' + (it.suggest ? '<div class="text-[9px] text-slate-400">suggest ' + h(it.suggest) + '</div>' : '');
+      return '<tr class="hover:bg-slate-50" data-id="' + it.id + '">' +
+        '<td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">' + h(it.rack) + (it.shelf !== '' ? '-' + h(it.shelf) : '') + '</td>' +
+        '<td class="py-2 px-3 whitespace-nowrap">' + foxCell + '</td>' +
+        '<td class="py-2 px-3 text-slate-900 font-medium">' + h(it.desc) + '</td>' +
+        '<td class="py-2 px-3 text-slate-600">' + h(it.supplier) + (it.supplierPn ? '<div class="font-mono text-[10px] text-slate-500">' + h(it.supplierPn) + '</div>' : '') + '</td>' +
+        '<td class="py-2 px-3"><input type="number" min="0" step="1" data-mgqty="' + it.id + '" value="' + h(it.qty == null ? '' : it.qty) + '" title="' + h(hist) + '" class="w-20 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
+        '<td class="py-2 px-3"><input type="number" min="0" step="1" data-mgmin="' + it.id + '" value="' + h(it.min == null ? '' : it.min) + '" placeholder="-" class="w-16 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
+        '<td class="py-2 px-3 space-x-1">' + (fl.length ? fl.map(chip).join(' ') : '<span class="text-emerald-700 font-bold text-[10px]">OK</span>') + '</td>' +
+        '<td class="py-2 px-3 text-slate-400 text-[10px] whitespace-nowrap">' + (it.asOf ? h(it.asOf) : '') + '</td></tr>';
+    }).join('');
+    return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">' +
+      '<div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">' +
+        '<div class="rounded-xl border p-3 bg-slate-50 text-slate-800 border-slate-200"><div class="text-2xl font-extrabold">' + s.n + '</div><div class="text-[11px] font-semibold">Stock lines</div></div>' +
+        card('out', 'Out of stock', 'bg-rose-50 text-rose-900 border-rose-200') + card('low', 'Below minimum', 'bg-amber-50 text-amber-900 border-amber-200') +
+        card('nofox', 'Need a Fox P/N', 'bg-violet-50 text-violet-900 border-violet-200') + card('still', 'No movement (4 wks)', 'bg-slate-100 text-slate-800 border-slate-300') +
+      '</div>' +
+      '<div class="flex flex-wrap items-center gap-2 mb-3">' +
+        '<input id="mgSearch" type="text" value="' + h(filt.q) + '" placeholder="Search Fox P/N, description, supplier, supplier P/N..." class="flex-1 min-w-[220px] text-xs px-3 py-2 border border-slate-300 rounded-xl">' +
+        '<select id="mgRack" class="text-xs px-2 py-2 border border-slate-300 rounded-xl"><option value="">All racks</option>' + Object.keys(racks).sort().map(function (r) { return '<option value="' + h(r) + '"' + (filt.rack === r ? ' selected' : '') + '>Rack ' + h(r) + '</option>'; }).join('') + '</select>' +
+        (filt.flag ? '<button type="button" data-mgflag="" class="text-xs px-2 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold">Clear filter ✕</button>' : '') +
+        '<button type="button" id="mgAddItem" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl">+ Add stock line</button>' +
+        '<button type="button" id="mgAutoPo" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl">Draft purchase requests for OUT / LOW</button>' +
+      '</div>' +
+      '<p class="text-[11px] text-slate-500 mb-2">Counts you type are saved under this week (<b>' + wk + '</b>) so the weekly history is kept. Hover a count to see past weeks. Set a minimum to get LOW alerts.</p>' +
+      '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr>' +
+        '<th class="py-2 px-3">Loc</th><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Description</th><th class="py-2 px-3">Supplier / Supplier P/N</th><th class="py-2 px-3">On hand</th><th class="py-2 px-3">Min</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Counted</th></tr></thead>' +
+        '<tbody class="divide-y divide-slate-100">' + (rows || '<tr><td colspan="8" class="py-6 text-center text-slate-400">No stock lines match.</td></tr>') + '</tbody></table></div></div>';
+  }
+
+  /* ---------- purchase requests ---------- */
+  var PO_FLOW = ['Draft', 'Requested', 'Ordered', 'Received'];
+  var PO_CLS = { Draft: 'bg-slate-200 text-slate-800', Requested: 'bg-amber-100 text-amber-800', Ordered: 'bg-sky-100 text-sky-800', Received: 'bg-emerald-100 text-emerald-800' };
+  function nextReqId() {
+    var mx = 0; M.pos.forEach(function (p) { var n = parseInt(String(p.id).replace(/\D/g, ''), 10); if (n > mx) mx = n; });
+    return 'REQ-' + ('0000' + (mx + 1)).slice(-4);
+  }
+  function itemById(id) { for (var i = 0; i < M.items.length; i++) if (M.items[i].id === id) return M.items[i]; return null; }
+  function whoAmI() { try { return (window.dtxCurrentUser && window.dtxCurrentUser.username) || ''; } catch (e) { return ''; } }
+  function addLinesToPo(supplier, lines, buildRef) {
+    var po = null;
+    M.pos.forEach(function (p) { if (p.status === 'Draft' && String(p.supplier).toLowerCase() === String(supplier).toLowerCase()) po = po || p; });
+    if (!po) { po = { id: nextReqId(), supplier: supplier || '', status: 'Draft', requester: whoAmI(), created: today(), buildRef: buildRef || '', sfPo: '', notes: '', lines: [] }; M.pos.push(po); }
+    lines.forEach(function (l) {
+      var ex = null; po.lines.forEach(function (x) { if (x.fox === l.fox && x.supplierPn === l.supplierPn && x.desc === l.desc) ex = x; });
+      if (ex) ex.qty = Math.max(num(ex.qty), num(l.qty)); else po.lines.push({ itemId: l.itemId || '', fox: l.fox || '', desc: l.desc, supplierPn: l.supplierPn || '', qty: l.qty, received: 0 });
+    });
+    return po;
+  }
+  function draftFromAlerts() {
+    var groups = {}, n = 0;
+    M.items.forEach(function (it) {
+      var fl = flagsOf(it); if (fl.indexOf('out') < 0 && fl.indexOf('low') < 0) return;
+      if (it.min == null || it.min === '') return;   // only parts with a minimum have a defined reorder level
+      var want = Math.max(1, num(it.min) * 2 - num(it.qty));
+      var s = it.supplier || '(no supplier)'; groups[s] = groups[s] || [];
+      groups[s].push({ itemId: it.id, fox: foxOf(it).pn, desc: it.desc, supplierPn: it.supplierPn, qty: want }); n++;
+    });
+    Object.keys(groups).forEach(function (s) { addLinesToPo(s, groups[s], ''); });
+    save();
+    return n;
+  }
+  function viewPo() {
+    var rows = M.pos.slice().reverse().map(function (p) {
+      var next = PO_FLOW[PO_FLOW.indexOf(p.status) + 1];
+      return '<div class="border border-slate-200 rounded-xl p-4 bg-white" data-po="' + p.id + '">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><span class="font-mono font-bold text-slate-900">' + h(p.id) + '</span> <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ' + PO_CLS[p.status] + '">' + p.status + '</span>' +
+          '<span class="ml-2 text-xs text-slate-600">' + h(p.supplier || '(supplier?)') + '</span></div>' +
+          '<div class="text-[11px] text-slate-500">' + h(p.created) + (p.requester ? ' by ' + h(p.requester) : '') + (p.buildRef ? ' - for ' + h(p.buildRef) : '') + '</div></div>' +
+        '<table class="w-full text-xs text-slate-700 mb-2"><thead class="text-[10px] uppercase text-slate-500"><tr><th class="text-left py-1">Fox P/N</th><th class="text-left">Description</th><th class="text-left">Supplier P/N</th><th class="text-right">Qty</th><th class="text-right">Received</th></tr></thead><tbody>' +
+          p.lines.map(function (l, i) {
+            var rec = (p.status === 'Ordered') ? '<input type="number" min="0" data-mgrec="' + p.id + ':' + i + '" value="' + h(l.received || 0) + '" class="w-16 text-xs px-1 py-0.5 border border-slate-300 rounded text-right">' : h(l.received || 0);
+            return '<tr class="border-t border-slate-100"><td class="py-1 font-mono text-cyan-700 font-bold">' + h(l.fox || '-') + '</td><td>' + h(l.desc) + '</td><td class="font-mono text-slate-500">' + h(l.supplierPn) + '</td><td class="text-right">' +
+              (p.status === 'Draft' ? '<input type="number" min="1" data-mglineqty="' + p.id + ':' + i + '" value="' + h(l.qty) + '" class="w-16 text-xs px-1 py-0.5 border border-slate-300 rounded text-right">' : h(l.qty)) + '</td><td class="text-right">' + rec + '</td></tr>';
+          }).join('') + '</tbody></table>' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          (p.status === 'Requested' || p.status === 'Ordered' ? '<label class="text-[11px] text-slate-500">Expected <input type="date" data-mgeta="' + p.id + '" value="' + h(p.eta || '') + '" class="text-xs px-2 py-1 border border-slate-300 rounded-lg"></label>' : '') + (p.status !== 'Draft' ? '<input data-mgsf="' + p.id + '" value="' + h(p.sfPo) + '" placeholder="PO number (Salesforce)" class="text-xs px-2 py-1 border border-slate-300 rounded-lg w-44">' : '') +
+          (next ? '<button type="button" data-mgadv="' + p.id + '" class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-lg">' + (p.status === 'Draft' ? 'Send request' : (p.status === 'Requested' ? 'Mark ordered' : 'Receive into stock')) + ' →</button>' : '') +
+          '<button type="button" data-mgcopy="' + p.id + '" class="px-3 py-1 bg-slate-100 text-slate-800 text-xs font-bold rounded-lg">Copy request text</button>' +
+          (p.status === 'Draft' ? '<button type="button" data-mgaddline="' + p.id + '" class="px-3 py-1 bg-cyan-600 text-white text-xs font-bold rounded-lg">+ Add line</button><button type="button" data-mgdel="' + p.id + '" class="px-3 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-lg">Delete</button>' : '') +
+        '</div></div>';
+    }).join('');
+    return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-bold text-slate-900">Purchase requests</h3>' +
+      '<div class="flex gap-2"><button type="button" id="mgNewPo" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl">+ New request</button></div></div>' +
+      '<p class="text-[11px] text-slate-500 mb-3">Draft, Requested, Ordered, Received. Receiving adds the quantities to stock. Type the Salesforce PO number once it exists (until Salesforce is retired).</p>' +
+      '<div class="space-y-3">' + (rows || '<div class="text-xs text-slate-400 py-6 text-center">No purchase requests yet. Use "Draft purchase requests for OUT / LOW" on the Stock tab, or the Build check.</div>') + '</div></div>';
+  }
+
+  /* ---------- modals ---------- */
+  function modal(html) {
+    var ex = $('mgModal'); if (ex) ex.remove();
+    var el = document.createElement('div');
+    el.id = 'mgModal'; el.className = 'fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-900/70';
+    el.innerHTML = '<div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 text-slate-800">' + html + '</div>';
+    el.addEventListener('mousedown', function (e) { if (e.target === el) el.remove(); });
+    document.body.appendChild(el);
+    return el;
+  }
+  function closeModal() { var e = $('mgModal'); if (e) e.remove(); }
+  function nextFoxPn(prefix) {
+    var mx = 0; catalog().forEach(function (p) { var x = pnd(p.pn); if (x.length === 7 && x.slice(0, 3) === prefix) mx = Math.max(mx, Number(x.slice(3))); });
+    return prefix + '-' + ('0000' + (mx + 1)).slice(-4);
+  }
+  function linkModal(id) {
+    var it = itemById(id); if (!it) return;
+    var el = modal('<div class="flex items-start justify-between mb-2"><div><h3 class="font-bold text-slate-900">Link to a Fox P/N</h3><p class="text-xs text-slate-500">' + h(it.desc) + (it.supplierPn ? ' - ' + h(it.supplier) + ' ' + h(it.supplierPn) : '') + '</p></div><button type="button" data-x class="text-slate-400 text-lg">✕</button></div>' +
+      '<input id="mgLinkQ" value="' + h(it.supplierPn || it.desc) + '" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl mb-2" placeholder="Search the part master...">' +
+      '<div id="mgLinkRes" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 mb-3"></div>' +
+      '<div class="rounded-xl border border-violet-200 bg-violet-50 p-3"><div class="text-xs font-bold text-violet-900 mb-1">Not in the part master? Register a new Fox P/N</div>' +
+      '<p class="text-[11px] text-violet-900 mb-2">Same part from a different supplier needs its own Fox P/N (SOP-PLM-001). Digits only.</p>' +
+      '<div class="grid grid-cols-3 gap-2 mb-2"><div><label class="text-[10px] font-bold text-violet-900">Prefix</label><select id="mgNewPre" class="w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg"><option>300</option><option>301</option><option>302</option><option>400</option><option>401</option><option>402</option><option>403</option><option>500</option><option>501</option><option>502</option><option selected>600</option><option>601</option><option>700</option><option>900</option></select></div>' +
+      '<div class="col-span-2"><label class="text-[10px] font-bold text-violet-900">New Fox P/N</label><input id="mgNewPn" readonly class="w-full text-xs font-mono px-2 py-1.5 border border-slate-300 rounded-lg bg-white"></div></div>' +
+      '<div class="grid grid-cols-2 gap-2 mb-2"><input id="mgNewName" value="' + h(it.desc) + '" class="text-xs px-2 py-1.5 border border-slate-300 rounded-lg" placeholder="Name"><input id="mgNewSup" value="' + h(it.supplier) + '" class="text-xs px-2 py-1.5 border border-slate-300 rounded-lg" placeholder="Supplier"><input id="mgNewSpn" value="' + h(it.supplierPn) + '" class="text-xs px-2 py-1.5 border border-slate-300 rounded-lg" placeholder="Supplier P/N"><select id="mgNewCtry" class="text-xs px-2 py-1.5 border border-slate-300 rounded-lg"><option>CA</option><option>US</option><option>INTL</option></select></div>' +
+      '<button type="button" id="mgRegister" class="px-3 py-1.5 bg-violet-700 text-white text-xs font-bold rounded-lg">Register and link</button> <span id="mgRegMsg" class="text-[11px] text-rose-700 font-semibold"></span></div>');
+    var resEl = el.querySelector('#mgLinkRes'), qEl = el.querySelector('#mgLinkQ');
+    function draw() {
+      var q = qEl.value.trim().toLowerCase(), out = [];
+      if (it.suggest) { var sp = catByPn(it.suggest); if (sp) out.push({ p: sp, sug: true }); }
+      catalog().forEach(function (p) {
+        if (out.length > 40) return;
+        if (out.some(function (o) { return o.p.pn === p.pn; })) return;
+        if (!q || (p.pn + ' ' + p.name + ' ' + p.supplier + ' ' + p.supplierPn).toLowerCase().indexOf(q) >= 0) out.push({ p: p });
+      });
+      resEl.innerHTML = out.map(function (o) { return '<button type="button" data-pick="' + h(o.p.pn) + '" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-xs"><span class="font-mono font-bold text-cyan-700">' + h(o.p.pn) + '</span> ' + h(o.p.name) + (o.sug ? ' <span class="text-violet-700 font-bold">suggested</span>' : '') + '<div class="text-[10px] text-slate-500">' + h(o.p.supplier) + ' ' + h(o.p.supplierPn) + '</div></button>'; }).join('') || '<div class="p-3 text-xs text-slate-400">Nothing found.</div>';
+    }
+    function setNext() { el.querySelector('#mgNewPn').value = nextFoxPn(el.querySelector('#mgNewPre').value); }
+    draw(); setNext();
+    qEl.addEventListener('input', draw);
+    el.querySelector('#mgNewPre').addEventListener('change', setNext);
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-pick],[data-x],#mgRegister'); if (!t) return;
+      if (t.hasAttribute('data-x')) { closeModal(); return; }
+      if (t.hasAttribute('data-pick')) { it.foxPn = t.getAttribute('data-pick'); save(); closeModal(); render(); return; }
+      var pn = el.querySelector('#mgNewPn').value, name = el.querySelector('#mgNewName').value.trim(), sup = el.querySelector('#mgNewSup').value.trim(), spn = el.querySelector('#mgNewSpn').value.trim(), msg = el.querySelector('#mgRegMsg');
+      if (!name || !sup) { msg.textContent = 'Name and supplier are required.'; return; }
+      var dup = null; catalog().forEach(function (p) { if (spn && norm(p.supplierPn) === norm(spn) && norm(p.supplier) === norm(sup)) dup = p; });
+      if (dup) { it.foxPn = dup.pn; save(); closeModal(); render(); return; }
+      var part = { pn: pn, name: name, cat: pn.slice(0, 3), type: 'Buy Part', makeBuy: 'Buy', supplier: sup, supplierPn: spn, country: el.querySelector('#mgNewCtry').value, altSupplier: 'None', altPn: '-', altParts: [], mat: '', desc: name, iconType: 'pcb' };
+      try { ownCatalog().push(part); if (typeof saveState === 'function') saveState(); if (typeof renderPartsCatalog === 'function') renderPartsCatalog(); } catch (err) { msg.textContent = 'Could not register: ' + err.message; return; }
+      it.foxPn = pn; save(); closeModal(); render();
+    });
+  }
+  function addItemModal() {
+    var el = modal('<div class="flex items-start justify-between mb-3"><h3 class="font-bold text-slate-900">Add a stock line</h3><button type="button" data-x class="text-slate-400 text-lg">✕</button></div>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+      '<input id="mgIDesc" class="col-span-2 text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Description">' +
+      '<input id="mgISup" list="mgSupList" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Supplier"><input id="mgISpn" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Supplier P/N">' +
+      '<input id="mgIRack" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Rack (A, B...)"><input id="mgIShelf" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Shelf">' +
+      '<input id="mgIQty" type="number" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="On hand"><input id="mgIMin" type="number" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Minimum">' +
+      '</div><datalist id="mgSupList">' + supplierNames().map(function (s) { return '<option value="' + h(s) + '">'; }).join('') + '</datalist>' +
+      '<div class="mt-3"><button type="button" id="mgISave" class="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded-lg">Add</button></div>');
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) { closeModal(); return; }
+      if (!e.target.closest('#mgISave')) return;
+      var d = el.querySelector('#mgIDesc').value.trim(); if (!d) return;
+      var mx = 0; M.items.forEach(function (x) { mx = Math.max(mx, parseInt(String(x.id).replace(/\D/g, ''), 10) || 0); });
+      var q = el.querySelector('#mgIQty').value, wk = isoWeek(new Date()), counts = {};
+      if (q !== '') counts[wk] = num(q);
+      var mn = el.querySelector('#mgIMin').value;
+      M.items.push({ id: 'I' + ('000' + (mx + 1)).slice(-3), rack: el.querySelector('#mgIRack').value.trim().toUpperCase(), shelf: el.querySelector('#mgIShelf').value.trim(), desc: d, supplier: el.querySelector('#mgISup').value.trim(), supplierPn: el.querySelector('#mgISpn').value.trim(), foxPn: '', suggest: '', counts: counts, qty: q === '' ? 0 : num(q), asOf: q === '' ? '' : wk, min: mn === '' ? null : num(mn) });
+      save(); closeModal(); render();
+    });
+  }
+  function supplierNames() { var s = {}; M.items.forEach(function (it) { if (it.supplier) s[it.supplier] = 1; }); M.pos.forEach(function (p) { if (p.supplier) s[p.supplier] = 1; }); return Object.keys(s).sort(); }
+  function newPoModal(poId) {
+    var po = poId ? M.pos.filter(function (p) { return p.id === poId; })[0] : null;
+    var el = modal('<div class="flex items-start justify-between mb-3"><h3 class="font-bold text-slate-900">' + (po ? 'Add a line to ' + h(po.id) : 'New purchase request') + '</h3><button type="button" data-x class="text-slate-400 text-lg">✕</button></div>' +
+      (po ? '' : '<div class="grid grid-cols-2 gap-2 mb-2"><input id="mgPSup" list="mgSupList2" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Supplier"><input id="mgPBuild" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="For build (EI-xxxx), optional"></div><datalist id="mgSupList2">' + supplierNames().map(function (s) { return '<option value="' + h(s) + '">'; }).join('') + '</datalist>') +
+      '<input id="mgPQ" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg mb-2" placeholder="Find a stock line (description, Fox P/N, supplier P/N)...">' +
+      '<div id="mgPRes" class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 mb-2"></div>' +
+      '<div class="flex items-center gap-2"><input id="mgPQty" type="number" min="1" value="1" class="w-20 text-xs px-2 py-1.5 border border-slate-300 rounded-lg"><button type="button" id="mgPAdd" class="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded-lg">Add to request</button><span id="mgPMsg" class="text-[11px] text-slate-500"></span></div>');
+    var pick = null, resEl = el.querySelector('#mgPRes'), qEl = el.querySelector('#mgPQ');
+    function draw() {
+      var q = qEl.value.trim().toLowerCase();
+      var list = M.items.filter(function (it) { return !q || (it.desc + ' ' + it.supplier + ' ' + it.supplierPn + ' ' + foxOf(it).pn).toLowerCase().indexOf(q) >= 0; }).slice(0, 40);
+      resEl.innerHTML = list.map(function (it) { return '<button type="button" data-it="' + it.id + '" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-xs' + (pick === it.id ? ' bg-cyan-50' : '') + '"><span class="font-mono font-bold text-cyan-700">' + h(foxOf(it).pn || '-') + '</span> ' + h(it.desc) + '<div class="text-[10px] text-slate-500">' + h(it.supplier) + ' ' + h(it.supplierPn) + ' - on hand ' + h(it.qty) + '</div></button>'; }).join('') || '<div class="p-3 text-xs text-slate-400">Nothing found.</div>';
+    }
+    draw(); qEl.addEventListener('input', draw);
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) { closeModal(); return; }
+      var b = e.target.closest('[data-it]'); if (b) { pick = b.getAttribute('data-it'); draw(); return; }
+      if (!e.target.closest('#mgPAdd')) return;
+      var it = itemById(pick), msg = el.querySelector('#mgPMsg');
+      if (!it) { msg.textContent = 'Pick a stock line first.'; return; }
+      var qty = Math.max(1, num(el.querySelector('#mgPQty').value));
+      var line = { itemId: it.id, fox: foxOf(it).pn, desc: it.desc, supplierPn: it.supplierPn, qty: qty };
+      if (po) { po.lines.push({ itemId: line.itemId, fox: line.fox, desc: line.desc, supplierPn: line.supplierPn, qty: qty, received: 0 }); }
+      else {
+        var sup = el.querySelector('#mgPSup').value.trim() || it.supplier;
+        var np = addLinesToPo(sup, [line], el.querySelector('#mgPBuild').value.trim());
+        if (np && !np.buildRef && el.querySelector('#mgPBuild').value.trim()) np.buildRef = el.querySelector('#mgPBuild').value.trim();
+      }
+      save(); closeModal(); tab = 'po'; render();
+    });
+  }
+  function poText(p) {
+    return 'Purchase request ' + p.id + (p.sfPo ? ' (PO ' + p.sfPo + ')' : '') + '\nSupplier: ' + p.supplier + '\nRequested by: ' + (p.requester || '') + (p.buildRef ? '\nFor build: ' + p.buildRef : '') + '\n\n' +
+      p.lines.map(function (l) { return l.qty + ' x ' + (l.supplierPn ? l.supplierPn + ' - ' : '') + l.desc + (l.fox ? ' [Fox ' + l.fox + ']' : ''); }).join('\n');
+  }
+
+  /* ---------- render + events ---------- */
+  var DC = function () { return window.DTXCODES; };
+  function mode() { try { return localStorage.getItem('dtx_mg_mode') === 'manager' ? 'manager' : 'tech'; } catch (e) { return 'tech'; } }
+  function setMode(m) { try { localStorage.setItem('dtx_mg_mode', m); } catch (e) {} }
+  function tabsFor() { return mode() === 'manager' ? [['today', '✅ Today'], ['stock', '📦 Stock'], ['code', '🔢 Product code'], ['check', '🧮 Build check'], ['po', '🧾 Purchase requests']] : [['today', '✅ Today']]; }
+  function modeBar() {
+    var m = mode(), el = $('mgModeBar'); if (!el) return;
+    el.innerHTML = m === 'manager'
+      ? '<button type="button" id="mgToTech" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200">Switch to shop view</button> <button type="button" id="mgSetPin" class="px-2 py-1.5 text-[11px] font-semibold text-slate-500 underline">' + (M.settings && M.settings.pin ? 'Change PIN' : 'Set PIN') + '</button>'
+      : '<button type="button" id="mgToMgr" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Manager view</button>';
+  }
+
+  /* ----- weekly counting ----- */
+  function weekNo(w) { return num(String(w || '').slice(1)); }
+  function daysAgo(iso) { if (!iso) return 999; return Math.floor((new Date(today()) - new Date(iso)) / 86400000); }
+  function itemAge(it) { if (it.countedOn) return daysAgo(it.countedOn); if (!it.asOf) return 999; return Math.max(0, (weekNo(isoWeek(new Date())) - weekNo(it.asOf))) * 7; }
+  function rackName(r) { return (r === '-' || r === '') ? 'Other area (no rack)' : 'Rack ' + r; }
+  function racks() { var r = {}; M.items.forEach(function (it) { if (it.rack) r[it.rack] = 1; }); return Object.keys(r).sort(); }
+  function rackItems(r) { return M.items.filter(function (it) { return String(it.rack) === String(r); }); }
+  function todayRack() { var rs = racks(); if (!rs.length) return ''; var wd = new Date().getDay(); var i = (wd === 0 || wd === 6) ? 0 : wd - 1; return rs[i % rs.length]; }
+  function rackDone(r) { var its = rackItems(r); return its.length && its.every(function (it) { return it.countedOn === today(); }); }
+  function rackStale(r) { return rackItems(r).some(function (it) { return itemAge(it) >= 14; }); }
+  function guard(it, val) {   // typo guard: tell the person before saving a suspicious number
+    var prev = num(it.qty), v = num(val);
+    if (val === '' || isNaN(v)) return true;
+    if (v < 0 || v !== Math.floor(v)) return window.confirm(it.desc + ': ' + val + ' is not a whole number. Save it anyway?');
+    if (prev > 0 && v >= prev * 5 && v - prev >= 20) return window.confirm(it.desc + ': last count was ' + prev + ' and you typed ' + v + '. Is ' + v + ' right?');
+    if (prev >= 10 && v === 0) return window.confirm(it.desc + ': last count was ' + prev + ' and you typed 0. Is the shelf really empty?');
+    if (v > 100000) return window.confirm(it.desc + ': ' + v + ' looks too big. Is that right?');
+    return true;
+  }
+  function saveCount(rack, root) {
+    var inputs = root.querySelectorAll('[data-mgcnt]'), done = 0, wk = isoWeek(new Date());
+    for (var i = 0; i < inputs.length; i++) {
+      var v = inputs[i].value.trim(); if (v === '') continue;
+      var it = itemById(inputs[i].getAttribute('data-mgcnt')); if (!it) continue;
+      if (!guard(it, v)) { inputs[i].focus(); return; }
+    }
+    for (var j = 0; j < inputs.length; j++) {
+      var val = inputs[j].value.trim(); if (val === '') continue;
+      var item = itemById(inputs[j].getAttribute('data-mgcnt')); if (!item) continue;
+      item.qty = num(val); item.counts = item.counts || {}; item.counts[wk] = item.qty; item.asOf = wk; item.countedOn = today(); done++;
+    }
+    autoDraft(); save(); render();
+    toast(done + ' item(s) counted' + (done < inputs.length ? '. ' + (inputs.length - done) + ' left blank: count them when you find them.' : '. Rack finished.'));
+  }
+
+  /* ----- automatic reordering and follow-up ----- */
+  function openPoIds() { var ids = {}; M.pos.forEach(function (p) { if (p.status !== 'Received') p.lines.forEach(function (l) { if (l.itemId) ids[l.itemId] = p.id; }); }); return ids; }
+  function autoDraft() {
+    var open = openPoIds(), groups = {}, n = 0;
+    M.items.forEach(function (it) {
+      var fl = flagsOf(it); if (fl.indexOf('out') < 0 && fl.indexOf('low') < 0) return;
+      if (it.min == null || it.min === '' || open[it.id]) return;
+      var s = it.supplier || '(no supplier)'; groups[s] = groups[s] || [];
+      groups[s].push({ itemId: it.id, fox: foxOf(it).pn, desc: it.desc, supplierPn: it.supplierPn, qty: Math.max(1, num(it.min) * 2 - num(it.qty)) }); n++;
+    });
+    Object.keys(groups).forEach(function (s) { addLinesToPo(s, groups[s], 'Auto: below minimum'); });
+    if (n) save();
+    return n;
+  }
+  function receivePo(poId, all) {
+    var p = M.pos.filter(function (x) { return x.id === poId; })[0]; if (!p) return;
+    var wk = isoWeek(new Date()), full = true;
+    p.lines.forEach(function (l, i) {
+      var inp = document.querySelector('[data-mgrcv="' + poId + ':' + i + '"]');
+      var got = all ? num(l.qty) : (inp && inp.value.trim() !== '' ? num(inp.value) : num(l.received));
+      var add = got - num(l.credited || 0), it = itemById(l.itemId);
+      if (add > 0 && it) { it.qty = num(it.qty) + add; it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; }
+      l.credited = got; l.received = got; if (got < num(l.qty)) full = false;
+    });
+    if (full) { p.status = 'Received'; p.receivedOn = today(); }
+    save(); render();
+  }
+  function followUps() {
+    var out = [], t = today();
+    M.pos.forEach(function (p) {
+      if (p.status === 'Draft') out.push({ lvl: 'mgr', po: p.id, text: 'Request ' + p.id + ' (' + p.supplier + ', ' + p.lines.length + ' line' + (p.lines.length > 1 ? 's' : '') + ') is ready to send.' });
+      if (p.status === 'Requested' && daysAgo(p.requestedOn) >= 2) out.push({ lvl: 'mgr', po: p.id, text: p.id + ' (' + p.supplier + ') was requested ' + daysAgo(p.requestedOn) + ' days ago and is not ordered yet.' });
+      if (p.status === 'Ordered' && p.eta && p.eta < t) out.push({ lvl: 'mgr', po: p.id, text: p.id + ' (' + p.supplier + ') was due ' + p.eta + '. Call the supplier.' });
+      if (p.status === 'Ordered' && !p.eta) out.push({ lvl: 'mgr', po: p.id, text: p.id + ' (' + p.supplier + ') has no expected delivery date. Add one.' });
+    });
+    return out;
+  }
+  function viewToday() {
+    var m = mode(), wk = isoWeek(new Date()), cards = [], st = stats();
+    var card = function (cls, title, body) { return '<div class="rounded-2xl border p-5 ' + cls + '"><div class="text-base font-extrabold mb-2">' + title + '</div>' + body + '</div>'; };
+    // 1. deliveries waiting
+    M.pos.filter(function (p) { return p.status === 'Ordered'; }).forEach(function (p) {
+      cards.push(card('bg-sky-50 border-sky-300 text-slate-900', '📦 Delivery expected: ' + h(p.supplier) + ' (' + h(p.id) + ')',
+        '<p class="text-sm mb-2">If it arrived, check the box contents against this list. Type how many came for each line, then press Save. If everything is here, press the green button.</p>' +
+        '<table class="w-full text-sm mb-3"><thead class="text-[11px] uppercase text-slate-500"><tr><th class="text-left py-1">Part</th><th class="text-right">Ordered</th><th class="text-right">Arrived</th></tr></thead><tbody>' +
+        p.lines.map(function (l, i) { return '<tr class="border-t border-sky-100"><td class="py-1.5">' + h(l.desc) + (l.supplierPn ? '<div class="text-[11px] text-slate-500 font-mono">' + h(l.supplierPn) + '</div>' : '') + '</td><td class="text-right">' + h(l.qty) + '</td><td class="text-right"><input type="number" min="0" data-mgrcv="' + p.id + ':' + i + '" value="' + h(l.received || '') + '" class="w-20 text-sm px-2 py-1.5 border border-slate-300 rounded-lg text-right"></td></tr>'; }).join('') +
+        '</tbody></table><div class="flex flex-wrap gap-2"><button type="button" data-mgrall="' + p.id + '" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl">Everything arrived</button><button type="button" data-mgrsave="' + p.id + '" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl">Save what arrived</button></div>'));
+    });
+    // 2. counting
+    var rs = racks(), tr = todayRack(), list = [];
+    if (tr) list.push(tr);
+    rs.forEach(function (r) { if (r !== tr && rackStale(r) && !rackDone(r) && list.length < 3) list.push(r); });
+    var countDone = 0;
+    list.forEach(function (r) {
+      if (rackDone(r)) { countDone++; return; }
+      var its = rackItems(r), late = r !== tr;
+      cards.push(card(late ? 'bg-amber-50 border-amber-300 text-slate-900' : 'bg-white border-slate-300 text-slate-900', (late ? '⏰ Overdue count: ' : '📋 Count today: ') + h(rackName(r)),
+        '<p class="text-sm mb-2">Go to ' + h(rackName(r)) + '. For each line, count what is on the shelf and type the number. Type <b>0</b> if there are none. If you cannot find an item, leave it blank and press Save.</p>' +
+        '<div data-mgcard="' + h(r) + '"><table class="w-full text-sm mb-3"><thead class="text-[11px] uppercase text-slate-500"><tr><th class="text-left py-1">Shelf</th><th class="text-left">Item</th><th class="text-right">Last count</th><th class="text-right">Count now</th></tr></thead><tbody>' +
+        its.map(function (it) { return '<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-slate-500 whitespace-nowrap">' + h(it.rack) + (it.shelf !== '' ? '-' + h(it.shelf) : '') + '</td><td class="py-1.5">' + h(it.desc) + (it.supplierPn ? '<div class="text-[11px] text-slate-500 font-mono">' + h(it.supplierPn) + '</div>' : '') + '</td><td class="text-right text-slate-500">' + h(it.qty) + (it.countedOn ? '' : ' <span class="text-[10px]">(' + h(it.asOf || '?') + ')</span>') + '</td><td class="text-right"><input type="number" inputmode="numeric" min="0" step="1" data-mgcnt="' + it.id + '" class="w-20 text-sm px-2 py-1.5 border border-slate-300 rounded-lg text-right"></td></tr>'; }).join('') +
+        '</tbody></table><button type="button" data-mgsavecnt="' + h(r) + '" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl">Save count for ' + h(rackName(r)) + '</button></div>'));
+    });
+    // 3. shortages the shop should know about
+    var low = M.items.filter(function (it) { var f = flagsOf(it); return f.indexOf('out') >= 0 || f.indexOf('low') >= 0; });
+    if (low.length) cards.push(card('bg-rose-50 border-rose-300 text-slate-900', '⚠️ Running out (' + low.length + ')',
+      '<p class="text-sm mb-2">No action needed. The manager is notified and the order is prepared automatically.</p><ul class="text-sm list-disc ml-5">' + low.slice(0, 12).map(function (it) { return '<li>' + h(it.desc) + ' <span class="text-slate-500">(' + h(it.rack) + '-' + h(it.shelf) + ', ' + h(it.qty) + ' left)</span></li>'; }).join('') + (low.length > 12 ? '<li>and ' + (low.length - 12) + ' more</li>' : '') + '</ul>'));
+    // 4. manager-only tasks
+    if (m === 'manager') {
+      var fu = followUps();
+      if (fu.length) cards.push(card('bg-violet-50 border-violet-300 text-slate-900', '🧾 Orders to follow up (' + fu.length + ')', '<ul class="text-sm list-disc ml-5 mb-3">' + fu.map(function (f) { return '<li>' + h(f.text) + '</li>'; }).join('') + '</ul><button type="button" data-mgtab="po" class="px-4 py-2 bg-violet-700 text-white text-sm font-bold rounded-xl">Open purchase requests</button>'));
+      if (st.nofox) cards.push(card('bg-white border-slate-300 text-slate-900', '🔗 ' + st.nofox + ' stock lines need a Fox part number', '<p class="text-sm mb-2">Until they are linked, the Build check cannot see them.</p><button type="button" data-mgtab="stock" data-mgflagjump="nofox" class="px-4 py-2 bg-slate-900 text-white text-sm font-bold rounded-xl">Link parts</button>'));
+      var nomin = M.items.filter(function (it) { return it.min == null || it.min === ''; }).length;
+      if (nomin) cards.push(card('bg-white border-slate-300 text-slate-900', '📉 ' + nomin + ' lines have no minimum', '<p class="text-sm">Automatic reordering only works for lines with a minimum. Set minimums on the Stock tab, starting with the parts you cannot run out of.</p>'));
+    }
+    var allDone = !cards.length;
+    var head = '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4"><div class="text-xs font-bold uppercase text-slate-500">' + new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }) + ' (week ' + wk.slice(1) + ')</div><div class="text-2xl font-extrabold text-slate-900">' + (allDone ? 'Nothing left to do today ✅' : 'Your tasks for today') + '</div>' + (countDone ? '<div class="text-sm text-emerald-700 font-semibold mt-1">✔ Count finished for ' + countDone + ' rack' + (countDone > 1 ? 's' : '') + '</div>' : '') + '</div>';
+    return head + '<div class="space-y-4">' + cards.join('') + '</div>';
+  }
+
+  /* ----- product code and build check (manager) ----- */
+  var codeSel = { p: '100', vals: {} };
+  function defVals(p) { var sp = DC().SPEC[p], v = {}; sp.fields.forEach(function (f, i) { var k = 0; while (k < f.vals.length && f.vals[k] === null) k++; v[i] = f.from + k; }); return v; }
+  function curCode() { var sp = DC().SPEC[codeSel.p]; var vals = sp.fields.map(function (f, i) { return codeSel.vals[i] !== undefined ? codeSel.vals[i] : defVals(codeSel.p)[i]; }); return DC().encode(codeSel.p, vals); }
+  function viewCode() {
+    var C = DC(), sp = C.SPEC[codeSel.p], dv = defVals(codeSel.p), enc = curCode(), dec = C.parse(enc.scan);
+    var lbl = function (t) { return '<label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">' + t + '</label>'; };
+    var fields = sp.fields.map(function (f, i) {
+      var cur = codeSel.vals[i] !== undefined ? codeSel.vals[i] : dv[i];
+      return '<div>' + lbl((i + 1) + '. ' + h(f.name)) + '<select data-mgf="' + i + '" class="w-full text-xs px-2 py-2 border border-slate-300 rounded-xl">' + f.vals.map(function (t, k) { return t === null ? '' : '<option value="' + (f.from + k) + '"' + (String(cur) === String(f.from + k) ? ' selected' : '') + '>' + (f.from + k) + ' = ' + h(t) + '</option>'; }).join('') + '</select></div>';
+    }).join('');
+    return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"><div class="grid lg:grid-cols-2 gap-6"><div>' +
+      '<h3 class="text-sm font-bold text-slate-900 mb-1">Build a final product code</h3><p class="text-[11px] text-slate-500 mb-3">Digits only, one meaning per position, last digit is a check digit. The print form is for quotes and labels; the scan form is for barcodes and typing.</p>' +
+      '<div class="grid grid-cols-2 gap-3"><div class="col-span-2">' + lbl('Product') + '<select id="mgP" class="w-full text-xs px-2 py-2 border border-slate-300 rounded-xl">' + Object.keys(C.SPEC).map(function (k) { return '<option value="' + k + '"' + (codeSel.p === k ? ' selected' : '') + '>' + C.SPEC[k].letters + ' (' + k + ') = ' + h(C.SPEC[k].name) + '</option>'; }).join('') + '</select></div>' + fields + '</div></div>' +
+      '<div><div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center"><div class="text-[10px] font-bold uppercase text-slate-500">Print form</div><div class="text-2xl font-extrabold font-mono text-slate-900" id="mgCodeOut">' + h(enc.print) + '</div>' +
+      '<div class="text-[10px] font-bold uppercase text-slate-500 mt-2">Scan form</div><div class="text-xl font-bold font-mono text-slate-700">' + h(enc.scan) + '</div>' +
+      '<div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" id="mgCopyP" class="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg">Copy print form</button><button type="button" id="mgCopyS" class="px-3 py-1.5 bg-slate-700 text-white text-xs font-bold rounded-lg">Copy scan form</button><button type="button" id="mgCheckCode" class="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded-lg">Check stock for this code</button></div></div>' +
+      '<h3 class="text-sm font-bold text-slate-900 mt-4 mb-1">Decode a code</h3><input id="mgDecIn" type="text" value="' + h(enc.print) + '" class="w-full text-xs font-mono px-3 py-2 border border-slate-300 rounded-xl" placeholder="RRFB-2111-00-1-031-1 or 10021110010311">' +
+      '<div id="mgDecOut" class="mt-2 text-xs text-slate-700">' + decodeHtml(dec) + '</div></div></div></div>';
+  }
+  function decodeHtml(d) {
+    if (!d || !d.ok) return '<span class="text-rose-700 font-semibold">' + h(d && d.error ? d.error : 'Not a valid code.') + '</span>';
+    return '<div class="font-bold text-slate-900 mb-1">' + h(d.product) + '  <span class="font-mono text-slate-500">' + h(d.print) + '</span></div><table class="text-xs">' + d.parts.map(function (r) { return '<tr><td class="pr-3 py-0.5 text-slate-500">' + h(r.name) + '</td><td class="font-semibold text-slate-800">' + h(r.digit) + ' = ' + h(r.label) + '</td></tr>'; }).join('') + '</table>';
+  }
+  function onHandByFox() { var m = {}; M.items.forEach(function (it) { var f = DC().partNorm(foxOf(it).pn); if (f) m[f] = (m[f] || 0) + num(it.qty); }); return m; }
+  function trackedFox() { var m = {}; M.items.forEach(function (it) { var f = DC().partNorm(foxOf(it).pn); if (f) m[f] = it; }); return m; }
+  function jobCode(id) { try { if (typeof jobs !== 'undefined' && Array.isArray(jobs)) { var j = jobs.filter(function (x) { return x.id === id; })[0]; return j && j.productCode ? j.productCode : ''; } } catch (e) {} return ''; }
+  function checkLines() {   // lines for the entered code, with the rule that produced each one
+    var C = DC(), p = C.parse(chk.code);
+    if (p.ok) { var b = C.bomForCode(p, chk.qty); return b && b.ok ? { kind: 'new', parsed: p, bom: b } : { kind: 'err', msg: (b && b.error) || 'No master BOM for this product.' }; }
+    var lb = baseBom(chk.code);
+    if (lb) return { kind: 'legacy', bom: { key: lb.key, exact: lb.exact, lines: lb.lines.map(function (l) { return { pn: l.pn, name: l.name, supplier: l.supplier, supplierPn: l.supplierPn, qty: num(l.qty), total: num(l.qty) * Math.max(1, num(chk.qty)) }; }), notes: [] } };
+    return { kind: 'err', msg: p.error || 'Unknown code.' };
+  }
+  function viewCheck() {
+    var C = DC(), builds = activeBuilds(), cl = checkLines(), have = onHandByFox(), tr = trackedFox();
+    var lines = [], short = 0, untracked = 0, undef = 0;
+    if (cl.bom) {
+      var agg = {};
+      cl.bom.lines.forEach(function (l) { var k = l.undef ? 'U:' + l.name : (C.partNorm(l.pn) || l.pn); if (!agg[k]) agg[k] = { pn: l.pn, key: k, name: l.name, supplier: l.supplier, supplierPn: l.supplierPn, per: 0, undef: l.undef, rule: l.rule }; agg[k].per += num(l.qty); });
+      lines = Object.keys(agg).map(function (k) {
+        var a = agg[k], need = a.per * Math.max(1, num(chk.qty)), key = C.partNorm(a.pn), got = have[key] || 0, tracked = !!tr[key];
+        a.need = need; a.have = got; a.tracked = tracked; a.short = tracked ? Math.max(0, need - got) : 0;
+        if (a.undef) undef++; else if (!tracked) untracked++; else if (a.short > 0) short++;
+        return a;
+      }).sort(function (x, y) { return (y.undef ? 1 : 0) - (x.undef ? 1 : 0) || (y.short > 0) - (x.short > 0) || (x.tracked ? 1 : 0) - (y.tracked ? 1 : 0); });
+    }
+    var body = lines.map(function (a) {
+      var st = a.undef ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">PART NOT DEFINED</span>' : (!a.tracked ? '<span class="text-[10px] font-bold text-slate-400">not in stock list</span>' : (a.short > 0 ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">SHORT ' + a.short + '</span>' : '<span class="text-emerald-700 text-[10px] font-bold">OK</span>'));
+      return '<tr><td class="py-1.5 px-3 font-mono font-bold text-cyan-700">' + h(C.partNorm(a.pn) || a.pn || '-') + '</td><td class="py-1.5 px-3">' + h(a.name) + (a.rule ? '<div class="text-[10px] text-slate-400">' + h(a.rule) + '</div>' : '') + '</td><td class="py-1.5 px-3 text-slate-600">' + h(a.supplier) + '<div class="font-mono text-[10px] text-slate-500">' + h(a.supplierPn) + '</div></td><td class="py-1.5 px-3 text-right">' + a.need + '</td><td class="py-1.5 px-3 text-right">' + (a.tracked ? a.have : '-') + '</td><td class="py-1.5 px-3">' + st + '</td></tr>';
+    }).join('');
+    var head = cl.kind === 'new' ? '<div class="mb-3 text-xs text-slate-600">Code <b class="font-mono">' + h(cl.parsed.print) + '</b> (' + h(cl.parsed.product) + '), master BOM <b class="font-mono">' + h(cl.bom.key) + '</b> plus option rules. ' + lines.length + ' parts: <b>' + short + '</b> short, <b>' + undef + '</b> not defined, <b>' + untracked + '</b> not in your stock list.</div>'
+      : cl.kind === 'legacy' ? '<div class="mb-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">Old-style code. ' + (cl.bom.exact ? 'Using master BOM <b class="font-mono">' + h(cl.bom.key) + '</b>.' : 'Using the closest BOM, <b class="font-mono">' + h(cl.bom.key) + '</b>: option parts may differ.') + ' Enter a new product code for an exact list.</div>'
+      : '<div class="mb-3 text-xs text-rose-700 font-semibold">' + h(cl.msg) + '</div>';
+    return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"><div class="flex flex-wrap items-end gap-3 mb-3">' +
+      '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">From an active build</label><select id="mgChkBuild" class="text-xs px-2 py-2 border border-slate-300 rounded-xl min-w-[220px]"><option value="">- pick a build -</option>' + builds.map(function (b) { return '<option value="' + h(b.id) + '"' + (chk.buildId === String(b.id) ? ' selected' : '') + '>' + h((b.buildCode || b.id) + ' - ' + (b.customer || '') + ' (' + (b.type || '') + ' x' + (b.qty || 1) + ')') + (jobCode(b.id) ? ' [code]' : '') + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Product code</label><input id="mgChkCode" value="' + h(chk.code) + '" class="w-56 text-xs font-mono px-3 py-2 border border-slate-300 rounded-xl"></div>' +
+      '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Units</label><input id="mgChkQty" type="number" min="1" value="' + h(chk.qty) + '" class="w-20 text-xs px-3 py-2 border border-slate-300 rounded-xl"></div>' +
+      (short ? '<button type="button" id="mgShortPo" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl">Add ' + short + ' shortage' + (short > 1 ? 's' : '') + ' to purchase requests</button>' : '') + '</div>' + head +
+      '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Part</th><th class="py-2 px-3">Supplier / P/N</th><th class="py-2 px-3 text-right">Needed</th><th class="py-2 px-3 text-right">On hand</th><th class="py-2 px-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">' + body + '</tbody></table></div></div>';
+  }
+
+  function render() {
+    var body = $('mgBody'); if (!body) return;
+    var m = mode(), tabs = tabsFor();
+    if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'today';
+    if (tab === 'today') autoDraft();
+    var keep = document.activeElement && document.activeElement.id === 'mgSearch';
+    body.innerHTML = tab === 'today' ? viewToday() : tab === 'stock' ? viewStock() : tab === 'code' ? viewCode() : tab === 'check' ? viewCheck() : viewPo();
+    var bar = $('mgTabs');
+    if (bar) bar.innerHTML = tabs.length > 1 ? tabs.map(function (t) { var on = t[0] === tab; return '<button type="button" data-mgtab="' + t[0] + '" class="mg-tab px-3 py-1.5 text-xs rounded-lg ' + (on ? 'font-bold bg-slate-900 text-white' : 'font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + t[1] + '</button>'; }).join('') : '';
+    modeBar();
+    if (keep) { var s = $('mgSearch'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
+  }
+  function applyQty(id, val, isMin) {
+    var it = itemById(id); if (!it) return;
+    if (isMin) { it.min = val === '' ? null : num(val); }
+    else if (val !== '') {
+      if (!guard(it, val)) return;
+      var wk = isoWeek(new Date()); it.qty = num(val); it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; it.countedOn = today();
+    }
+    autoDraft(); save();
+  }
+  function wire() {
+    var body = $('mgBody'), tabs = $('mgTabs'), bar = $('mgModeBar');
+    function go(t) { tab = t; render(); }
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-mgtab]'); if (b) go(b.getAttribute('data-mgtab')); });
+    bar.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'mgToMgr') {
+        var pin = M.settings && M.settings.pin;
+        if (pin) { var x = window.prompt('Manager PIN'); if (x === null) return; if (String(x) !== String(pin)) { window.alert('Wrong PIN.'); return; } }
+        setMode('manager'); render();
+      } else if (t.id === 'mgToTech') { setMode('tech'); tab = 'today'; render(); }
+      else if (t.id === 'mgSetPin') { var np = window.prompt('New manager PIN (leave empty to remove). This keeps the shop view simple; it is not a security lock.'); if (np === null) return; M.settings = M.settings || {}; M.settings.pin = np.trim(); save(); render(); }
+    });
+    body.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      var id;
+      if (t.hasAttribute('data-mgtab')) { if (t.hasAttribute('data-mgflagjump')) filt.flag = t.getAttribute('data-mgflagjump'); go(t.getAttribute('data-mgtab')); }
+      else if (t.hasAttribute('data-mgsavecnt')) saveCount(t.getAttribute('data-mgsavecnt'), t.closest('[data-mgcard]'));
+      else if (t.hasAttribute('data-mgrall')) receivePo(t.getAttribute('data-mgrall'), true);
+      else if (t.hasAttribute('data-mgrsave')) receivePo(t.getAttribute('data-mgrsave'), false);
+      else if (t.hasAttribute('data-mgflag')) { var f = t.getAttribute('data-mgflag'); filt.flag = (filt.flag === f) ? '' : f; render(); }
+      else if (t.hasAttribute('data-mglink')) linkModal(t.getAttribute('data-mglink'));
+      else if (t.id === 'mgAddItem') addItemModal();
+      else if (t.id === 'mgAutoPo') { var n = autoDraft(); tab = 'po'; render(); toast(n ? n + ' line(s) drafted' : 'Nothing new to draft: set a minimum on the parts you want watched.'); }
+      else if (t.id === 'mgNewPo') newPoModal();
+      else if (t.id === 'mgCopyP') { try { navigator.clipboard.writeText(curCode().print); toast('Print form copied'); } catch (err) {} }
+      else if (t.id === 'mgCopyS') { try { navigator.clipboard.writeText(curCode().scan); toast('Scan form copied'); } catch (err) {} }
+      else if (t.id === 'mgCheckCode') { chk.code = curCode().scan; chk.buildId = ''; go('check'); }
+      else if (t.id === 'mgShortPo') {
+        var cl = checkLines(), have = onHandByFox(), tr = trackedFox(), groups = {}, nn = 0, C = DC();
+        if (cl.bom) {
+          var agg = {}; cl.bom.lines.forEach(function (l) { if (l.undef) return; var k = C.partNorm(l.pn); if (!k) return; agg[k] = agg[k] || { l: l, per: 0 }; agg[k].per += num(l.qty); });
+          Object.keys(agg).forEach(function (k) {
+            var a = agg[k], it = tr[k]; if (!it) return;
+            var need = a.per * Math.max(1, num(chk.qty)), sh = need - (have[k] || 0); if (sh <= 0) return;
+            var s = it.supplier || a.l.supplier || '(no supplier)'; groups[s] = groups[s] || [];
+            groups[s].push({ itemId: it.id, fox: k, desc: it.desc, supplierPn: it.supplierPn || a.l.supplierPn, qty: Math.ceil(sh) }); nn++;
+          });
+          var ref = chk.buildId ? (function () { var b = activeBuilds().filter(function (x) { return String(x.id) === chk.buildId; })[0]; return b ? (b.buildCode || b.id) : ''; })() : '';
+          Object.keys(groups).forEach(function (s) { var p = addLinesToPo(s, groups[s], ref); if (ref && !p.buildRef) p.buildRef = ref; });
+          save(); tab = 'po'; render(); toast(nn + ' shortage line(s) added');
+        }
+      }
+      else if (t.hasAttribute('data-mgadv')) {
+        id = t.getAttribute('data-mgadv'); var p = M.pos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+        var nx = PO_FLOW[PO_FLOW.indexOf(p.status) + 1]; if (!nx) return;
+        if (p.status === 'Ordered') { p.lines.forEach(function (l, i) { var inp = document.querySelector('[data-mgrec="' + p.id + ':' + i + '"]'); if (inp && inp.value !== '') l.received = num(inp.value); }); receivePo(p.id, p.lines.every(function (l) { return num(l.received) <= 0; })); return; }
+        if (nx === 'Requested') p.requestedOn = today();
+        if (nx === 'Ordered') { p.orderedOn = today(); if (!p.eta) { var d = new Date(); d.setDate(d.getDate() + 14); p.eta = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } }
+        p.status = nx; save(); render();
+      }
+      else if (t.hasAttribute('data-mgcopy')) { id = t.getAttribute('data-mgcopy'); var pp = M.pos.filter(function (x) { return x.id === id; })[0]; if (pp) { try { navigator.clipboard.writeText(poText(pp)); toast('Request text copied'); } catch (err) {} } }
+      else if (t.hasAttribute('data-mgaddline')) newPoModal(t.getAttribute('data-mgaddline'));
+      else if (t.hasAttribute('data-mgdel')) { id = t.getAttribute('data-mgdel'); M.pos = M.pos.filter(function (x) { return x.id !== id; }); save(); render(); }
+    });
+    body.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.hasAttribute('data-mgqty')) { applyQty(t.getAttribute('data-mgqty'), t.value, false); render(); }
+      else if (t.hasAttribute('data-mgmin')) { applyQty(t.getAttribute('data-mgmin'), t.value, true); render(); }
+      else if (t.id === 'mgRack') { filt.rack = t.value; render(); }
+      else if (t.id === 'mgP') { codeSel = { p: t.value, vals: {} }; render(); }
+      else if (t.hasAttribute('data-mgf')) { codeSel.vals[Number(t.getAttribute('data-mgf'))] = Number(t.value); render(); }
+      else if (t.id === 'mgChkBuild') {
+        chk.buildId = t.value; var b = activeBuilds().filter(function (x) { return String(x.id) === t.value; })[0];
+        if (b) { var c = jobCode(b.id) || buildToCode(b); if (c) chk.code = c; chk.qty = Math.max(1, num(b.qty)); }
+        render();
+      }
+      else if (t.id === 'mgChkCode') { chk.code = t.value.trim(); render(); }
+      else if (t.id === 'mgChkQty') { chk.qty = Math.max(1, num(t.value)); render(); }
+      else if (t.hasAttribute('data-mglineqty') || t.hasAttribute('data-mgrec')) {
+        var parts = (t.getAttribute('data-mglineqty') || t.getAttribute('data-mgrec')).split(':'), po = M.pos.filter(function (x) { return x.id === parts[0]; })[0];
+        if (po && po.lines[Number(parts[1])]) { if (t.hasAttribute('data-mglineqty')) po.lines[Number(parts[1])].qty = Math.max(1, num(t.value)); else po.lines[Number(parts[1])].received = Math.max(0, num(t.value)); save(); }
+      }
+      else if (t.hasAttribute('data-mgsf')) { var po2 = M.pos.filter(function (x) { return x.id === t.getAttribute('data-mgsf'); })[0]; if (po2) { po2.sfPo = t.value.trim(); save(); } }
+      else if (t.hasAttribute('data-mgeta')) { var po3 = M.pos.filter(function (x) { return x.id === t.getAttribute('data-mgeta'); })[0]; if (po3) { po3.eta = t.value; save(); } }
+    });
+    body.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.id === 'mgSearch') { filt.q = t.value; render(); }
+      else if (t.id === 'mgDecIn') { var o = $('mgDecOut'); if (o) o.innerHTML = decodeHtml(DC().parse(t.value)); }
+    });
+  }
+
+  function init() {
+    load(); wire(); render();
+    window.dtxMagnus = { render: function () { load(); render(); }, state: function () { return M; }, autoDraft: autoDraft, followUps: followUps };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+  </script>
+
   <!-- PROWL GANTT MODALS -->
   <div id="ganttStageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden text-xs">
@@ -6006,6 +7091,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         { id: 'perceptor', bot: 'PERCEPTOR', cat: 'ENG', catLabel: 'Quotes & BOM', title: 'Quote-to-BOM Pick Lists', view: 'viewPerceptor', accent: 'from-rose-500 to-pink-400', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', desc: 'Converts sales quotes into structured 4-tab Excel BOM pick lists and QuickBooks build lists.' },
         { id: 'vectorsigma', bot: 'VECTOR SIGMA', cat: 'ENG', catLabel: 'PLM & Governance', title: 'Engineering PLM & BOMs', view: 'viewPlm', accent: 'from-amber-500 to-yellow-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', desc: 'Manages multi-level Bills of Materials, XXX-XXXX VIN codification, constant duplicate monitoring, and active part registration.' },
         { id: 'hoist', bot: 'HOIST', cat: 'ENG', catLabel: 'Part Master', title: 'Part Master & Suppliers', view: 'viewParts', accent: 'from-green-500 to-emerald-400', badge: 'bg-green-500/15 text-green-300 border-green-500/30', desc: 'Maintains Fox P/Ns, primary & alternate suppliers (altParts), Canadian-first sourcing monitor, and inventory specs.' },
+        { id: 'magnus', bot: 'MAGNUS', cat: 'SHOP', catLabel: 'Inventory', title: 'Inventory & Purchase Requests', view: 'viewMagnus', accent: 'from-amber-500 to-orange-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', desc: 'Stock by Fox P/N linked to supplier P/N, final product codes (XXX-ABCD-EF), build shortage check and purchase requests.' },
         { id: 'soundwave', bot: 'SOUNDWAVE', cat: 'ENG', catLabel: 'Traceability', title: 'Where-Used Tracer', view: 'viewWhereUsed', accent: 'from-indigo-500 to-violet-400', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', desc: 'Traces where any component, fastener, or sub-assembly is used across all active products and builds.' },
         { id: 'ratchet', bot: 'RATCHET', cat: 'ADMIN', catLabel: 'Quality & QC', title: 'Quality, Rework & NCR', view: 'viewQuality', accent: 'from-rose-600 to-red-400', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', desc: 'Logs non-conformance reports (NCRs), rework hours, damaged parts, and QC1/QC2 inspection sign-offs.' },
         { id: 'jazz', bot: 'JAZZ', cat: 'ADMIN', catLabel: 'Supervision', title: 'Supervisor Audit', view: 'viewSupervisor', accent: 'from-yellow-500 to-amber-400', badge: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30', desc: 'Reviews employee timecards, approves semi-monthly submissions, and flags floor exceptions.' },
@@ -8106,7 +9192,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             }
             const buf = await file.arrayBuffer();
             const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-            let txt = '';
+            let txt = ''; window.__dtxPdfRows = [];
             for (let p = 1; p <= pdf.numPages; p++) {
               const page = await pdf.getPage(p);
               const content = await page.getTextContent();
@@ -8124,9 +9210,10 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               const sortedY = Object.keys(rows).sort((a, b) => Number(b) - Number(a));
               sortedY.forEach(yk => {
                 const line = rows[yk].sort((a, b) => a.x - b.x).map(o => o.s).join('   ');
-                txt += line + '\n';
+                txt += line + '\n'; window.__dtxPdfRows.push({ p: p, y: Number(yk), s: line });
               });
             }
+            window.__dtxPdfText = txt;
             document.getElementById('qiRawText').value = txt;
           } else {
             const txt = await file.text();
@@ -8253,7 +9340,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             checkpoints: [
               `Qty ${qty}x 50W Solar Panel glass, frame & junction box inspected for damage`,
               'Bracket riveted/mounted per SOP diagram and torque verified',
-              'MC4 / DT solar lead polarity & open-circuit voltage verified (record each panel P/N below)'
+              'MC4 / DT solar lead polarity & open-circuit voltage verified (record each panel P/N below)',
+              'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           },
           {
@@ -8264,7 +9352,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               'All 7 adhesive square cable tie mount anchors verified',
               'Internal yellow solar enclosure specification sticker verified',
               '"CONNECT LAST" sticker placed directly above solar cable connection',
-              'External small serial sticker verified to EXACTLY MATCH internal yellow serial'
+              'External small serial sticker verified to EXACTLY MATCH internal yellow serial',
+              'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           },
           {
@@ -8272,7 +9361,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             checkpoints: [
               `Build Qty ${qty}x ${dualSingle ? dualSingle + " " : ""}${prod} — Color: ${color}`,
               `All endcaps Drilled (RC_1030_DR) with Double 3/4" Amber Indicators (${dualSingle === 'Dual' ? '4 per system' : '2 per system'})`,
-              'Access plate, 4-way DT harness polarity & bench flash-pattern verification passed'
+              'Access plate, 4-way DT harness polarity & bench flash-pattern verification passed',
+              'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           },
           {
@@ -8280,7 +9370,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             checkpoints: [
               `Build ${qty}x ${dualSingle ? dualSingle + " " : ""}harness kit(s) for ${cleanPost}`,
               'DT/MLX connectors crimped, wedgelocked & pull-tested',
-              'End-to-end continuity & pinout verification passed'
+              'End-to-end continuity & pinout verification passed',
+              'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           }
         ];
@@ -8293,7 +9384,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               'Top solar enclosure / slip-fitter wire exit hole height & orientation drilled',
               `Lightbar mounting & wire pass-through holes drilled (${dualSingle === 'Dual' ? 'Front + Back' : 'Single Side'})`,
               hasPb ? 'Pushbutton station & pedestrian sign holes drilled at 42"-48" ADA height' : 'Pushbutton holes: Not Required for this build',
-              'All wire feed-through holes deburred, chamfered & cold-galv / grommet checked'
+              'All wire feed-through holes deburred, chamfered & cold-galv / grommet checked',
+              'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           });
         }
@@ -8310,7 +9402,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             'Slip fitter mounted with 5/16" hex bolts at 60 deg tilt',
             'External antenna installed (adhesive removed, 1/2" wrench gentle torque)',
             `Battery (${bat}), Color (${color})${(rrfbPro === 'Yes' || (opts && opts.hasDataCollection)) ? ', Micro-SD Card (401-0155) installed' : ''} & controller verified`,
-            'Settings: [ ] Default • QC1 functional & flash verification passed'
+            'Settings: [ ] Default • QC1 functional & flash verification passed',
+            'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
           ]
         });
         if (includePost) {
@@ -8319,7 +9412,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             checkpoints: [
               'PD (Post Drilling) and MA (Main Assembly) prerequisites verified complete',
               `Internal mast wiring routed through ${cleanPost} with strain relief & grommets`,
-              'Terminal block continuity & polarity verified'
+              'Terminal block continuity & polarity verified',
+              'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           });
         }
@@ -9090,6 +10184,17 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       });
       audioEl.addEventListener('playing', () => { if (_radioWanted) radioStatus.textContent = 'LIVE ▶'; });
 
+      // The print dialog freezes the page, which cuts a live stream. When it closes, restart the radio if it was wanted.
+      function resumeRadioAfterPrint() {
+        if (!_radioWanted || !_radioLastUrl) return;
+        const stuck = audioEl.paused || audioEl.ended || audioEl.readyState < 3;
+        if (!stuck) return;
+        _radioRetries = 0;
+        radioStatus.textContent = 'Reconnecting...';
+        tryPlayUrl(_radioLastUrl).then(() => { radioStatus.textContent = 'LIVE ▶'; }).catch(() => {});
+      }
+      window.addEventListener('afterprint', () => { setTimeout(resumeRadioAfterPrint, 800); setTimeout(resumeRadioAfterPrint, 4000); });
+
       if (radioFilter) radioFilter.addEventListener('change', renderRadioDropdown);
       radioSel.addEventListener('change', () => {
         radioCustom.classList.toggle('hidden', radioSel.value !== 'custom');
@@ -9558,6 +10663,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         { view: 'viewPerceptor', label: 'PERCEPTOR (Quote-to-BOM)' },
         { view: 'viewPlm', label: 'VECTOR SIGMA (PLM)' },
         { view: 'viewParts', label: 'HOIST (Parts)' },
+        { view: 'viewMagnus', label: 'MAGNUS (Inventory)' },
         { view: 'viewWhereUsed', label: 'SOUNDWAVE (Where-Used)' },
         { view: 'viewShopTv', label: 'BLASTER (Shop TV)' },
         { view: 'viewQuality', label: 'RATCHET (Quality/NCR)' },
@@ -16173,9 +17279,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 43;
-    window.DTX_BUILD_DATE = '2026-12-01';
-    window.DTX_BUILD_TAG = 'Build #062 • 2026-12-03';
+    window.DTX_BUILD_NUM = 63;
+    window.DTX_BUILD_DATE = '2026-12-09';
+    window.DTX_BUILD_TAG = 'Build #063 • 2026-12-09';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -16290,7 +17396,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #062</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #063</span>
         </button>
       </div>
     </div>
