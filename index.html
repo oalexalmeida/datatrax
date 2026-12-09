@@ -1065,6 +1065,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             <span class="font-extrabold text-cyan-300 whitespace-nowrap shrink-0">📻 SHOP RADIO</span>
             <select id="tvRadioSourceFilter" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-[11px] font-bold shrink-0">
               <option value="ALL">All Stations (SomaFM + Canada)</option>
+              <option value="MH">📍 Medicine Hat &amp; Alberta</option>
+              <option value="MY">⭐ My stations</option>
               <option value="SOMAFM">🎵 SomaFM (Ad-Free HD)</option>
               <option value="CA">🍁 Alberta &amp; Canada</option>
             </select>
@@ -1079,6 +1081,15 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <button type="button" id="tvRadioNextBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold" title="Next Station">⏭</button>
             </div>
             <input id="tvRadioVol" type="range" min="0" max="1" step="0.05" value="0.25" class="w-16 accent-cyan-400 shrink-0" title="Volume" />
+            <button type="button" id="tvRadioAddBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold shrink-0" title="Add my own station">➕</button>
+            <button type="button" id="tvRadioDelBtn" class="hidden px-2 py-1 rounded-lg bg-rose-900 hover:bg-rose-700 text-white font-bold shrink-0" title="Remove this station from My stations">🗑</button>
+          </div>
+          <div id="tvRadioAddRow" class="hidden flex flex-wrap items-center gap-1.5 border-t border-slate-800/80 pt-1.5">
+            <input id="tvRadioAddName" type="text" placeholder="Station name" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 w-36 text-xs" />
+            <input id="tvRadioAddUrl" type="url" placeholder="Stream URL (https://… .mp3 / .aac / .m3u8)" class="flex-1 min-w-[160px] px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-xs" />
+            <button type="button" id="tvRadioAddTest" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">Test</button>
+            <button type="button" id="tvRadioAddSave" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Save</button>
+            <span id="tvRadioAddMsg" class="text-[11px] text-amber-300 font-semibold"></span>
           </div>
           <div class="flex items-center justify-between gap-2 text-[11px] border-t border-slate-800/80 pt-1">
             <span id="tvRadioNowPlaying" class="text-amber-300 font-semibold truncate min-w-0 flex-1">Select a station and press Play (Ad-free SomaFM &amp; Canadian streams)</span>
@@ -8915,18 +8926,38 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         { src: 'CA', name: '☕ Radio Paradise — Mellow Mix (HD)', url: 'https://stream.radioparadise.com/mellow-192', meta: 'Ad-free Chill • Direct HTTPS MP3' }
       ];
 
+      const MH_DEFAULTS = [
+        { src: 'MH', name: '📍 CHAT 94.5 Medicine Hat (Country)', url: 'https://stream.jpbgdigital.com/CHAT.m3u8', meta: 'Medicine Hat • HLS 48k AAC' },
+        { src: 'MH', name: '📍 MY 96.1 Medicine Hat (Hits / AC)', url: 'https://stream.jpbgdigital.com/CFMY/HEAAC/48k/playlist.m3u8', meta: 'Medicine Hat • HLS 48k AAC' }
+      ];
+      const MINE_KEY = 'dtx_tv_radio_mine';
+      function loadMine() { try { const a = JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.url) : []; } catch (e) { return []; } }
+      function saveMine(a) { try { localStorage.setItem(MINE_KEY, JSON.stringify(a)); } catch (e) {} }
+      const mineStations = () => loadMine().map(x => ({ src: 'MY', name: '⭐ ' + (x.name || x.url), url: x.url, meta: 'My station' }));
+
       function renderRadioDropdown() {
         const flt = radioFilter ? radioFilter.value : 'ALL';
-        const filtered = ALL_RADIO_STATIONS.filter(s => flt === 'ALL' || s.src === flt);
+        const filtered = ALL_RADIO_STATIONS.filter(s => flt === 'ALL' || (flt === 'MH' ? (s.src === 'MH' || s.ab) : s.src === flt));
         const savedUrl = (() => { try { return localStorage.getItem('dtx_tv_radio_url') || ''; } catch (e) { return ''; } })();
         radioSel.innerHTML = filtered.map(s => `<option value="${s.url.replace(/"/g, '&quot;')}">${s.name}</option>`).join('') + '<option value="custom">Custom Stream URL...</option>';
         if (savedUrl && filtered.some(s => s.url === savedUrl)) radioSel.value = savedUrl;
         radioStatus.textContent = `${filtered.length} stations`;
+        const delBtn = document.getElementById('tvRadioDelBtn');
+        if (delBtn) delBtn.classList.toggle('hidden', !(flt === 'MY' && filtered.length));
+      }
+
+      async function rbFetch(path) {
+        const hosts = ['de1', 'de2', 'fi1', 'at1', 'nl1'];
+        for (const h of hosts) {
+          try { const r = await fetch(`https://${h}.api.radio-browser.info/json/${path}`); if (r.ok) return await r.json(); } catch (e) {}
+        }
+        return [];
       }
 
       async function loadAllRadioStations() {
         radioStatus.textContent = 'Loading...';
-        let list = [...SOMAFM_DEFAULTS, ...CA_DEFAULTS];
+        let list = [...mineStations(), ...MH_DEFAULTS, ...SOMAFM_DEFAULTS, ...CA_DEFAULTS];
+        renderRadioDropdown();
         try {
           const sfRes = await fetch('https://api.somafm.com/channels.json');
           if (sfRes.ok) {
@@ -8938,98 +8969,167 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
                 url: `https://ice2.somafm.com/${ch.id}-128-mp3`,
                 meta: ch.lastPlaying ? `Now Playing: ${ch.lastPlaying}` : (ch.description || 'Ad-free HD')
               }));
-              list = [...sfList, ...CA_DEFAULTS];
+              list = [...mineStations(), ...MH_DEFAULTS, ...sfList, ...CA_DEFAULTS];
             }
           }
         } catch (e) {}
-        try {
-          const rbRes = await fetch('https://de1.api.radio-browser.info/json/stations/search?countrycode=CA&hidebroken=true&order=votes&reverse=true&limit=120');
-          if (rbRes.ok) {
-            const rb = await rbRes.json();
-            const seen = new Set(list.map(x => x.url));
-            (Array.isArray(rb) ? rb : []).forEach(s => {
-              const u = (s.url_resolved || '').trim();
-              if (!u.startsWith('https://') || /\.(pls|m3u|m3u8)(\?|$)/i.test(u) || s.hls === 1 || s.lastcheckok === 0) return;
-              if (seen.has(u)) return;
-              seen.add(u);
-              const st = s.state ? ` (${s.state})` : '';
-              list.push({ src: 'CA', name: `🍁 ${(s.name || 'Canada Radio').trim()}${st}`, url: u, meta: s.tags || 'Canadian Radio' });
-            });
-          }
-        } catch (e) {}
+        const seen = new Set(list.map(x => x.url));
+        const addRb = (arr, isAb) => {
+          (Array.isArray(arr) ? arr : []).forEach(s => {
+            let u = (s.url_resolved || s.url || '').trim();
+            if (u.startsWith('http://')) u = 'https://' + u.slice(7);   // the page is https: only https streams can play
+            if (!u.startsWith('https://') || /\.(pls|m3u)(\?|$)/i.test(u) || s.lastcheckok === 0) return;
+            if (seen.has(u)) return;
+            seen.add(u);
+            const st = s.state ? ` (${s.state})` : '';
+            const hls = /\.m3u8(\?|$)/i.test(u) || s.hls === 1;
+            list.push({ src: 'CA', ab: isAb || /alberta/i.test(s.state || ''), name: `🍁 ${(s.name || 'Canada Radio').trim()}${st}${hls ? ' [HLS]' : ''}`, url: u, meta: s.tags || 'Canadian Radio' });
+          });
+        };
+        addRb(await rbFetch('stations/search?countrycode=CA&state=Alberta&hidebroken=true&order=votes&reverse=true&limit=200'), true);
+        addRb(await rbFetch('stations/search?name=medicine%20hat&hidebroken=true&limit=40'), true);
+        addRb(await rbFetch('stations/search?countrycode=CA&hidebroken=true&order=votes&reverse=true&limit=120'), false);
         ALL_RADIO_STATIONS = list;
         renderRadioDropdown();
       }
       loadAllRadioStations();
 
       let _hlsInstance = null;
+      const HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+      function radioErr(code, msg) { const e = new Error(msg || code); e.code = code; return e; }
+
+      async function resolvePlaylist(url) {   // .pls / .m3u pointing at a real stream
+        const r = await fetch(url);
+        const t = await r.text();
+        const m = t.match(/https?:\/\/[^\s"'<>]+/i);
+        if (!m) throw radioErr('playlist', 'empty playlist');
+        return m[0].replace(/^http:\/\//i, 'https://');
+      }
+
       async function tryPlayUrl(streamUrl) {
         if (_hlsInstance) { try { _hlsInstance.destroy(); } catch (e) {} _hlsInstance = null; }
         audioEl.pause();
         audioEl.removeAttribute('src');
         audioEl.load();
-        if (/\.m3u8(\?|$)/i.test(streamUrl) && !audioEl.canPlayType('application/vnd.apple.mpegurl')) {
+        let url = streamUrl.trim();
+        if (/^http:\/\//i.test(url)) url = 'https://' + url.slice(7);     // browsers block http audio on an https page
+        if (/\.(pls|m3u)(\?|$)/i.test(url)) {
+          try { url = await resolvePlaylist(url); } catch (e) { throw radioErr('playlist', 'This is a playlist file the browser cannot read. Use the real stream address.'); }
+        }
+        const isHls = /\.m3u8(\?|$)/i.test(url);
+        if (isHls && !audioEl.canPlayType('application/vnd.apple.mpegurl')) {
           if (!window.Hls) {
             await new Promise((resolve, reject) => {
               const sc = document.createElement('script');
-              sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
-              sc.onload = resolve; sc.onerror = reject;
+              sc.src = HLS_SRC; sc.onload = resolve; sc.onerror = () => reject(radioErr('hlslib', 'Could not load the HLS player'));
               document.head.appendChild(sc);
             });
           }
-          if (window.Hls && window.Hls.isSupported()) {
-            _hlsInstance = new window.Hls();
-            _hlsInstance.loadSource(streamUrl);
-            _hlsInstance.attachMedia(audioEl);
-            await new Promise((resolve, reject) => {
-              _hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, resolve);
-              _hlsInstance.on(window.Hls.Events.ERROR, (_, data) => { if (data && data.fatal) reject(new Error('HLS fatal')); });
-              setTimeout(resolve, 2500);
+          if (!(window.Hls && window.Hls.isSupported())) throw radioErr('hls', 'This browser cannot play HLS streams');
+          _hlsInstance = new window.Hls({ lowLatencyMode: false, enableWorker: true });
+          _hlsInstance.attachMedia(audioEl);
+          _hlsInstance.loadSource(url);
+          await new Promise((resolve, reject) => {
+            const t = setTimeout(() => reject(radioErr('timeout', 'The station did not answer')), 12000);
+            _hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => { clearTimeout(t); resolve(); });
+            _hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+              if (data && data.fatal) { clearTimeout(t); reject(radioErr(data.type === 'networkError' ? 'cors' : 'hls', 'HLS error: ' + (data.details || ''))); }
             });
-          } else {
-            audioEl.src = streamUrl;
-          }
+          });
         } else {
-          audioEl.src = streamUrl;
+          audioEl.src = url;
         }
         await audioEl.play();
       }
 
+      let _radioWanted = false, _radioRetries = 0, _radioLastUrl = '';
       async function playSelectedRadio() {
         const val = radioSel.value;
         if (!val) return;
         const streamUrl = (val === 'custom') ? radioCustom.value.trim() : val;
         if (!streamUrl) { radioStatus.textContent = 'Enter stream URL'; return; }
+        if (!/^https?:\/\//i.test(streamUrl)) { radioStatus.textContent = 'URL must start with https://'; return; }
         try { localStorage.setItem('dtx_tv_radio_url', streamUrl); } catch (e) {}
         const stObj = ALL_RADIO_STATIONS.find(x => x.url === streamUrl);
         if (radioNowPlaying) radioNowPlaying.textContent = stObj ? `${stObj.name} — ${stObj.meta}` : streamUrl;
         radioStatus.textContent = 'Connecting...';
+        _radioLastUrl = streamUrl;
         const candidates = [streamUrl];
         if (streamUrl.includes('ice1.somafm.com')) {
           candidates.push(streamUrl.replace('ice1.somafm.com', 'ice2.somafm.com'));
           candidates.push(streamUrl.replace('ice1.somafm.com', 'ice4.somafm.com'));
         }
-        let played = false;
+        let played = false, lastErr = null;
         for (const cand of candidates) {
-          try {
-            await tryPlayUrl(cand);
-            played = true;
-            break;
-          } catch (err) {}
+          try { await tryPlayUrl(cand); played = true; break; } catch (err) { lastErr = err; }
         }
         if (played) {
+          _radioWanted = true; _radioRetries = 0;
           radioPlay.textContent = '⏸ Pause';
           radioStatus.textContent = 'LIVE ▶';
         } else {
+          _radioWanted = false;
           radioPlay.textContent = '▶ Play';
-          radioStatus.textContent = 'Blocked / Unavailable — try ⏭';
+          const c = lastErr && lastErr.code;
+          const reason = /^http:/i.test(streamUrl) ? 'http-only streams are blocked by the browser' :
+            c === 'cors' ? 'station blocks browser playback (CORS)' :
+            c === 'playlist' ? 'playlist file, not a stream' :
+            c === 'timeout' ? 'station did not answer' :
+            c === 'hlslib' ? 'HLS player could not load' :
+            (lastErr && lastErr.name === 'NotSupportedError') ? 'could not connect, or this is not an audio stream' : 'unavailable';
+          radioStatus.textContent = 'Failed: ' + reason + ' — try ⏭';
         }
+        return played;
       }
+
+      // keep the radio alive on the shop TV: reconnect if the stream drops
+      audioEl.addEventListener('error', () => {
+        if (!_radioWanted || !_radioLastUrl || _radioRetries >= 5) return;
+        _radioRetries++; radioStatus.textContent = `Reconnecting (${_radioRetries})...`;
+        setTimeout(() => { if (_radioWanted) tryPlayUrl(_radioLastUrl).then(() => { radioStatus.textContent = 'LIVE ▶'; }).catch(() => {}); }, 3000 * _radioRetries);
+      });
+      audioEl.addEventListener('playing', () => { if (_radioWanted) radioStatus.textContent = 'LIVE ▶'; });
 
       if (radioFilter) radioFilter.addEventListener('change', renderRadioDropdown);
       radioSel.addEventListener('change', () => {
         radioCustom.classList.toggle('hidden', radioSel.value !== 'custom');
         if (radioSel.value !== 'custom') playSelectedRadio();
+      });
+
+      // ---- My stations: add / test / delete ----
+      const addBtn = document.getElementById('tvRadioAddBtn');
+      const addRow = document.getElementById('tvRadioAddRow');
+      const addName = document.getElementById('tvRadioAddName');
+      const addUrl = document.getElementById('tvRadioAddUrl');
+      const addSave = document.getElementById('tvRadioAddSave');
+      const addTest = document.getElementById('tvRadioAddTest');
+      const addMsg = document.getElementById('tvRadioAddMsg');
+      const delBtn = document.getElementById('tvRadioDelBtn');
+      if (addBtn && addRow) addBtn.addEventListener('click', () => addRow.classList.toggle('hidden'));
+      if (addTest) addTest.addEventListener('click', async () => {
+        const u = (addUrl.value || '').trim();
+        if (!/^https?:\/\//i.test(u)) { addMsg.textContent = 'Paste the stream address (starts with https://)'; return; }
+        addMsg.textContent = 'Testing...';
+        try { await tryPlayUrl(u); audioEl.pause(); addMsg.textContent = '✅ Works — press Save'; }
+        catch (e) { addMsg.textContent = '❌ ' + (e.code === 'cors' ? 'Station blocks browser playback (CORS)' : e.code === 'playlist' ? 'This is a playlist file, not a stream' : /^http:/i.test(u) ? 'http-only streams are blocked; ask for the https address' : 'Not a playable stream'); }
+      });
+      if (addSave) addSave.addEventListener('click', () => {
+        const u = (addUrl.value || '').trim(); const n = (addName.value || '').trim();
+        if (!/^https?:\/\//i.test(u)) { addMsg.textContent = 'Paste the stream address (starts with https://)'; return; }
+        const mine = loadMine().filter(x => x.url !== u);
+        mine.unshift({ name: n || 'My station', url: u });
+        saveMine(mine);
+        addName.value = ''; addUrl.value = ''; addMsg.textContent = 'Saved ⭐';
+        ALL_RADIO_STATIONS = [...mineStations(), ...ALL_RADIO_STATIONS.filter(s => s.src !== 'MY')];
+        if (radioFilter) radioFilter.value = 'MY';
+        renderRadioDropdown();
+        radioSel.value = u;
+      });
+      if (delBtn) delBtn.addEventListener('click', () => {
+        const u = radioSel.value; if (!u || u === 'custom') return;
+        saveMine(loadMine().filter(x => x.url !== u));
+        ALL_RADIO_STATIONS = ALL_RADIO_STATIONS.filter(s => !(s.src === 'MY' && s.url === u));
+        renderRadioDropdown();
       });
       if (radioPrev) radioPrev.addEventListener('click', () => {
         if (radioSel.options.length < 2) return;
@@ -11220,6 +11320,15 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   .prowl-rpanel .kpi-bar { padding: 0 !important; border: none !important; background: transparent !important; width: 100%; }
   .prowl-rpanel .kpi-card { padding: 4px 10px !important; }
   .prowl-rpanel #techRosterStrip { padding: 0 !important; border: none !important; background: transparent !important; }
+&lt;/style&gt;
+&lt;style id="dtx-fill-layout"&gt;
+@media (min-width: 769px) {
+  html, body { height: 100% !important; overflow: hidden !important; }
+  .app { height: 100vh !important; min-height: 0 !important; overflow: hidden !important; }
+  .workspace { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; overflow: hidden !important; }
+  .left-pane, .right-pane { min-height: 0 !important; height: auto !important; }
+  .table-scroll, .gantt-scroll { flex: 1 1 0 !important; min-height: 0 !important; overflow-x: auto !important; overflow-y: auto !important; }
+}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -15589,6 +15698,9 @@ document.getElementById("ganttHeader").innerHTML =
     pane.scrollLeft = Math.max(0, offset - pane.clientWidth / 3);
   };
 
+  window.addEventListener("message", function(ev) {
+    if (ev.data &amp;&amp; ev.data.type === "DTX_SCROLL_TODAY") { try { scrollToToday(); } catch (e) {} }
+  });
   function setupSplitAndSync() {
     var tScroll = document.getElementById("tableScroll");
     var gScroll = document.getElementById("ganttScroll");
@@ -15963,53 +16075,31 @@ document.getElementById("ganttHeader").innerHTML =
     window.addEventListener('message', function(ev) {
       if (ev.data && ev.data.type === 'DTX_PROWL_HEIGHT' && ev.data.h) {
         var pf = document.getElementById('prowlEmbedFrame');
-        if (pf) pf.style.height = Math.max(460, Number(ev.data.h) + 24) + 'px';
+        /* height is now fixed to the screen by the Prowl fixed-layout block below */
       }
     });
-    /* PROWL auto-fit: size the embedded Prowl frame to its real content so every build is visible (page scrolls instead of the table clipping).
-       While a Prowl pop-up (Edit Build, Techs, Reports...) is open, the frame is pinned to the full screen so the pop-up is centred on the real screen and scrolls normally. */
+    /* PROWL fixed layout: the Prowl frame fills the screen under the header (no page scrolling); the build table and the Gantt each scroll inside their own panel. The Gantt is re-centred on Today whenever the tab is opened. */
     (function () {
-      var pinned = false, spacer = null, saved = null;
-      function pin(pf) {
-        if (pinned) return;
-        pinned = true;
-        saved = { y: window.scrollY, h: pf.style.height, css: pf.getAttribute('style') || '' };
-        spacer = document.createElement('div');
-        spacer.style.height = pf.offsetHeight + 'px';
-        pf.parentNode.insertBefore(spacer, pf);
-        pf.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;max-height:none;min-height:0;z-index:9999;border:0;border-radius:0;background:transparent;';
-        window.scrollTo(0, saved.y);
-      }
-      function unpin(pf) {
-        if (!pinned) return;
-        pinned = false;
-        pf.setAttribute('style', saved.css);
-        if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
-        spacer = null;
-        window.scrollTo(0, saved.y);
-      }
+      var wasHidden = true;
       function fit() {
         var pf = document.getElementById('prowlEmbedFrame');
         var sec = document.getElementById('viewProduction');
         if (!pf || !sec) return;
-        if (sec.classList.contains('hidden')) { unpin(pf); return; }
-        try {
-          var d = pf.contentDocument; var app = d && d.querySelector('.app');
-          if (!app) return;
-          if (d.querySelector('.modal-backdrop.open')) { pin(pf); return; }
-          unpin(pf);
-          var h = 0;
-          for (var i = 0; i < app.children.length; i++) {
-            var c = app.children[i], pos = d.defaultView.getComputedStyle(c).position;
-            if (pos === 'fixed' || pos === 'absolute') continue;
-            h += c.offsetHeight;
-          }
-          var need = Math.max(460, Math.ceil(h) + 24);
-          var cur = parseFloat(pf.style.height) || pf.offsetHeight;
-          if (Math.abs(need - cur) > 6) pf.style.height = need + 'px';
-        } catch (e) {}
+        if (sec.classList.contains('hidden')) { wasHidden = true; var mh = pf.closest('main'); if (mh) mh.style.paddingBottom = ''; return; }
+        var top = pf.getBoundingClientRect().top + window.scrollY;
+        var mainEl = pf.closest('main');
+        if (mainEl) mainEl.style.paddingBottom = '6px';
+        var h = Math.max(420, Math.floor(window.innerHeight - top - 6));
+        pf.style.setProperty('height', h + 'px', 'important');
+        var over = document.documentElement.scrollHeight - window.innerHeight;   // the bottom user bar sits below the page: take its height off
+        if (over > 0) pf.style.setProperty('height', Math.max(420, h - over) + 'px', 'important');
+        if (wasHidden) {
+          wasHidden = false;
+          [150, 700, 1600].forEach(function (ms) { setTimeout(function () { try { pf.contentWindow.postMessage({ type: 'DTX_SCROLL_TODAY' }, '*'); } catch (e) {} }, ms); });
+        }
       }
       setInterval(fit, 400);
+      window.addEventListener('resize', fit);
       window.dtxFitProwl = fit;
     })();
     window.loadEmbeddedProwl();
