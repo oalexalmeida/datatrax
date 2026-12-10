@@ -5342,7 +5342,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
    Scan form = digits only. Print form = grouped with dashes and a letter product name. */
 (function () {
   'use strict';
-  var MOUNT = ['', 'Round slip fitter 2-3/8" (standard)', 'Adapter: round to 2" square (F22271)', 'Adapter: round to 2-1/4" square (F24135)', 'Wood post adapter 4x4 (F22172)', 'Wood post adapter 6x6 (F24211)', 'Round post adapter 3.5"', 'Portable stand 1.5"', 'Cantilever arm 18"'];
+  var MOUNT = ['Wood 6x6 beacon mount (F25015)', 'Round slip fitter 2-3/8" (standard, F22396)', 'Adapter: round to 2" square (F22271)', 'Adapter: round to 2-1/4" square (F24135)', 'Wood 4x4 or 4x6 adapter (F22172)', 'Wood 6x6 adapter (F24211)', 'Round slip fitter 3.5" (F24003)', 'Portable stand 1.5"', 'Cantilever arm 18" (F22514)', 'Wood 4x4 beacon mount (F25014)'];   // digit = index; 0 and 9 added in #072
   var INSTALL = ['Supply only (customer installs)', 'Installed by Fox'];
   var PREP = ['No post work', 'Post drilled', 'Post wired', 'Post drilled and wired'];
   var PTYPE = ['No post supplied by Fox', 'Round 2-3/8"', 'Square Telespar 2-1/4"', 'Round 3.5"'];
@@ -5350,7 +5350,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   var COLOUR = d('Colour', ['Yellow', 'Black', null]);
   var BURY = ['Not buried / at ground level', '1 ft buried', '2 ft buried', '3 ft buried', null, null, null, null, null, 'Other / custom depth (see quote)'];
   var POSTH = ['No post from Fox', '10 ft (standard)', '12 ft', '14 ft', '16 ft', null, null, null, null, 'Other / custom height (see quote)'];
-  var COMMON_END = [d('Mount', MOUNT.slice(1)), d('Install', INSTALL, 0), d('Post prep', PREP, 0), d('Post type', PTYPE, 0), d('Post height', POSTH, 0), d('Breakaway', ['No / not applicable', 'Yes: breakaway base installed'], 0)];
+  var COMMON_END = [d('Mount', MOUNT, 0), d('Install', INSTALL, 0), d('Post prep', PREP, 0), d('Post type', PTYPE, 0), d('Post height', POSTH, 0), d('Breakaway', ['No / not applicable', 'Yes: breakaway base installed'], 0)];
   var SPEC = {
     '100': { letters: 'RRFB', name: 'RRFB', groups: [4, 2, 1, 3, 3], legacyExtra: [3, 1], fields: [
       d('Config', [null, 'Dual', null, null, 'Pro Dual (+SD)', null]),
@@ -5431,11 +5431,84 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (prod === '100') { var pp = vals[8]; if (pp === 1 || pp === 3) { holeBase = vals[11] === 1 ? 36 : 42; var bu = vals[12]; if (bu === 9) holeCustom = true; else { buryFt = bu || 0; holeIn = holeBase + buryFt * 12; } } }
     return { ok: true, prod: prod, product: sp.name, vals: vals, parts: parts, scan: x, print: printForm(x), legacy: legacy, holeIn: holeIn, holeBase: holeBase, buryFt: buryFt, holeCustom: holeCustom };
   }
-  function holeText(p) {   // plain words for the post-drilling instruction
+  function holeText(p) {   // plain words for the post-drilling instruction: measured up from the BOTTOM (rough end) of the post (SOP-1828 Rev 2)
     if (!p || p.holeBase == null) return '';
-    if (p.holeCustom) return p.holeBase + ' in above ground + the custom burial depth (write the exact hole height from the bottom of the post on the quote)';
-    if (p.buryFt) return p.holeIn + ' in from the bottom of the post (' + p.holeBase + ' in above ground + ' + (p.buryFt * 12) + ' in buried)';
-    return p.holeBase + ' in from the ground' + (p.holeBase === 36 ? ' (breakaway installed)' : '');
+    var cpl = p.holeBase === 36 ? ' with the 6 in breakaway coupler' : '';
+    if (p.holeCustom) return p.holeBase + ' in from the bottom of the post' + cpl + ' + 12 in per foot buried (custom depth: write the exact hole height on the quote)';
+    if (p.buryFt) return p.holeIn + ' in from the bottom of the post (' + p.holeBase + ' in' + cpl + ' + ' + (p.buryFt * 12) + ' in buried)';
+    return p.holeBase + ' in from the bottom of the post' + cpl;
+  }
+
+  /* ----- printable post drilling traveller, drawn from the product code (SOP-1828 Rev 2 + SOP-1674) ----- */
+  function drillSheetHtml(p) {
+    if (!p || !p.ok || p.prod !== '100') return '';
+    var prep = p.vals[8], drilled = (prep === 1 || prep === 3), wired = (prep === 2 || prep === 3);
+    var hv = p.vals[10], ftTab = { 1: 10, 2: 12, 3: 14, 4: 16 }, ft = ftTab[hv] || 10, customH = hv === 9;
+    var ba = p.vals[11] === 1, buryFt = p.buryFt || 0;
+    var E = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var lenIn = ft * 12, H = 520, top = 36, sc = H / lenIn, px = 200;
+    var holeFromBottom = p.holeIn != null ? p.holeIn : p.holeBase;
+    var yTop = top + 8.5 * sc, yBot = top + (lenIn - (holeFromBottom || 42)) * sc, yEnd = top + H;
+    var svg = '<svg viewBox="0 0 420 ' + (H + 80) + '" width="300" height="' + Math.round((H + 80) * 300 / 420) + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="12">' +
+      '<rect x="' + px + '" y="' + top + '" width="22" height="' + H + '" fill="#e5e7eb" stroke="#111" stroke-width="1.5"/>' +
+      '<text x="' + (px + 11) + '" y="' + (top - 10) + '" text-anchor="middle" font-weight="bold">TOP (clean end)</text>' +
+      '<text x="' + (px + 11) + '" y="' + (yEnd + 20) + '" text-anchor="middle" font-weight="bold">BOTTOM (rough end)</text>' +
+      '<circle cx="' + (px + 11) + '" cy="' + yTop + '" r="6" fill="#fff" stroke="#111" stroke-width="2"/>' +
+      '<line x1="' + (px + 30) + '" y1="' + top + '" x2="' + (px + 30) + '" y2="' + yTop + '" stroke="#111"/>' +
+      '<text x="' + (px + 36) + '" y="' + (yTop - 4) + '" font-weight="bold">8.5 in from top</text><text x="' + (px + 36) + '" y="' + (yTop + 10) + '">1-1/4 in hole (light bar)</text>';
+    if (drilled) {
+      svg += '<circle cx="' + (px + 11) + '" cy="' + yBot + '" r="6" fill="#fff" stroke="#b91c1c" stroke-width="2"/>' +
+        '<line x1="' + (px - 12) + '" y1="' + yBot + '" x2="' + (px - 12) + '" y2="' + yEnd + '" stroke="#b91c1c"/>' +
+        '<text x="' + (px - 18) + '" y="' + (yBot - 6) + '" text-anchor="end" font-weight="bold" fill="#b91c1c">' + (p.holeCustom ? 'see quote' : E(holeFromBottom) + ' in from bottom') + '</text>' +
+        '<text x="' + (px - 18) + '" y="' + (yBot + 9) + '" text-anchor="end" fill="#b91c1c">1-1/4 in hole (push button)</text>';
+      if (buryFt) {
+        var yG = top + (lenIn - buryFt * 12) * sc;
+        svg += '<line x1="' + (px - 60) + '" y1="' + yG + '" x2="' + (px + 90) + '" y2="' + yG + '" stroke="#555" stroke-dasharray="5 3"/><text x="' + (px + 94) + '" y="' + (yG + 4) + '">ground line (' + buryFt + ' ft buried)</text>';
+      }
+    }
+    svg += '</svg>';
+    var steps = [];
+    if (drilled) {
+      steps.push('Check the post: ' + E(ft + ' ft') + (customH ? ' (custom height: write the exact length from the quote ____ in)' : '') + ', round 2-3/8 in (or the type on the order). The clean end is the TOP, the rough end is the BOTTOM.');
+      steps.push('Light bar hole: 1-1/4 in hole saw, 8.5 in down from the TOP. Dual: drill both sides (rotate the post 180 degrees).');
+      steps.push('Push-button hole: 1-1/4 in hole saw, ' + (p.holeCustom ? 'custom burial depth: write the exact hole height from the bottom of the post on the quote ____ in (' + p.holeBase + ' in' + (ba ? ' with the 6 in breakaway coupler' : '') + ' + 12 in per foot buried)' : E(p.holeIn) + ' in measured up from the BOTTOM (rough end) of the post') + '.' + (!p.holeCustom && (p.buryFt || ba) ? ' (' + E(holeText(p)) + ')' : ''));
+      steps.push('Two 7/32 in mounting holes for the push-button case (use the drill jig).');
+      steps.push('Deburr and file every hole. Confirm each measurement with a tape and record it below.');
+    }
+    var wsteps = [];
+    if (wired) {
+      wsteps = [
+        'Before anything else, confirm the wiring and the holes for the wiring are already done.',
+        'Set-up: support the push-button end (the end with the three holes) on a table and the other end on a table or sawhorse.',
+        'File smooth the edges of the drilled holes and the top of the post (the end with the single hole).',
+        'Make sure the button assembly is ready to pre-wire.',
+        'Secure the back of the push-button case to the post with the self-tapping screws and the nut setter, using the three holes as the reference. Keep the push-button cup aligned with the post. Snug only: do not over-tighten or the self-tapping screws snap.',
+        'Orientation: piezo button, LED indicator to the TOP. Mechanical button: no LED orientation.',
+        'Remove the 3-pin Deutsch connector to expose the sockets. Feed the sockets through the rubber push-button gasket, the red silicone cap (it stays in the push-button cup), then through the cup and up the post, and out of the light bar (open) end of the post.',
+        'Reattach the 3-pin Deutsch connector: socket 1 to pin A, socket 2 to pin B.',
+        'Seal the wire where it passes through the red silicone cap with silicone.',
+        'Align the rubber push-button gasket.',
+        'Attach the push-button front to the cup with the 4 hex head screws. Do not cross-thread. Snug plus a quarter turn.',
+        'IDL sign and frame: where the customer order specifies, pre-install the IDL sign and/or frame on the post.',
+        'Sign and light bar mounting brackets: where practical, position and pre-install all sign and RRFB light bar brackets on the post.',
+        'Packaging: fold the foam sheet in half over the push button and clingwrap it. Push the Deutsch connector end back into the top of the post and clingwrap it so the wiring cannot come out.',
+        'Rack the finished post with the push button facing UP (the silicone cures during transport).',
+        'Cable management: all cable ends neatly coiled, secured and tucked inside the end of the post. The open end of the post is wrapped in clingwrap; the push button and any installed sign are wrapped and protected for transport.'
+      ];
+    }
+    var li = function (arr) { return arr.map(function (t, i) { return '<tr><td class="n">' + (i + 1) + '</td><td>' + t + '</td><td class="b">&#9744;</td></tr>'; }).join(''); };
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>Post drilling traveller ' + E(p.print) + '</title><style>' +
+      'body{font-family:Arial,sans-serif;margin:18px;color:#111;font-size:12px}h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;margin:14px 0 4px;border-bottom:2px solid #111;padding-bottom:2px}' +
+      'table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 6px;vertical-align:top}td.n{width:24px;text-align:center;font-weight:bold}td.b{width:34px;text-align:center;font-size:18px}' +
+      '.grid{display:flex;gap:16px}.grid>div{flex:1}.box{border:1px solid #111;padding:6px;margin:4px 0}.sig td{height:30px}@media print{body{margin:8mm}}</style></head><body>' +
+      '<h1>POST DRILLING TRAVELLER</h1><div class="box"><b>Product code:</b> <span style="font-family:monospace;font-size:15px">' + E(p.print) + '</span> &nbsp; <b>Job / order:</b> ____________ &nbsp; <b>Qty:</b> ______ &nbsp; <b>Date:</b> __________</div>' +
+      '<div class="box"><b>Post:</b> ' + E(p.parts[9].label) + ' &nbsp; <b>Height:</b> ' + E(p.parts[10].label) + ' &nbsp; <b>Breakaway:</b> ' + E(p.parts[11].label) + ' &nbsp; <b>Burial:</b> ' + E(p.parts[12].label) + ' &nbsp; <b>Prep:</b> ' + E(p.parts[8].label) + '</div>' +
+      '<div class="box"><b>Safety:</b> CSA footwear, safety glasses and hearing protection. Support the far end of the post on an adjustable pipe stand. Unplug the drill press before changing the hole saw or the 7/32 in bit. Deburr every opening.</div>' +
+      '<div class="grid"><div>' + (drilled ? '<h2>Drilling (SOP-1828 Rev 2)</h2><table>' + li(steps) + '</table>' : '<div class="box">This code has no drilling by Fox. Confirm the holes are already done before wiring.</div>') + '</div><div style="flex:0 0 310px">' + (drilled ? svg : '') + '</div></div>' +
+      (drilled ? '<h2>Measurements</h2><table><tr><td>Light bar hole from top: ____ in (8.5)</td><td>Push-button hole from bottom: ____ in (' + (p.holeCustom ? 'per quote' : E(p.holeIn)) + ')</td><td>Hole size: 1-1/4 in &#9744;</td><td>Deburred &#9744;</td></tr></table>' : '') +
+      (wired ? '<h2>Wire the push button (SOP-1674)</h2><div class="box"><b>Equipment:</b> pre-drilled post, impact driver, 3/8 in magnetic nut setter, 4 mm hex bit, silicone, wiring, push button and frame, 4 hex head screws (per case), 2 self-tapping screws (per case), red rubber cup (per case), foam sheet, clingwrap.</div><table>' + li(wsteps) + '</table>' : '') +
+      '<h2>Sign-off</h2><table class="sig"><tr><td>Drilled by:</td><td>Date:</td><td>Wired by:</td><td>Date:</td><td>Checked by:</td><td>Date:</td></tr></table></body></html>';
+    return html;
   }
   function legacyKey(prod, vals) {   // the master BOM this code is built on
     var cfg = vals[0];
@@ -5462,7 +5535,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   }
   function findPart(rx) { var c = catalogRows(); for (var i = 0; i < c.length; i++) if (rx.test((c[i].name || '') + ' ' + (c[i].supplierPn || ''))) return c[i]; return null; }
   var BATT_RX = { '18Ah': /18\s*ah/i, '24Ah': /24\s*ah/i, '50Ah': /50\s*ah|100\s*ah/i, 'LiFePO4': /lifepo4|duoheat/i, 'Lithium': /lithium/i };
-  var MOUNT_RX = { 1: /2\.?375.*slip|2-?3\/8.*slip/i, 2: /F22271|round to 2["”]?\s*sq/i, 3: /F24135|round to 2\s*1\/4/i, 4: /F22172|4["”]?\s*x\s*4["”]?\s*wood/i, 5: /F24211|6["”]?\s*x\s*6["”]?\s*wood/i, 6: /3\.5.*(round|adapter)/i, 7: /portable|windmaster/i, 8: /cantilever/i };
+  var MOUNT_RX = { 0: /F25015/i, 9: /F25014/i, 1: /F22396|2\.?375.*slip|2-?3\/8.*slip/i, 2: /F22271|round to 2["”]?\s*sq/i, 3: /F24135|round to 2\s*1\/4/i, 4: /F22172|4["”]?\s*x\s*[46]["”]?\s*wood/i, 5: /F24211|6["”]?\s*x\s*6["”]?\s*wood/i, 6: /F24003|3\.5.*(round|adapter)/i, 7: /portable|windmaster/i, 8: /F22514|cantilever/i };
   function bomForCode(codeInput, units) {
     var p = typeof codeInput === 'string' ? parse(codeInput) : codeInput;
     if (!p || !p.ok) return null;
@@ -5495,15 +5568,15 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var sd = findPart(/micro.?sd/i); if (sd) lines.push({ pn: sd.pn, name: sd.name, l2: 'Controller', qty: 1, supplier: sd.supplier, supplierPn: sd.supplierPn, rule: 'Data collection' }); else undef('Micro-SD card');
     }
     // mount adapter
-    var mnt = field(p.prod, p.vals, 'Mount');
-    if (mnt > 1 && MOUNT_RX[mnt]) {
+    var hasMnt = SPEC[p.prod].fields.some(function (f) { return f.name === 'Mount'; }), mnt = hasMnt ? field(p.prod, p.vals, 'Mount') : 1;
+    if (mnt !== 1 && MOUNT_RX[mnt]) {
       var mp = findPart(MOUNT_RX[mnt]); if (mp) lines.push({ pn: mp.pn, name: mp.name, l2: 'Post & Mounting', qty: 1, supplier: mp.supplier, supplierPn: mp.supplierPn, rule: 'Mount ' + mnt }); else undef('Mount adapter: ' + MOUNT[mnt]);
     }
     lines.forEach(function (l) { l.total = l.qty * n; });
     return { ok: true, key: key, lines: lines, notes: notes, prep: field(p.prod, p.vals, 'Post prep'), install: field(p.prod, p.vals, 'Install'), holeIn: p.holeIn || null, postHeight: ph, breakaway: ba };
   }
 
-  window.DTXCODES = { holeText: holeText, SPEC: SPEC, MOUNT: MOUNT, digits: digits, check: check, partNorm: partNorm, partPrint: partPrint, encode: encode, printForm: printForm, parse: parse, legacyKey: legacyKey, batteryAh: batteryAh, field: field, bomForCode: bomForCode, BY_LETTERS: BY_LETTERS };
+  window.DTXCODES = { drillSheetHtml: drillSheetHtml, holeText: holeText, SPEC: SPEC, MOUNT: MOUNT, digits: digits, check: check, partNorm: partNorm, partPrint: partPrint, encode: encode, printForm: printForm, parse: parse, legacyKey: legacyKey, batteryAh: batteryAh, field: field, bomForCode: bomForCode, BY_LETTERS: BY_LETTERS };
 })();
 
   </script>
@@ -5528,9 +5601,12 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     { rx: /\bF22396\b/, kind: 'mount', m: 1, label: 'Round slip fitter 2.375"' },
     { rx: /\bF22271\b/, kind: 'mount', m: 2, label: 'Adapter round to 2" square', sq: '2' },
     { rx: /\bF24135\b/, kind: 'mount', m: 3, label: 'Adapter round to 2-1/4" square', sq: '2.25' },
-    { rx: /\bF22172\b/, kind: 'mount', m: 4, label: 'Wood post adapter 4x4' },
+    { rx: /\bF22172\b/, kind: 'mount', m: 4, label: 'Wood post adapter 4x4 / 4x6' },
+    { rx: /\bF25014\b/, kind: 'mount', m: 9, label: 'Wood 4x4 beacon mount' },
+    { rx: /\bF25015\b/, kind: 'mount', m: 0, label: 'Wood 6x6 beacon mount' },
     { rx: /\bF24211\b/, kind: 'mount', m: 5, label: 'Wood post adapter 6x6' },
-    { rx: /\bAD-35R\b/, kind: 'mount', m: 6, label: 'Round post adapter 3.5"' },
+    { rx: /\bAD-35R\b/, kind: 'mount', m: 6, label: 'Round slip fitter 3.5" (old code AD-35R)', alias: 'F24003' },
+    { rx: /\bF24003\b/, kind: 'mount', m: 6, label: 'Round slip fitter 3.5"' },
     { rx: /\b22F12-10PG\b/, kind: 'post', pt: 2, label: 'Square Telespar post 2-1/4" x 10 ft', sq: '2.25' },
     { rx: /\bRP238-10\b/, kind: 'post', pt: 1, label: 'Round post 2-3/8" x 10 ft' },
     { rx: /\bRP35-10\b/, kind: 'post', pt: 3, label: 'Round post 3.5" x 10 ft' },
@@ -5807,10 +5883,12 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (!M || !Array.isArray(M.items)) M = { v: 1, items: JSON.parse(JSON.stringify(SEED)), pos: [], seededAt: today() };
     if (!Array.isArray(M.pos)) M.pos = [];
     if (!M.settings) M.settings = {};
+    _rsv = null;
     try { normSuppliers(); } catch (e) {}
     try { applyFoxMap(); } catch (e) {}
   }
   function save() {
+    _rsv = null;
     try { normSuppliers(); etaAudit(); } catch (e) {}
     var raw = JSON.stringify(M);
     try { localStorage.setItem(KEY, raw); } catch (e) {}
@@ -5848,10 +5926,49 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     var c = catBySupplierPn(it.supplierPn);
     return c ? { pn: pnd(c.pn).length === 7 ? pnd(c.pn) : c.pn, how: 'auto' } : { pn: '', how: '' };
   }
+
+  /* ----- safety stock: parts kept in reserve to build a set number of devices without allocation (set per master BOM) ----- */
+  var RSV_DEF = [
+    { key: '100-2111', label: 'RRFB (Dual)', n: 30 }, { key: '101-1122', label: 'RS-12', n: 10 }, { key: '101-2122', label: 'RS-12 Full Matrix', n: 2 },
+    { key: '103-1311', label: 'Flashing Sign', n: 2 }, { key: '102-1111', label: 'Flashing Beacon', n: 2 }
+  ];
+  var _rsv = null;
+  function rsvCfg() {
+    M.settings = M.settings || {};
+    var r = M.settings.reserve; if (!r || typeof r !== 'object') r = M.settings.reserve = { on: true, n: {} };
+    if (!r.n) r.n = {};
+    RSV_DEF.forEach(function (d) { if (r.n[d.key] === undefined) r.n[d.key] = d.n; });
+    return r;
+  }
+  function rsvMap() {   // { per: reserve qty by Fox P/N, first: the one stock line that carries it }
+    if (_rsv) return _rsv;
+    var r = rsvCfg(), per = {}, first = {}, B = window.MASTER_BOMS_V2026 || {};
+    if (r.on) {
+      RSV_DEF.forEach(function (d) {
+        var n = num(r.n[d.key]); if (n <= 0) return;
+        (B[d.key] || []).forEach(function (l) { var k = pnd(l.pn); if (k.length === 7) per[k] = (per[k] || 0) + num(l.qty) * n; });
+      });
+      Object.keys(per).forEach(function (k) { per[k] = Math.ceil(per[k] - 1e-9); });
+      M.items.forEach(function (it) { var fx = foxOf(it).pn; if (fx && per[fx] && !first[fx]) first[fx] = it.id; });
+    }
+    return (_rsv = { per: per, first: first });
+  }
+  function rsvOf(it) { var m = rsvMap(), fx = foxOf(it).pn; return (fx && m.first[fx] === it.id) ? (m.per[fx] || 0) : 0; }
+  function effMin(it) { var mn = (it.min == null || it.min === '') ? null : num(it.min), r = rsvOf(it); return (mn == null && !r) ? null : (mn || 0) + r; }
+  function reorderQty(it) { var mn = (it.min == null || it.min === '') ? 0 : num(it.min); return Math.max(1, mn * 2 + rsvOf(it) - num(it.qty)); }
+  function rsvPanel() {
+    var r = rsvCfg(), m = rsvMap(), untracked = 0, parts = Object.keys(m.per).length;
+    Object.keys(m.per).forEach(function (k) { if (!m.first[k]) untracked++; });
+    return '<details class="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3"><summary class="text-xs font-bold text-slate-800 cursor-pointer">Safety stock (reserve): ' + (r.on ? 'ON, ' + parts + ' parts' : 'OFF') + '</summary>' +
+      '<p class="text-[11px] text-slate-600 mt-2 mb-2">Parts kept in reserve so these devices can be built without being allocated to a job. The reserve comes from each master BOM and is added to the minimum: a line is LOW when it falls to the minimum plus the reserve, and the draft purchase request restores it.</p>' +
+      '<label class="text-xs font-semibold text-slate-700 mr-3"><input type="checkbox" data-mgrsvon="1"' + (r.on ? ' checked' : '') + '> Keep safety stock</label>' +
+      '<div class="flex flex-wrap gap-3 mt-2">' + RSV_DEF.map(function (d) { return '<label class="text-[11px] font-semibold text-slate-700">' + h(d.label) + '<br><input type="number" min="0" step="1" data-mgrsvn="' + d.key + '" value="' + h(r.n[d.key]) + '" class="w-20 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></label>'; }).join('') + '</div>' +
+      (untracked ? '<p class="text-[11px] text-amber-800 mt-2">' + untracked + ' reserve part' + (untracked > 1 ? 's are' : ' is') + ' not in the stock list yet (add them as stock lines to track them).</p>' : '') + '</details>';
+  }
   function flagsOf(it) {
     var f = [], q = num(it.qty);
     if (!foxOf(it).pn) f.push('nofox');
-    if (q <= 0) f.push('out'); else if (it.min != null && it.min !== '' && q <= num(it.min)) f.push('low');
+    if (q <= 0) f.push('out'); else { var em = effMin(it); if (em != null && q <= em) f.push('low'); }
     var w = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); });
     if (q > 0 && w.length >= 4) {
       var last = w.slice(-4).map(function (k) { return it.counts[k]; });
@@ -5927,15 +6044,17 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         '<td class="py-2 px-3 text-slate-600">' + h(it.supplier) + (it.supplierPn ? '<div class="font-mono text-[10px] text-slate-500">' + h(it.supplierPn) + '</div>' : '') + '</td>' +
         '<td class="py-2 px-3"><input type="number" min="0" step="1" data-mgqty="' + it.id + '" value="' + h(it.qty == null ? '' : it.qty) + '" title="' + h(hist) + '" class="w-20 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
         '<td class="py-2 px-3"><input type="number" min="0" step="1" data-mgmin="' + it.id + '" value="' + h(it.min == null ? '' : it.min) + '" placeholder="-" class="w-16 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
+        '<td class="py-2 px-3 text-right text-slate-600">' + (rsvOf(it) ? '<b>' + rsvOf(it) + '</b>' : '<span class="text-slate-300">-</span>') + '</td>' +
         '<td class="py-2 px-3 space-x-1">' + (fl.length ? fl.map(chip).join(' ') : '<span class="text-emerald-700 font-bold text-[10px]">OK</span>') + '</td>' +
         '<td class="py-2 px-3 text-slate-400 text-[10px] whitespace-nowrap">' + (it.asOf ? h(it.asOf) : '') + '</td></tr>';
     }).join('');
     return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">' +
       '<div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">' +
         '<div class="rounded-xl border p-3 bg-slate-50 text-slate-800 border-slate-200"><div class="text-2xl font-extrabold">' + s.n + '</div><div class="text-[11px] font-semibold">Stock lines</div></div>' +
-        card('out', 'Out of stock', 'bg-rose-50 text-rose-900 border-rose-200') + card('low', 'Below minimum', 'bg-amber-50 text-amber-900 border-amber-200') +
+        card('out', 'Out of stock', 'bg-rose-50 text-rose-900 border-rose-200') + card('low', 'Below minimum / reserve', 'bg-amber-50 text-amber-900 border-amber-200') +
         card('nofox', 'Need a Fox P/N', 'bg-violet-50 text-violet-900 border-violet-200') + card('still', 'No movement (4 wks)', 'bg-slate-100 text-slate-800 border-slate-300') +
       '</div>' +
+      rsvPanel() +
       '<div class="flex flex-wrap items-center gap-2 mb-3">' +
         '<input id="mgSearch" type="text" value="' + h(filt.q) + '" placeholder="Search Fox P/N, description, supplier, supplier P/N..." class="flex-1 min-w-[220px] text-xs px-3 py-2 border border-slate-300 rounded-xl">' +
         '<select id="mgRack" class="text-xs px-2 py-2 border border-slate-300 rounded-xl"><option value="">All racks</option>' + Object.keys(racks).sort().map(function (r) { return '<option value="' + h(r) + '"' + (filt.rack === r ? ' selected' : '') + '>Rack ' + h(r) + '</option>'; }).join('') + '</select>' +
@@ -5945,8 +6064,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       '</div>' +
       '<p class="text-[11px] text-slate-500 mb-2">Counts you type are saved under this week (<b>' + wk + '</b>) so the weekly history is kept. Hover a count to see past weeks. Set a minimum to get LOW alerts.</p>' +
       '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr>' +
-        '<th class="py-2 px-3">Loc</th><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Description</th><th class="py-2 px-3">Supplier / Supplier P/N</th><th class="py-2 px-3">On hand</th><th class="py-2 px-3">Min</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Counted</th></tr></thead>' +
-        '<tbody class="divide-y divide-slate-100">' + (rows || '<tr><td colspan="8" class="py-6 text-center text-slate-400">No stock lines match.</td></tr>') + '</tbody></table></div></div>';
+        '<th class="py-2 px-3">Loc</th><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Description</th><th class="py-2 px-3">Supplier / Supplier P/N</th><th class="py-2 px-3">On hand</th><th class="py-2 px-3">Min</th><th class="py-2 px-3">Reserve</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Counted</th></tr></thead>' +
+        '<tbody class="divide-y divide-slate-100">' + (rows || '<tr><td colspan="9" class="py-6 text-center text-slate-400">No stock lines match.</td></tr>') + '</tbody></table></div></div>';
   }
 
   /* ---------- purchase requests ---------- */
@@ -5972,8 +6091,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     var groups = {}, n = 0;
     M.items.forEach(function (it) {
       var fl = flagsOf(it); if (fl.indexOf('out') < 0 && fl.indexOf('low') < 0) return;
-      if (it.min == null || it.min === '') return;   // only parts with a minimum have a defined reorder level
-      var want = Math.max(1, num(it.min) * 2 - num(it.qty));
+      if (effMin(it) == null) return;   // only parts with a minimum or a safety stock have a defined reorder level
+      var want = reorderQty(it);
       var s = it.supplier || '(no supplier)'; groups[s] = groups[s] || [];
       groups[s].push({ itemId: it.id, fox: foxOf(it).pn, desc: it.desc, supplierPn: it.supplierPn, qty: want }); n++;
     });
@@ -6173,11 +6292,11 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     var open = openPoIds(), groups = {}, n = 0;
     M.items.forEach(function (it) {
       var fl = flagsOf(it); if (fl.indexOf('out') < 0 && fl.indexOf('low') < 0) return;
-      if (it.min == null || it.min === '' || open[it.id]) return;
+      if (effMin(it) == null || open[it.id]) return;
       var s = it.supplier || '(no supplier)'; groups[s] = groups[s] || [];
-      groups[s].push({ itemId: it.id, fox: foxOf(it).pn, desc: it.desc, supplierPn: it.supplierPn, qty: Math.max(1, num(it.min) * 2 - num(it.qty)) }); n++;
+      groups[s].push({ itemId: it.id, fox: foxOf(it).pn, desc: it.desc, supplierPn: it.supplierPn, qty: reorderQty(it) }); n++;
     });
-    Object.keys(groups).forEach(function (s) { addLinesToPo(s, groups[s], 'Auto: below minimum'); });
+    Object.keys(groups).forEach(function (s) { addLinesToPo(s, groups[s], 'Auto: below minimum / safety stock'); });
     if (n) save();
     return n;
   }
@@ -6236,7 +6355,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var fu = followUps();
       if (fu.length) cards.push(card('bg-violet-50 border-violet-300 text-slate-900', '🧾 Orders to follow up (' + fu.length + ')', '<ul class="text-sm list-disc ml-5 mb-3">' + fu.map(function (f) { return '<li>' + h(f.text) + '</li>'; }).join('') + '</ul><button type="button" data-mgtab="po" class="px-4 py-2 bg-violet-700 text-white text-sm font-bold rounded-xl">Open purchase requests</button>'));
       if (st.nofox) cards.push(card('bg-white border-slate-300 text-slate-900', '🔗 ' + st.nofox + ' stock lines need a Fox part number', '<p class="text-sm mb-2">Until they are linked, the Build check cannot see them.</p><button type="button" data-mgtab="stock" data-mgflagjump="nofox" class="px-4 py-2 bg-slate-900 text-white text-sm font-bold rounded-xl">Link parts</button>'));
-      var nomin = M.items.filter(function (it) { return it.min == null || it.min === ''; }).length;
+      var nomin = M.items.filter(function (it) { return (it.min == null || it.min === '') && !rsvOf(it); }).length;
       if (nomin) cards.push(card('bg-white border-slate-300 text-slate-900', '📉 ' + nomin + ' lines have no minimum', '<p class="text-sm">Automatic reordering only works for lines with a minimum. Set minimums on the Stock tab, starting with the parts you cannot run out of.</p>'));
     }
     var allDone = !cards.length;
@@ -6246,7 +6365,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 
   /* ----- product code and build check (manager) ----- */
   var codeSel = { p: '100', vals: {} };
-  function defVals(p) { var sp = DC().SPEC[p], v = {}; sp.fields.forEach(function (f, i) { var k = 0; while (k < f.vals.length && f.vals[k] === null) k++; v[i] = f.from + k; }); return v; }
+  function defVals(p) { var sp = DC().SPEC[p], v = {}; sp.fields.forEach(function (f, i) { var k = 0; while (k < f.vals.length && f.vals[k] === null) k++; v[i] = f.name === 'Mount' ? 1 : f.from + k; }); return v; }
   function fIdx(sp, name) { for (var i = 0; i < sp.fields.length; i++) if (sp.fields[i].name === name) return i; return -1; }
   function curCode() {
     var sp = DC().SPEC[codeSel.p]; var vals = sp.fields.map(function (f, i) { return codeSel.vals[i] !== undefined ? codeSel.vals[i] : defVals(codeSel.p)[i]; });
@@ -6263,14 +6382,14 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var cur = codeSel.vals[i] !== undefined ? codeSel.vals[i] : dv[i];
       var noPost = !(Number(codeSel.vals[fIdx(sp, 'Post type')] !== undefined ? codeSel.vals[fIdx(sp, 'Post type')] : dv[fIdx(sp, 'Post type')]) > 0);
       var lockOpt = function (k) { var v = f.from + k; if (f.name === 'Post prep') return codeSel.p !== '100' || noPost ? v !== 0 : false; if (f.name === 'Post height') return noPost ? v !== 0 : v === 0; if (f.name === 'Breakaway') return noPost ? v !== 0 : false; if (f.name === 'Post burial') { var baCur = Number(codeSel.vals[fIdx(sp, 'Breakaway')] !== undefined ? codeSel.vals[fIdx(sp, 'Breakaway')] : dv[fIdx(sp, 'Breakaway')]); return noPost ? v !== 0 : (baCur === 1 ? v === 0 : false); } return false; };
-      return '<div>' + lbl((i + 1) + '. ' + h(f.name)) + '<select data-mgf="' + i + '" class="w-full text-xs px-2 py-2 border border-slate-300 rounded-xl">' + f.vals.map(function (t, k) { return t === null || lockOpt(k) ? '' : '<option value="' + (f.from + k) + '"' + (String(cur) === String(f.from + k) ? ' selected' : '') + '>' + (f.from + k) + ' = ' + h(t) + '</option>'; }).join('') + '</select></div>';
+      return '<div>' + lbl((i + 1) + '. ' + h(f.name)) + '<select data-mgf="' + i + '" class="w-full text-xs px-2 py-2 border border-slate-300 rounded-xl">' + (f.name === 'Mount' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] : f.vals.map(function (t0, k0) { return k0; })).map(function (k) { var t = f.vals[k]; return t === null || lockOpt(k) ? '' : '<option value="' + (f.from + k) + '"' + (String(cur) === String(f.from + k) ? ' selected' : '') + '>' + (f.from + k) + ' = ' + h(t) + '</option>'; }).join('') + '</select></div>';
     }).join('');
     return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"><div class="grid lg:grid-cols-2 gap-6"><div>' +
       '<h3 class="text-sm font-bold text-slate-900 mb-1">Build a final product code</h3><p class="text-[11px] text-slate-500 mb-3">Digits only, one meaning per position, last digit is a check digit. The print form is for quotes and labels; the scan form is for barcodes and typing.</p>' +
       '<div class="grid grid-cols-2 gap-3"><div class="col-span-2">' + lbl('Product') + '<select id="mgP" class="w-full text-xs px-2 py-2 border border-slate-300 rounded-xl">' + Object.keys(C.SPEC).map(function (k) { return '<option value="' + k + '"' + (codeSel.p === k ? ' selected' : '') + '>' + C.SPEC[k].letters + ' (' + k + ') = ' + h(C.SPEC[k].name) + '</option>'; }).join('') + '</select></div>' + fields + '</div></div>' +
       '<div><div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center"><div class="text-[10px] font-bold uppercase text-slate-500">Print form</div><div class="text-2xl font-extrabold font-mono text-slate-900" id="mgCodeOut">' + h(enc.print) + '</div>' +
       '<div class="text-[10px] font-bold uppercase text-slate-500 mt-2">Scan form</div><div class="text-xl font-bold font-mono text-slate-700">' + h(enc.scan) + '</div>' +
-      '<div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" id="mgCopyP" class="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg">Copy print form</button><button type="button" id="mgCopyS" class="px-3 py-1.5 bg-slate-700 text-white text-xs font-bold rounded-lg">Copy scan form</button><button type="button" id="mgCheckCode" class="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded-lg">Check stock for this code</button></div></div>' +
+      '<div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" id="mgCopyP" class="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg">Copy print form</button><button type="button" id="mgCopyS" class="px-3 py-1.5 bg-slate-700 text-white text-xs font-bold rounded-lg">Copy scan form</button><button type="button" id="mgCheckCode" class="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded-lg">Check stock for this code</button>' + (dec.ok && dec.prod === '100' && dec.vals[8] > 0 ? '<button type="button" id="mgDrill" class="px-3 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-lg">Print post drilling traveller</button>' : '') + '</div></div>' +
       '<h3 class="text-sm font-bold text-slate-900 mt-4 mb-1">Decode a code</h3><input id="mgDecIn" type="text" value="' + h(enc.print) + '" class="w-full text-xs font-mono px-3 py-2 border border-slate-300 rounded-xl" placeholder="RRFB-2111-00-1-031-1 or 10021110010311">' +
       '<div id="mgDecOut" class="mt-2 text-xs text-slate-700">' + decodeHtml(dec) + '</div></div></div></div>';
   }
@@ -6287,6 +6406,27 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     var lb = baseBom(chk.code);
     if (lb) return { kind: 'legacy', bom: { key: lb.key, exact: lb.exact, lines: lb.lines.map(function (l) { return { pn: l.pn, name: l.name, l2: l.l2, supplier: l.supplier, supplierPn: l.supplierPn, qty: num(l.qty), total: num(l.qty) * Math.max(1, num(chk.qty)) }; }), notes: [] } };
     return { kind: 'err', msg: p.error || 'Unknown code.' };
+  }
+
+  /* ----- mounting hardware list per mount, from the Post Adapter Hardware Cheat Sheet V1 (per system; RRFB pair halved) ----- */
+  var MOUNT_HW = {
+    '100|1': ['2 x HS2 bracket', '2 x 3/8 x 1 in hex bolt', '2 x 3/8 in nut', 'Push button, pre-wired: 2 x 14 x 1 hex self-tap', 'Push button, NOT pre-wired: 2 x 5/16 x 3.5 in hex bolt, 4 x 5/16 in washer, 2 x 5/16 in nylon locknut'],
+    '101|1': ['2 x HS2 bracket', '2 x S-38AL1.350 sign spacer', '2 x 3/8 x 2.5 in hex bolt', '2 x 3/8 in washer', '2 x 3/8 in nylon washer', '2 x 3/8 in nylon locknut'],
+    '103|1': ['2 x HS2 bracket', '2 x 3/8 x 1 in hex bolt', '2 x 3/8 in washer', '2 x 3/8 in nylon washer', '2 x 3/8 in nylon locknut'],
+    '100|2': ['1 x F22271 adapter (2 in square to 2-3/8 in round)', '4 x 3/8 x 3 in hex bolt, 8 x 3/8 in washer, 4 x 3/8 in nylon locknut (adapter)', '2 x 3/8 x 3 in hex bolt, 2 x 3/8 in nylon locknut (light bars)', 'Push button: 2 x 5/16 x 3.5 in hex bolt, 4 x 5/16 in washer, 2 x 5/16 in nylon locknut', 'Push-button sign frame F24050 (per sign): 4 x 1/4 x 5/8 in Phillips screw, 4 x 1/4 in nylon washer, 2 x 5/16 x 3 in hex bolt, 4 x 5/16 in washer, 2 x 5/16 in nylon locknut'],
+    '101|2': ['1 x F22271 adapter', '2 x 3/8 x 3 in hex bolt, 4 x 3/8 in washer, 2 x 3/8 in nylon locknut', 'Sign: 2 x S-38AL1.350 sign spacer, 2 x 5/16 x 4.5 in hex bolt, 4 x 5/16 in washer, 2 x 5/16 in nylon washer, 2 x 5/16 in nylon locknut'],
+    '101|9': ['2 x F25014 beacon mount (the cheat sheet names F25015 here: confirm)', '4 x 3/8 x 3 in lag bolt', '4 x 3/8 in washer', 'Sign: 2 x S-38AL1.350 sign spacer, 2 x 3/8 x 4 in lag bolt, 2 x 3/8 in washer, 2 x 3/8 in nylon washer'],
+    '101|0': ['2 x F25015 beacon mount', '4 x 3/8 x 3 in lag bolt', '4 x 3/8 in washer', 'Sign: 2 x S-38AL1.350 sign spacer, 2 x 3/8 x 4 in lag bolt, 2 x 3/8 in washer, 2 x 3/8 in nylon washer'],
+    '101|8': ['Flare leg sign bracket kit FB-021 (U)', '2 x S-38AL1.350 sign spacer', 'Cantilever arm F22514']
+  };
+  function mountHwHtml(cl) {
+    if (!cl || cl.kind !== 'new') return '';
+    var p = cl.parsed, sp = DC().SPEC[p.prod]; if (!sp.fields.some(function (f) { return f.name === 'Mount'; })) return '';
+    var m = DC().field(p.prod, p.vals, 'Mount'), list = MOUNT_HW[p.prod + '|' + m], units = Math.max(1, num(chk.qty));
+    var mlabel = DC().MOUNT[m] || ('Mount ' + m);
+    var inner = list ? '<ul class="list-disc ml-5 text-xs text-slate-700">' + list.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul><p class="text-[10px] text-slate-500 mt-1">Quantities are per system; multiply by the ' + units + ' unit' + (units > 1 ? 's' : '') + ' on the build. RRFB: one system is half of a pair. Source: Post Adapter Hardware Cheat Sheet V1.</p>'
+      : '<p class="text-xs text-slate-500">No hardware list for this mount in the cheat sheet yet. Confirm the fasteners with the manager.</p>';
+    return '<div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="text-[11px] font-bold uppercase text-slate-600 mb-1">Mounting hardware: ' + h(mlabel) + '</div>' + inner + '</div>';
   }
   function viewCheck() {
     var C = DC(), builds = activeBuilds(), cl = checkLines(), have = onHandByFox(), tr = trackedFox();
@@ -6313,7 +6453,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Product code</label><input id="mgChkCode" value="' + h(chk.code) + '" class="w-56 text-xs font-mono px-3 py-2 border border-slate-300 rounded-xl"></div>' +
       '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Units</label><input id="mgChkQty" type="number" min="1" value="' + h(chk.qty) + '" class="w-20 text-xs px-3 py-2 border border-slate-300 rounded-xl"></div>' +
       (short ? '<button type="button" id="mgShortPo" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl">Add ' + short + ' shortage' + (short > 1 ? 's' : '') + ' to purchase requests</button>' : '') + '</div>' + head +
-      '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Part</th><th class="py-2 px-3">Supplier / P/N</th><th class="py-2 px-3 text-right">Needed</th><th class="py-2 px-3 text-right">On hand</th><th class="py-2 px-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">' + body + '</tbody></table></div></div>';
+      '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Part</th><th class="py-2 px-3">Supplier / P/N</th><th class="py-2 px-3 text-right">Needed</th><th class="py-2 px-3 text-right">On hand</th><th class="py-2 px-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">' + body + '</tbody></table></div>' + mountHwHtml(cl) + '</div>';
   }
 
   function render() {
@@ -6364,6 +6504,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       else if (t.id === 'mgNewPo') newPoModal();
       else if (t.id === 'mgCopyP') { try { navigator.clipboard.writeText(curCode().print); toast('Print form copied'); } catch (err) {} }
       else if (t.id === 'mgCopyS') { try { navigator.clipboard.writeText(curCode().scan); toast('Scan form copied'); } catch (err) {} }
+      else if (t.id === 'mgDrill') { var dp = DC().parse(curCode().scan), hh = DC().drillSheetHtml(dp); if (!hh) return; var dw = window.open('', '_blank'); if (!dw) { toast('Allow pop-ups to print the drilling traveller'); return; } dw.document.open(); dw.document.write(hh); dw.document.close(); dw.focus(); setTimeout(function () { try { dw.print(); } catch (err) {} }, 400); }
       else if (t.id === 'mgCheckCode') { chk.code = curCode().scan; chk.buildId = ''; go('check'); }
       else if (t.id === 'mgShortPo') {
         var cl = checkLines(), have = onHandByFox(), tr = trackedFox(), groups = {}, nn = 0, C = DC();
@@ -6396,6 +6537,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var t = e.target;
       if (t.hasAttribute('data-mgqty')) { applyQty(t.getAttribute('data-mgqty'), t.value, false); render(); }
       else if (t.hasAttribute('data-mgmin')) { applyQty(t.getAttribute('data-mgmin'), t.value, true); render(); }
+      else if (t.hasAttribute('data-mgrsvon')) { rsvCfg().on = !!t.checked; _rsv = null; autoDraft(); save(); render(); }
+      else if (t.hasAttribute('data-mgrsvn')) { rsvCfg().n[t.getAttribute('data-mgrsvn')] = Math.max(0, num(t.value)); _rsv = null; autoDraft(); save(); render(); }
       else if (t.id === 'mgRack') { filt.rack = t.value; render(); }
       else if (t.id === 'mgP') { codeSel = { p: t.value, vals: {} }; render(); }
       else if (t.hasAttribute('data-mgf')) { codeSel.vals[Number(t.getAttribute('data-mgf'))] = Number(t.value); render(); }
@@ -10610,6 +10753,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               'All 7 adhesive square cable tie mount anchors verified',
               'Internal yellow solar enclosure specification sticker verified',
               '"CONNECT LAST" sticker placed directly above solar cable connection',
+              ...(isRrfbProd ? [] : ['Enclosure mounting tape (SOP-1744): at least +10 C, surface wiped with IPA, 75% coverage, 60 s pressure']),
               'External small serial sticker verified to EXACTLY MATCH internal yellow serial',
               'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
@@ -10640,9 +10784,10 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               `Post Stock & Profile: ${cleanPost} (Qty ${qty})`,
               `System Config: ${dualSingle ? dualSingle + " " : ""}${prod} — Color: ${color}`,
               'Top solar enclosure / slip-fitter wire exit hole height & orientation drilled',
-              `Lightbar mounting & wire pass-through holes drilled (${dualSingle === 'Dual' ? 'Front + Back' : 'Single Side'})`,
-              hasPb ? 'Pushbutton station & pedestrian sign holes drilled at 42"-48" ADA height' : 'Pushbutton holes: Not Required for this build',
-              'All wire feed-through holes deburred, chamfered & cold-galv / grommet checked',
+              `Light bar hole: 1-1/4" hole saw, 8.5" down from the TOP (clean end) (${dualSingle === 'Dual' ? 'Dual: both sides, rotate the post 180 deg' : 'Single side'}) - SOP-1828`,
+              hasPb ? 'Push-button hole: 1-1/4" hole saw, measured up from the BOTTOM (rough end): 42" (36" with a 6" breakaway coupler) + 12" per foot buried. Use the product code drilling traveller (Magnus > Product code)' : 'Pushbutton holes: Not Required for this build',
+              hasPb ? 'Two 7/32" mounting holes for the push-button case drilled (drill jig)' : 'Mounting holes: Not Required for this build',
+              'All holes filed, deburred and measured with a tape; heights recorded on the drilling traveller',
               'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
           });
@@ -10660,7 +10805,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             'Slip fitter mounted with 5/16" hex bolts at 60 deg tilt',
             'External antenna installed (adhesive removed, 1/2" wrench gentle torque)',
             `Battery (${bat}), Color (${color})${(rrfbPro === 'Yes' || (opts && opts.hasDataCollection)) ? ', Micro-SD Card (401-0155) installed' : ''} & controller verified`,
-            'Settings: [ ] Default • QC1 functional & flash verification passed',
+            'Victron Blue controller firmware updated before use (SOP-1830)',
+            ...(isRrfbProd ? ['Beacon flasher RLYG2F set to 1 (slowest, about 57 flashes/min); LED drivers LDD-500HW / 350HW; battery above 12 V (SOP-1756)'] : []),
+            'Settings: [ ] Default • QC1 functional & flash verification passed, signed by the assembly tech before the build is marked complete (SOP-1817)',
             'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
           ]
         });
@@ -10669,7 +10816,13 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             code: `${jobId}-PW`, stage: 'Post Wiring (PW)', type: 'Post Wiring', tech: 'Unassigned', prereq: 'PD+MA', prereqMet: false, status: 'Pending Queue',
             checkpoints: [
               'PD (Post Drilling) and MA (Main Assembly) prerequisites verified complete',
-              `Internal mast wiring routed through ${cleanPost} with strain relief & grommets`,
+              'Wiring and wiring holes confirmed already done (SOP-1674)',
+              'Post supported: push-button end (three holes) on a table, other end on a table or sawhorse; hole edges and post top filed smooth',
+              'Push-button case secured with the 2 self-tapping screws (three-hole reference), cup aligned with the post, snug but not over-tightened. Piezo: LED indicator to the TOP',
+              'Deutsch sockets fed through gasket, red silicone cap and cup, up the post and out of the light bar end; 3-pin connector reattached: socket 1 to pin A, socket 2 to pin B',
+              'Silicone applied where the wire passes through the red silicone cap; gasket aligned',
+              'Push-button front fitted with the 4 hex head screws (no cross-threading, snug plus a quarter turn)',
+              'IDL sign / frame and sign + light bar brackets pre-installed where specified or practical',
               'Terminal block continuity & polarity verified',
               'Label EVERY cable at both ends (cable ID / destination) per the SOP before moving on'
             ]
@@ -10678,8 +10831,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         wos.push({
           code: `${jobId}-PA`, stage: 'Packaging (PA)', type: 'Packaging', tech: 'Unassigned', prereq: includePost ? 'MA+PW' : 'MA', prereqMet: false, status: 'Pending Queue',
           checkpoints: [
-            'QC2 Final Intake & Receiving sign-off verified',
+            'QC2 signed by the supervisor (independent of the builder) before shipment (SOP-1819)',
             `Instapack foam, manuals, ${rrfbPro === 'Yes' ? 'Micro-SD Card, ' : ''}Telespar/Post Hardware Kit packed`,
+            ...(includePost ? ['Push button covered with a folded foam sheet and clingwrapped; post open end clingwrapped with the cable ends coiled and tucked in; post racked with the push button facing UP'] : []),
             'Skid strapped, shipping placard & destination BOL affixed'
           ]
         });
@@ -18583,9 +18737,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 71;
+    window.DTX_BUILD_NUM = 72;
     window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #071 • 2026-12-10';
+    window.DTX_BUILD_TAG = 'Build #072 • 2026-12-10';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -18700,7 +18854,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #071</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #072</span>
         </button>
       </div>
     </div>
