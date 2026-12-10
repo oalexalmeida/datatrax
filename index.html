@@ -6016,7 +6016,79 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     M.items.forEach(function (it) { flagsOf(it).forEach(function (f) { s[f]++; }); });
     return s;
   }
+
+  /* ----- stock health graphics ----- */
+  var _inc = null;
+  function incomingMap() {   // on order, from the open POs that have lines: itemId -> { qty, eta }
+    var m = {};
+    M.pos.forEach(function (p) {
+      if (p.status === 'Received' || p.status === 'Draft') return;   // a draft is not ordered yet
+      (p.lines || []).forEach(function (l) {
+        var left = num(l.qty) - num(l.received); if (left <= 0 || !l.itemId) return;
+        var x = m[l.itemId] = m[l.itemId] || { qty: 0, eta: '', pos: [] };
+        x.qty += left; if (p.eta && (!x.eta || p.eta < x.eta)) x.eta = p.eta; x.pos.push(p.sfPo || p.id);
+      });
+    });
+    return m;
+  }
+  function incFox() {   // on order by Fox P/N
+    var out = {}, inc = _inc || incomingMap();
+    M.items.forEach(function (it) { var x = inc[it.id], fx = foxOf(it).pn; if (x && fx) out[fx] = (out[fx] || 0) + x.qty; });
+    return out;
+  }
+  function healthOf(it) {   // ok | low | rsv | out
+    var q = num(it.qty), fl = flagsOf(it), r = rsvOf(it);
+    if (fl.indexOf('out') >= 0) return 'out';
+    if (r > 0 && q < r) return 'rsv';
+    if (fl.indexOf('low') >= 0) return 'low';
+    return 'ok';
+  }
+  var HC = { ok: '#16a34a', low: '#f59e0b', rsv: '#ea580c', out: '#dc2626' }, HL = { ok: 'OK', low: 'Low', rsv: 'Below reserve', out: 'Out' };
+  function healthHtml() {
+    var c = { ok: 0, low: 0, rsv: 0, out: 0 }, n = 0;
+    M.items.forEach(function (it) { c[healthOf(it)]++; n++; });
+    if (!n) return '';
+    var order = ['out', 'rsv', 'low', 'ok'], R = 44, C = 2 * Math.PI * R, off = 0;
+    var arcs = order.map(function (k) { var len = c[k] / n * C, a = '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + HC[k] + '" stroke-width="16" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"/>'; off += len; return len > 0 ? a : ''; }).join('');
+    var pct = Math.round(c.ok / n * 100);
+    var bar = order.map(function (k) { return c[k] ? '<div style="width:' + (c[k] / n * 100).toFixed(2) + '%;background:' + HC[k] + '" title="' + HL[k] + ': ' + c[k] + '"></div>' : ''; }).join('');
+    var legend = order.map(function (k) { return '<div style="display:flex;align-items:center;gap:6px" class="text-xs text-slate-700"><span style="background:' + HC[k] + '" class="inline-block w-3 h-3 rounded-sm"></span><b>' + c[k] + '</b> ' + HL[k] + '</div>'; }).join('');
+    return '<div class="rounded-xl border border-slate-200 bg-white p-3 flex items-center gap-4"><svg viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="Stock health"><circle cx="60" cy="60" r="' + R + '" fill="none" stroke="#e2e8f0" stroke-width="16"/>' + arcs + '<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">' + pct + '%</text><text x="60" y="74" text-anchor="middle" font-size="10" fill="#64748b">healthy</text></svg>' +
+      '<div class="flex-1 min-w-0"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1">Stock health (' + n + ' lines)</div><div class="flex h-4 rounded-full overflow-hidden bg-slate-200 mb-2">' + bar + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 18px">' + legend + '</div></div></div>';
+  }
+  function canBuildHtml() {
+    var r = rsvCfg(), have = onHandByFox(), tr = trackedFox(), inc = incFox(), B = window.MASTER_BOMS_V2026 || {};
+    var cards = RSV_DEF.map(function (d) {
+      var tgt = num(r.n[d.key]), lim = null, limInc = null, tracked = 0, total = 0, seen = {};
+      (B[d.key] || []).forEach(function (l) {
+        var k = pnd(l.pn), per = num(l.qty); if (k.length !== 7 || per <= 0 || seen[k]) return; seen[k] = 1; total++;
+        if (!tr[k]) return; tracked++;
+        var b = Math.floor((have[k] || 0) / per + 1e-9), bi = Math.floor(((have[k] || 0) + (inc[k] || 0)) / per + 1e-9);
+        if (lim === null || b < lim.b) lim = { b: b, name: l.name, pn: l.pn };
+        if (limInc === null || bi < limInc) limInc = bi;
+      });
+      var cur = lim ? lim.b : 0, withInc = limInc === null ? 0 : limInc, scale = Math.max(tgt, withInc, cur, 1);
+      var col = !tgt ? '#64748b' : (cur >= tgt ? '#16a34a' : (cur >= tgt / 2 ? '#f59e0b' : '#dc2626'));
+      return '<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="flex items-baseline justify-between"><div class="text-xs font-bold text-slate-800">' + h(d.label) + '</div><div class="text-[11px] text-slate-500">target ' + tgt + '</div></div>' +
+        '<div class="relative h-3 rounded-full bg-slate-200 mt-2 overflow-hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, withInc / scale * 100).toFixed(1) + '%;background:' + col + ';opacity:.35"></div><div style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, cur / scale * 100).toFixed(1) + '%;background:' + col + '"></div>' +
+        (tgt ? '<div style="position:absolute;top:-1px;bottom:-1px;left:' + Math.min(100, tgt / scale * 100).toFixed(1) + '%;width:2px;background:#0f172a"></div>' : '') + '</div>' +
+        '<div class="mt-1.5 text-lg font-extrabold" style="color:' + col + '">' + cur + '<span class="text-[11px] font-semibold text-slate-500"> can build now</span>' + (withInc > cur ? '<span class="text-[11px] font-semibold text-slate-500"> | ' + withInc + ' with open POs</span>' : '') + '</div>' +
+        '<div class="text-[10px] text-slate-500 leading-tight">' + (lim ? 'Limited by ' + h(String(lim.name).slice(0, 38)) + ' (' + h(lim.pn) + ')' : 'No BOM part is in the stock list yet') + '<br>' + tracked + ' of ' + total + ' BOM parts are in the stock list' + (tracked < total ? ' (the rest are not counted)' : '') + '</div></div>';
+    }).join('');
+    return '<div class="mb-4"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1">How many devices can current stock build? (black mark = safety-stock target, pale bar = with open POs)</div><div class="grid grid-cols-2 lg:grid-cols-5 gap-2">' + cards + '</div></div>';
+  }
+  function coverCell(it) {
+    var q = num(it.qty), r = rsvOf(it), mn = (it.min == null || it.min === '') ? 0 : num(it.min), T = mn * 2 + r;
+    if (!(T > 0)) return '<span class="text-slate-300">-</span>';
+    var em = mn + r, hl = healthOf(it), pct = Math.max(0, Math.min(100, q / T * 100)), tick = Math.min(100, em / T * 100);
+    return '<div title="' + q + ' on hand, low at ' + em + ', target ' + T + '" style="width:92px"><div class="relative h-2.5 rounded-full bg-slate-200 overflow-hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pct.toFixed(1) + '%;background:' + HC[hl] + '"></div><div style="position:absolute;top:0;bottom:0;left:' + tick.toFixed(1) + '%;width:2px;background:#0f172a"></div></div><div class="text-[9px] text-slate-500 mt-0.5">' + q + ' / ' + T + '</div></div>';
+  }
+  function incomingCell(it) {
+    var x = (_inc || {})[it.id]; if (!x) return '<span class="text-slate-300">-</span>';
+    return '<div class="text-[11px] font-bold text-sky-700" title="' + h(x.pos.join(', ')) + '">+' + x.qty + '</div>' + (x.eta ? '<div class="text-[9px] text-slate-500">' + h(x.eta) + '</div>' : '');
+  }
   function viewStock() {
+    _inc = incomingMap();
     var s = stats(), wk = isoWeek(new Date());
     var racks = {}; M.items.forEach(function (it) { if (it.rack) racks[it.rack] = 1; });
     var card = function (k, label, cls) {
@@ -6045,6 +6117,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         '<td class="py-2 px-3"><input type="number" min="0" step="1" data-mgqty="' + it.id + '" value="' + h(it.qty == null ? '' : it.qty) + '" title="' + h(hist) + '" class="w-20 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
         '<td class="py-2 px-3"><input type="number" min="0" step="1" data-mgmin="' + it.id + '" value="' + h(it.min == null ? '' : it.min) + '" placeholder="-" class="w-16 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
         '<td class="py-2 px-3 text-right text-slate-600">' + (rsvOf(it) ? '<b>' + rsvOf(it) + '</b>' : '<span class="text-slate-300">-</span>') + '</td>' +
+        '<td class="py-2 px-3">' + coverCell(it) + '</td><td class="py-2 px-3">' + incomingCell(it) + '</td>' +
         '<td class="py-2 px-3 space-x-1">' + (fl.length ? fl.map(chip).join(' ') : '<span class="text-emerald-700 font-bold text-[10px]">OK</span>') + '</td>' +
         '<td class="py-2 px-3 text-slate-400 text-[10px] whitespace-nowrap">' + (it.asOf ? h(it.asOf) : '') + '</td></tr>';
     }).join('');
@@ -6054,7 +6127,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         card('out', 'Out of stock', 'bg-rose-50 text-rose-900 border-rose-200') + card('low', 'Below minimum / reserve', 'bg-amber-50 text-amber-900 border-amber-200') +
         card('nofox', 'Need a Fox P/N', 'bg-violet-50 text-violet-900 border-violet-200') + card('still', 'No movement (4 wks)', 'bg-slate-100 text-slate-800 border-slate-300') +
       '</div>' +
-      rsvPanel() +
+      '<div class="mb-3">' + healthHtml() + '</div>' + canBuildHtml() + rsvPanel() +
       '<div class="flex flex-wrap items-center gap-2 mb-3">' +
         '<input id="mgSearch" type="text" value="' + h(filt.q) + '" placeholder="Search Fox P/N, description, supplier, supplier P/N..." class="flex-1 min-w-[220px] text-xs px-3 py-2 border border-slate-300 rounded-xl">' +
         '<select id="mgRack" class="text-xs px-2 py-2 border border-slate-300 rounded-xl"><option value="">All racks</option>' + Object.keys(racks).sort().map(function (r) { return '<option value="' + h(r) + '"' + (filt.rack === r ? ' selected' : '') + '>Rack ' + h(r) + '</option>'; }).join('') + '</select>' +
@@ -6064,8 +6137,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       '</div>' +
       '<p class="text-[11px] text-slate-500 mb-2">Counts you type are saved under this week (<b>' + wk + '</b>) so the weekly history is kept. Hover a count to see past weeks. Set a minimum to get LOW alerts.</p>' +
       '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr>' +
-        '<th class="py-2 px-3">Loc</th><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Description</th><th class="py-2 px-3">Supplier / Supplier P/N</th><th class="py-2 px-3">On hand</th><th class="py-2 px-3">Min</th><th class="py-2 px-3">Reserve</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Counted</th></tr></thead>' +
-        '<tbody class="divide-y divide-slate-100">' + (rows || '<tr><td colspan="9" class="py-6 text-center text-slate-400">No stock lines match.</td></tr>') + '</tbody></table></div></div>';
+        '<th class="py-2 px-3">Loc</th><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Description</th><th class="py-2 px-3">Supplier / Supplier P/N</th><th class="py-2 px-3">On hand</th><th class="py-2 px-3">Min</th><th class="py-2 px-3">Reserve</th><th class="py-2 px-3">Cover</th><th class="py-2 px-3">On order</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Counted</th></tr></thead>' +
+        '<tbody class="divide-y divide-slate-100">' + (rows || '<tr><td colspan="11" class="py-6 text-center text-slate-400">No stock lines match.</td></tr>') + '</tbody></table></div></div>';
   }
 
   /* ---------- purchase requests ---------- */
@@ -6105,7 +6178,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var next = PO_FLOW[PO_FLOW.indexOf(p.status) + 1];
       return '<div class="border border-slate-200 rounded-xl p-4 bg-white" data-po="' + p.id + '">' +
         '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><span class="font-mono font-bold text-slate-900">' + h(p.id) + '</span> <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ' + PO_CLS[p.status] + '">' + p.status + '</span>' +
-          '<span class="ml-2 text-xs text-slate-600">' + h(p.supplier || '(supplier?)') + '</span></div>' +
+          '<span class="ml-2 text-xs text-slate-600">' + h(p.supplier || '(supplier?)') + '</span>' + (p.headerOnly && !(p.lines || []).length ? '<span class="ml-2 text-[10px] text-violet-700 font-semibold">header only (from the Open PO report)</span>' : '') + '</div>' +
           '<div class="text-[11px] text-slate-500">' + h(p.created) + (p.requester ? ' by ' + h(p.requester) : '') + (p.buildRef ? ' - for ' + h(p.buildRef) : '') + '</div></div>' +
         ((p.sfPo || p.sfStatus || p.tracking || p.sfNotes) ? '<div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mb-2">' + (p.sfPo ? 'Salesforce <b>' + h(p.sfPo) + '</b>' : '') + (p.sfStatus ? ' | ' + h(p.sfStatus) : '') + (p.tracking ? ' | Tracking ' + h(p.tracking) : '') + (p.sfTotal ? ' | ' + h(p.sfCurrency || '') + ' ' + Number(p.sfTotal).toLocaleString() : '') + (p.sfNotes ? '<div class="text-slate-500 mt-0.5">' + h(String(p.sfNotes).slice(0, 240)) + '</div>' : '') + '</div>' : '') +
         '<table class="w-full text-xs text-slate-700 mb-2"><thead class="text-[10px] uppercase text-slate-500"><tr><th class="text-left py-1">Fox P/N</th><th class="text-left">Description</th><th class="text-left">Supplier P/N</th><th class="text-right">Qty</th><th class="text-right">Received</th></tr></thead><tbody>' +
@@ -6122,7 +6195,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         '</div></div>';
     }).join('');
     return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-bold text-slate-900">Purchase requests</h3>' +
-      '<div class="flex gap-2"><button type="button" id="mgUpPo" class="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl">📎 Upload Salesforce PO PDF</button><button type="button" id="mgNewPo" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl">+ New request</button></div></div>' +
+      '<div class="flex gap-2"><button type="button" id="mgUpPo" class="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl">📎 Upload Salesforce PO PDF or Open PO report</button><button type="button" id="mgNewPo" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl">+ New request</button></div></div>' +
       '<p class="text-[11px] text-slate-500 mb-3">Draft, Requested, Ordered, Received. Receiving adds the quantities to stock. Type the Salesforce PO number once it exists (until Salesforce is retired).</p>' +
       '<div class="space-y-3">' + (rows || '<div class="text-xs text-slate-400 py-6 text-center">No purchase requests yet. Use "Draft purchase requests for OUT / LOW" on the Stock tab, or the Build check.</div>') + '</div></div>';
   }
@@ -6711,7 +6784,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       '<button type="button" id="mgPrintCount" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-lg">🖨 Print count sheet</button>' +
       '<button type="button" id="mgXlsCount" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg">⬇ Excel count file</button>' +
       '<button type="button" id="mgUpCount" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg">⬆ Upload counted Excel file</button></div>' +
-      '<div class="flex flex-wrap items-center gap-2"><button type="button" id="mgUpPo" class="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold rounded-lg">📎 Upload Salesforce PO PDF</button>' +
+      '<div class="flex flex-wrap items-center gap-2"><button type="button" id="mgUpPo" class="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold rounded-lg">📎 Upload Salesforce PO PDF or Open PO report</button>' +
       '<span class="text-xs text-slate-500">You can pick several PDFs at once.</span></div>' +
       '</div>';
   }
@@ -6904,16 +6977,150 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     p.ignored = po.ignored.map(function (l) { return l.partNo + (l.price ? ' ($' + l.price + ')' : ''); });
     return { p: p, created: created };
   }
+  /* ----- Salesforce "Open PO" list report (printable view): one row per PO, no lines. Columns found from the header row; each cell is vertically centred on its row. ----- */
+  var SF_LABELS = [['sf', 'SF PO #'], ['qb', 'QB PO #'], ['vendor', 'Vendor'], ['name', 'PO Name'], ['poStatus', 'PO Status'], ['orderStatus', 'Order Status'], ['requested', 'Date Requested'], ['due', 'Date Due'], ['ordered', 'Date Ordered'], ['eta', 'ETA'], ['notes', 'Notes'], ['total', 'Total PO Value']];
+  function sfListHeader(items) {   // -> [{key, x}] or null
+    var hv = items.filter(function (i) { return /\bVendor\b/.test(i.s); })[0]; if (!hv) return null;
+    var hdr = items.filter(function (i) { return Math.abs(i.y - hv.y) <= 3; }).sort(function (a, b) { return a.x - b.x; });
+    var S = '', offs = [];
+    hdr.forEach(function (t) { offs.push(S.length); S += t.s + ' '; });
+    var pos = 0, cols = [];
+    for (var k = 0; k < SF_LABELS.length; k++) {
+      var at = S.indexOf(SF_LABELS[k][1], pos); if (at < 0) { if (SF_LABELS[k][0] === 'qb' || SF_LABELS[k][0] === 'eta' || SF_LABELS[k][0] === 'ordered') continue; return null; }
+      var ti = 0; for (var q = 0; q < offs.length; q++) if (offs[q] <= at) ti = q;
+      cols.push({ key: SF_LABELS[k][0], x: hdr[ti].x, y: hdr[ti].y }); pos = at + SF_LABELS[k][1].length;
+    }
+    return cols.length >= 8 && cols[0].key === 'sf' ? { cols: cols, y: hv.y } : null;
+  }
+  function sfListParse(pages) {   // pages: [{items:[{x, y (down), s}]}] -> { ok, pos: [...] }
+    var hdr = null, out = [];
+    pages.forEach(function (pg) {
+      var items = pg.items.map(function (i) { return { x: i.x, y: i.y, s: sfClean(i.s) }; }).filter(function (i) { return i.s; });
+      var hh = sfListHeader(items); if (hh) hdr = hh; if (!hdr) return;
+      var cols = hdr.cols, hy = hh ? hh.y : -1e9;
+      var colOf = function (x) { var c = 0; for (var i = 0; i < cols.length; i++) if (cols[i].x <= x + 6) c = i; return c; };
+      var body = items.filter(function (i) { return i.y > hy + 4; });
+      var byCol = {}; cols.forEach(function (c) { byCol[c.key] = []; });
+      body.forEach(function (i) { byCol[cols[colOf(i.x)].key].push(i); });
+      var anchors = byCol.sf.filter(function (i) { return /PO-\d{3,}/.test(i.s); }).sort(function (a, b) { return a.y - b.y; });
+      var lines = {}, pitch = 99;
+      cols.forEach(function (c) {
+        var arr = byCol[c.key].sort(function (a, b) { return a.y - b.y || a.x - b.x; }), ls = [];
+        arr.forEach(function (i) { var l = ls[ls.length - 1]; if (l && Math.abs(l.y - i.y) <= 2) { l.s += ' ' + i.s; } else ls.push({ y: i.y, s: i.s }); });
+        lines[c.key] = ls;
+        for (var k = 1; k < ls.length; k++) { var d = ls[k].y - ls[k - 1].y; if (d >= 5 && d < pitch) pitch = d; }
+      });
+      if (pitch === 99) pitch = 8;
+      var rows = anchors.map(function (a) { return { sfPo: (a.s.match(/PO-\d{3,}/) || [''])[0], y: a.y }; });
+      cols.forEach(function (c) {
+        if (c.key === 'sf') return;
+        var ls = lines[c.key], blocks = [];
+        ls.forEach(function (l) { var b = blocks[blocks.length - 1]; if (b && l.y - b.last <= pitch * 1.25) { b.t.push(l.s); b.last = l.y; } else blocks.push({ first: l.y, last: l.y, t: [l.s] }); });
+        blocks.forEach(function (b, bi) {
+          var ctr = (b.first + b.last) / 2, best = null, bd = 1e9;
+          rows.forEach(function (r) { var d = Math.abs(r.y - ctr); if (d < bd) { bd = d; best = r; } });
+          if (bi === 0 && out.length && (!best || bd > pitch * 1.5) && (!rows.length || b.first < rows[0].y - pitch * 1.5 || bd > pitch * 1.5)) best = out[out.length - 1];   // top of the page: the end of a row that continues from the previous page
+          if (!best) return;
+          best[c.key] = best[c.key] ? best[c.key] + ' ' + b.t.join(' ') : b.t.join(' ');
+        });
+      });
+      rows.forEach(function (r) { out.push(r); });
+    });
+    var pos = out.map(function (r) {
+      return { sfPo: r.sfPo, qbPo: sfClean(r.qb || ''), vendor: sfClean(r.vendor || ''), name: sfClean(r.name || ''), poStatus: sfClean(r.poStatus || ''), orderStatus: sfClean(r.orderStatus || ''),
+        requested: sfDate(r.requested), due: sfDate(r.due), ordered: sfDate(r.ordered), eta: sfDate(r.eta), notes: sfClean(r.notes || ''), total: sfMoney(r.total) };
+    });
+    return { ok: pos.length > 0, pos: pos };
+  }
+
+  function sfItemsFromPdf(pdf) {   // pdf.js document -> pages of {x, y (downwards), s}
+    var pages = [], chain = Promise.resolve();
+    for (var p = 1; p <= pdf.numPages; p++) (function (pg) {
+      chain = chain.then(function () { return pdf.getPage(pg); }).then(function (page) {
+        var vh = page.getViewport({ scale: 1 }).height;
+        return page.getTextContent().then(function (c) { pages.push({ items: c.items.filter(function (it) { return it.str && it.str.trim(); }).map(function (it) { return { x: it.transform[4], y: vh - it.transform[5], s: it.str }; }) }); });
+      });
+    })(p);
+    return chain.then(function () { return pages; });
+  }
   function readPoFiles(files) {
-    var plans = [], errs = [], chain = needPdf();
+    var plans = [], errs = [], lists = [], chain = needPdf();
     [].slice.call(files).forEach(function (f) {
-      chain = chain.then(function () { return f.arrayBuffer(); }).then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(sfRowsFromPdf).then(function (rows) {
-        var po = sfParse(rows); if (!po.ok) errs.push(f.name + ': this does not look like a Salesforce purchase order.'); else plans.push(planImport(po));
+      chain = chain.then(function () { return f.arrayBuffer(); }).then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+        return sfItemsFromPdf(pdf).then(function (pages) {
+          var isList = pages.some(function (pg) { return !!sfListHeader(pg.items.map(function (i) { return { x: i.x, y: i.y, s: sfClean(i.s) }; }).filter(function (i) { return i.s; })); });
+          if (isList) { var lp = sfListParse(pages); if (lp.ok) lists.push({ name: f.name, pos: lp.pos }); else errs.push(f.name + ': no purchase orders found in this report.'); return; }
+          return sfRowsFromPdf(pdf).then(function (rows) {
+            var po = sfParse(rows); if (!po.ok) errs.push(f.name + ': this does not look like a Salesforce purchase order.'); else plans.push(planImport(po));
+          });
+        });
       }).catch(function (e) { errs.push(f.name + ': ' + e.message); });
     });
-    return chain.then(function () { return { plans: plans, errs: errs }; });
+    return chain.then(function () { return { plans: plans, errs: errs, lists: lists }; });
+  }
+  /* ----- Open PO report: update the POs Magnus already has, create header-only ones for the rest, flag the ones missing from the report ----- */
+  function planList(lists) {
+    var rep = {}, rows = [];
+    lists.forEach(function (L) { L.pos.forEach(function (po) { if (po.sfPo && !rep[po.sfPo]) { rep[po.sfPo] = 1; rows.push(po); } }); });
+    var plan = rows.map(function (po) {
+      var p = null; M.pos.forEach(function (x) { if (!p && x.sfPo && x.sfPo === po.sfPo) p = x; });
+      if (!p && po.qbPo) M.pos.forEach(function (x) { if (!p && x.qbPo && x.qbPo === po.qbPo && !x.sfPo) p = x; });
+      var ch = [];
+      if (p) {
+        if (po.eta && po.eta !== (p.eta || '')) ch.push('ETA ' + (p.eta || 'none') + ' to ' + po.eta);
+        if (po.orderStatus && po.orderStatus !== (p.sfStatus || '')) ch.push('Salesforce status ' + (p.sfStatus || 'none') + ' to ' + po.orderStatus);
+        if (po.poStatus && po.poStatus !== (p.sfPoStatus || '')) ch.push('PO status ' + (p.sfPoStatus || 'none') + ' to ' + po.poStatus);
+        if (po.total && po.total !== p.sfTotal) ch.push('total ' + (p.sfTotal != null ? '$' + p.sfTotal : 'none') + ' to $' + po.total);
+        if (po.qbPo && po.qbPo !== (p.qbPo || '')) ch.push('QB PO ' + po.qbPo);
+        if (po.ordered && po.ordered !== (p.orderedOn || '')) ch.push('ordered ' + po.ordered);
+        if (po.notes !== (p.sfNotes || '').slice(0, 700) && po.notes) ch.push('notes');
+      }
+      return { po: po, p: p, ch: ch };
+    });
+    var missing = M.pos.filter(function (x) { return x.sfPo && x.status !== 'Received' && !rep[x.sfPo]; });
+    return { rows: plan, missing: missing };
+  }
+  function applyList(plan) {
+    var made = 0, upd = 0;
+    plan.rows.forEach(function (r) {
+      var po = r.po, p = r.p;
+      if (!p) {
+        p = { id: nextReqId(), supplier: po.vendor || po.name, status: /placed|received|ordered/i.test(po.orderStatus) ? 'Ordered' : 'Requested', requester: whoAmI(), created: po.requested || today(), buildRef: '', sfPo: '', notes: '', lines: [], headerOnly: true };
+        M.pos.push(p); made++;
+      } else if (r.ch.length) upd++;
+      p.sfPo = po.sfPo; p.sfName = po.name || p.sfName || ''; p.sfStatus = po.orderStatus; p.sfPoStatus = po.poStatus; p.sfTotal = po.total; p.sfImportedOn = today();
+      if (po.notes) p.sfNotes = po.notes.slice(0, 700);
+      if (po.qbPo) p.qbPo = po.qbPo;
+      if (po.eta) p.eta = po.eta;
+      if (po.ordered) p.orderedOn = po.ordered;
+      if (p.status !== 'Received') {
+        if (/placed|received|ordered/i.test(po.orderStatus)) { p.status = 'Ordered'; if (!p.orderedOn) p.orderedOn = today(); }
+        else if (/approved|in review/i.test(po.poStatus) && p.status === 'Draft') p.status = 'Requested';
+        if (p.status === 'Ordered' && !p.eta) p.eta = plusDays(14);
+      }
+    });
+    return { made: made, upd: upd };
+  }
+  function listPreview(res) {
+    var plan = planList(res.lists), mk = plan.rows.filter(function (r) { return !r.p; }).length, up = plan.rows.filter(function (r) { return r.p && r.ch.length; }).length, same = plan.rows.length - mk - up;
+    var tr = plan.rows.map(function (r) {
+      var po = r.po, act = !r.p ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 font-bold">NEW, header only</span>' : (r.ch.length ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">UPDATE ' + h(r.p.id) + '</span><div class="text-[10px] text-slate-500 mt-0.5">' + r.ch.map(h).join('; ') + '</div>' : '<span class="text-slate-400">no change (' + h(r.p.id) + ')</span>');
+      return '<tr class="border-t border-slate-100 align-top"><td class="py-1.5 pr-2 font-mono font-bold text-slate-900">' + h(po.sfPo) + '</td><td class="pr-2">' + h(po.vendor || po.name) + (po.name && po.name !== po.vendor ? '<div class="text-[10px] text-slate-500">' + h(po.name) + '</div>' : '') + '</td><td class="pr-2 whitespace-nowrap">' + h(po.orderStatus || po.poStatus) + '</td><td class="pr-2 whitespace-nowrap">' + h(po.eta || '') + '</td><td class="pr-2 text-right">' + (po.total ? '$' + po.total.toLocaleString('en-CA', { minimumFractionDigits: 2 }) : '') + '</td><td>' + act + '</td></tr>';
+    }).join('');
+    var miss = plan.missing.length ? '<div class="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"><b>' + plan.missing.length + ' PO' + (plan.missing.length > 1 ? 's' : '') + ' in Magnus not on this report</b> (closed or received in Salesforce?): ' + plan.missing.map(function (p) { return h(p.sfPo) + ' (' + h(p.supplier) + ')'; }).join(', ') + '. Nothing is changed for them: check and receive them yourself.</div>' : '';
+    var el = modal('<div class="flex items-start justify-between mb-2"><h3 class="font-bold text-slate-900">Salesforce Open PO report</h3><button type="button" data-x class="text-slate-400 text-lg">✕</button></div>' +
+      (res.errs.length ? '<div class="text-xs text-rose-700 font-semibold mb-2">' + res.errs.map(h).join('<br>') + '</div>' : '') +
+      '<div class="text-xs text-slate-600 mb-2">' + plan.rows.length + ' POs on the report: <b>' + mk + '</b> new (header only), <b>' + up + '</b> to update, ' + same + ' unchanged. Nothing is marked received.</div>' +
+      '<div class="max-h-[50vh] overflow-y-auto"><table class="w-full text-xs text-slate-700"><thead class="text-[10px] uppercase text-slate-500"><tr><th class="text-left">SF PO</th><th class="text-left">Vendor</th><th class="text-left">Status</th><th class="text-left">ETA</th><th class="text-right">Total</th><th class="text-left">Magnus</th></tr></thead><tbody>' + tr + '</tbody></table></div>' + miss +
+      '<div class="mt-3 flex gap-2"><button type="button" id="mgListOk" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl">Save: ' + mk + ' new, ' + up + ' updated</button><button type="button" data-x class="px-4 py-2 bg-slate-100 text-slate-800 text-sm font-bold rounded-xl">Cancel</button></div>');
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) { closeModal(); return; }
+      if (!e.target.closest('#mgListOk')) return;
+      var r = applyList(plan); save(); closeModal(); tab = 'po'; render(); toast('Open PO report saved: ' + r.made + ' new, ' + r.upd + ' updated');
+    });
   }
   function importPreview(res) {
+    if (res.lists && res.lists.length && !res.plans.length) return listPreview(res);
     var cards = res.plans.map(function (pl, i) {
       var po = pl.po, st = /received/i.test(po.orderStatus) ? 'Salesforce says RECEIVED' : (po.orderStatus || po.poStatus || '?');
       return '<div class="border border-slate-200 rounded-xl p-3 mb-3"><div class="flex flex-wrap items-center justify-between gap-2"><div><span class="font-mono font-bold">' + h(po.sfPo) + '</span> <span class="text-slate-600">' + h(po.vendor) + '</span></div><div class="text-[11px]"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">' + h(st) + '</span> ETA <b>' + h(po.eta || 'none') + '</b></div></div>' +
@@ -18737,9 +18944,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 72;
+    window.DTX_BUILD_NUM = 73;
     window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #072 • 2026-12-10';
+    window.DTX_BUILD_TAG = 'Build #073 • 2026-12-10';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -18854,7 +19061,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #072</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #073</span>
         </button>
       </div>
     </div>
