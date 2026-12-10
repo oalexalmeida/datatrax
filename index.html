@@ -373,7 +373,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #068</span>
+                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #069</span>
               </span>
             </div>
 
@@ -3819,25 +3819,25 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     const VIN_SPECS = {
       '100': {
         A: [['2','2: Dual Lightbars (Std)'],['1','1: Single Lightbar'],['3','3: Dual + POX Light'],['4','4: RRFB Pro Single (+SD)'],['5','5: RRFB Pro Dual (+SD)'],['6','6: RRFB Pro + POX']],
-        B: [['1','1: Yellow (Std)'],['2','2: Black'],['3','3: Green / FYG']],
+        B: [['1','1: Yellow (Std)'],['2','2: Black']],
         C: [['1','1: Single Indicator + BlueSolar'],['2','2: Ontario Dual Indicator + BlueSolar'],['3','3: Single Indicator + SmartSolar'],['4','4: Ontario Dual Indicator + SmartSolar']],
         D: [['1','1: 18Ah Std AGM (50W)'],['2','2: 24Ah Heavy Duty (D12240D)'],['3','3: 50Ah/100Ah (REV3.5)'],['4','4: AC / Grid']]
       },
       '101': {
         A: [['1','1: RS-12 (12" Digits)'],['2','2: RS-12 Full Matrix (60x90)']],
-        B: [['1','1: Yellow'],['2','2: Black'],['3','3: Aluminum']],
+        B: [['1','1: Yellow'],['2','2: Black']],
         C: [['1','1: BlueSolar + Micro-SD'],['2','2: SmartSolar + Micro-SD'],['3','3: Morningstar 4A']],
         D: [['1','1: 18Ah AGM'],['2','2: 24Ah AGM'],['3','3: 50Ah / Portable']]
       },
       '102': {
         A: [['1','1: Single Beacon'],['2','2: Dual Beacon']],
-        B: [['1','1: Yellow'],['2','2: Black'],['3','3: Green']],
+        B: [['1','1: Yellow'],['2','2: Black']],
         C: [['1','1: 8" Yellow LED + AFDC2-56'],['2','2: 12" Yellow LED + AFDC2-56'],['3','3: Red LED']],
         D: [['1','1: 18Ah AGM'],['2','2: 24Ah AGM'],['3','3: 50Ah / 100Ah']]
       },
       '103': {
         A: [['1','1: RA1-24S Std (No Timer)'],['2','2: RA1-24S + 365-Day Timer']],
-        B: [['1','1: Yellow'],['2','2: Black'],['3','3: Red']],
+        B: [['1','1: Yellow'],['2','2: Black']],
         C: [['1','1: 3/4" Clear LED + TST 2-Pin'],['2','2: Perimeter LED']],
         D: [['1','1: 18Ah AGM'],['2','2: 24Ah AGM'],['3','3: 50Ah']]
       },
@@ -5344,7 +5344,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   var PREP = ['No post work', 'Post drilled', 'Post wired', 'Post drilled and wired'];
   var PTYPE = ['No post supplied by Fox', 'Round 2-3/8"', 'Square Telespar 2-1/4"', 'Round 3.5"'];
   function d(name, vals, from) { return { name: name, vals: vals, from: from === undefined ? 1 : from }; }   // vals[i] is the label for digit (from + i); null = retired
-  var COLOUR = d('Colour', ['Yellow', 'Black', 'Green / FYG']);
+  var COLOUR = d('Colour', ['Yellow', 'Black', null]);
   var COMMON_END = [d('Mount', MOUNT.slice(1)), d('Install', INSTALL, 0), d('Post prep', PREP, 0), d('Post type', PTYPE, 0)];
   var SPEC = {
     '100': { letters: 'RRFB', name: 'RRFB', groups: [4, 2, 1, 3], fields: [
@@ -5357,17 +5357,17 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     ].concat(COMMON_END) },
     '101': { letters: 'RS12', name: 'RS-12 / Full Matrix', groups: [4, 1, 1, 3], fields: [
       d('Config', ['RS-12 (12" digits)', 'Full Matrix']),
-      d('Colour', ['Yellow', 'Black', 'Aluminum']),
+      d('Colour', ['Yellow', 'Black', null]),
       d('Solar controller', ['BlueSolar', 'SmartSolar', 'Morningstar 4A']),
       d('Battery', ['18Ah AGM', '24Ah AGM', '50Ah / portable', 'Lithium rechargeable pack']),
       d('Data collection (Micro-SD)', ['No', 'Yes'], 0)
     ].concat(COMMON_END) },
     '102': { letters: 'BCN', name: 'Flashing Beacon', groups: [4, 4], fields: [
-      d('Config', ['Single', 'Dual']), d('Colour', ['Yellow', 'Black', 'Green']),
+      d('Config', ['Single', 'Dual']), d('Colour', ['Yellow', 'Black', null]),
       d('LED', ['8" Yellow LED + AFDC2-56', '12" Yellow LED', 'Red LED']), d('Battery', ['18Ah', '24Ah', '50 / 100Ah'])
     ].concat(COMMON_END) },
     '103': { letters: 'SIGN', name: 'Flashing Sign (RA1-24S)', groups: [4, 4], fields: [
-      d('Config', ['RA1-24S standard', 'RA1-24S + 365-day timer']), d('Colour', ['Yellow', 'Black', 'Red']),
+      d('Config', ['RA1-24S standard', 'RA1-24S + 365-day timer']), d('Colour', ['Yellow', 'Black', null]),
       d('LED', ['3/4" clear LED + TST 2-pin', 'Perimeter LED']), d('Battery', ['18Ah', '24Ah', '50Ah'])
     ].concat(COMMON_END) },
     '104': { letters: 'PATH', name: 'Solar Pathway Light', groups: [4, 1], fields: [
@@ -7264,21 +7264,23 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   }
   function labelCss(kind) {
     var base = 'body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}.cell{box-sizing:border-box;overflow:hidden;position:relative;page-break-inside:avoid}';
-    if (kind === 'shelf') return base + '@page{size:letter;margin:0.5in 0.156in 0}.grid{display:grid;grid-template-columns:4in 4in;column-gap:0.1875in;grid-auto-rows:2in}.cell{width:4in;height:2in;padding:0.1in 0.14in;border:0.3pt dashed #bbb}.big{font-size:34pt;font-weight:900;line-height:1}.sub{font-size:9pt;color:#333}.it{font-size:7.5pt;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}.bc{margin-top:3px}.bcl{font-family:monospace;font-size:8pt;text-align:center}';
+    if (kind === 'shelf') return base + '@page{size:letter;margin:0.5in 0.156in 0}.grid{display:grid;grid-template-columns:4in 4in;column-gap:0.1875in;grid-auto-rows:2in}.cell{width:4in;height:2in;padding:0.1in 0.14in;border:0.3pt dashed #bbb}.big{font-size:34pt;font-weight:900;line-height:1}.sub{font-size:9pt;color:#333}.it{font-size:7.5pt;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it b{font-family:monospace;font-weight:700;margin-right:4px}.top{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}.bc{margin-top:3px}.bcl{font-family:monospace;font-size:8pt;text-align:center}';
     if (kind === 'item') return base + '@page{size:letter;margin:0.5in 0.1875in 0}.grid{display:grid;grid-template-columns:repeat(3,2.625in);column-gap:0.125in;grid-auto-rows:1in}.cell{width:2.625in;height:1in;padding:0.05in 0.1in;border:0.3pt dashed #bbb}.pn{font-size:13pt;font-weight:900;line-height:1.05}.ds{font-size:7pt;line-height:1.15;height:16pt;overflow:hidden}.loc{position:absolute;right:0.1in;top:0.05in;font-size:11pt;font-weight:900}.bcl{font-family:monospace;font-size:6pt;text-align:center}';
+    if (kind === 'itemL') return base + '@page{size:letter;margin:0.5in 0.156in 0}.grid{display:grid;grid-template-columns:4in 4in;column-gap:0.1875in;grid-auto-rows:2in}.cell{width:4in;height:2in;padding:0.1in 0.14in;border:0.3pt dashed #bbb}.pn{font-size:30pt;font-weight:900;line-height:1}.ds{font-size:11pt;line-height:1.2;height:28pt;overflow:hidden;margin-top:2px}.sp{font-size:8pt;color:#333;font-family:monospace}.loc{position:absolute;right:0.14in;top:0.1in;font-size:20pt;font-weight:900}.bcl{font-family:monospace;font-size:9pt;text-align:center}';
     return base + '@page{size:letter landscape;margin:0.4in}.sign{height:7.4in;display:flex;flex-direction:column;justify-content:center;align-items:center;page-break-after:always;text-align:center}.sign .huge{font-size:150pt;font-weight:900;line-height:1}.sign .t{font-size:28pt;margin-bottom:20px}.sign .bw{width:6in}.sign .bcl{font-family:monospace;font-size:18pt;margin-top:4px}';
   }
   function labelHtml(kind, rack) {
     var body = '', n = 0;
     if (kind === 'shelf') {
       body = '<div class="grid">' + shelfGroups(rack).map(function (g) {
-        n++; var list = g.items.slice(0, 6).map(function (it) { return '<div class="it">• ' + xe(it.desc) + '</div>'; }).join('') + (g.items.length > 6 ? '<div class="it">+ ' + (g.items.length - 6) + ' more</div>' : '');
+        n++; var list = g.items.slice(0, 6).map(function (it) { var f0 = foxOf(it).pn; return '<div class="it">• <b>' + xe(f0 ? pnPrint(f0) : it.id) + '</b>' + xe(it.desc) + '</div>'; }).join('') + (g.items.length > 6 ? '<div class="it">+ ' + (g.items.length - 6) + ' more</div>' : '');
         return '<div class="cell"><div class="top"><div class="big">' + xe(g.code) + '</div><div class="sub">Rack ' + xe(g.rack) + ' &nbsp; Shelf ' + xe(g.shelf) + '</div></div><div class="bc">' + barcodeSvg(g.code, 9) + '<div class="bcl">' + xe(g.code) + '</div></div>' + list + '</div>';
       }).join('') + '</div>';
-    } else if (kind === 'item') {
-      body = '<div class="grid">' + M.items.filter(function (it) { return !rack || String(it.rack) === String(rack); }).sort(function (a, b) { return String(a.rack).localeCompare(String(b.rack)) || (parseFloat(a.shelf) || 0) - (parseFloat(b.shelf) || 0) || a.id.localeCompare(b.id); }).map(function (it) {
+    } else if (kind === 'item' || kind === 'itemL') {
+      var big = kind === 'itemL', one = String(window.__mgLblOne || '').trim().toLowerCase();
+      body = '<div class="grid">' + M.items.filter(function (it) { if (one) { var fx = pnPrint(foxOf(it).pn).toLowerCase(); return fx === one || pnd(fx) === pnd(one) || it.id.toLowerCase() === one || String(it.desc).toLowerCase().indexOf(one) >= 0; } return !rack || String(it.rack) === String(rack); }).sort(function (a, b) { return String(a.rack).localeCompare(String(b.rack)) || (parseFloat(a.shelf) || 0) - (parseFloat(b.shelf) || 0) || a.id.localeCompare(b.id); }).map(function (it) {
         n++; var f = foxOf(it).pn, code = itemCode(it), loc = hasShelf(it) ? locCode(it.rack, it.shelf) : '';
-        return '<div class="cell"><div class="pn">' + xe(f ? pnPrint(f) : it.id) + '</div>' + (loc ? '<div class="loc">' + xe(loc) + '</div>' : '') + '<div class="ds">' + xe(it.desc) + '</div>' + barcodeSvg(code, 6) + '<div class="bcl">' + xe(code) + '</div></div>';
+        return '<div class="cell"><div class="pn">' + xe(f ? pnPrint(f) : it.id) + '</div>' + (loc ? '<div class="loc">' + xe(loc) + '</div>' : '') + '<div class="ds">' + xe(it.desc) + '</div>' + (big && it.supplierPn ? '<div class="sp">Supplier P/N ' + xe(it.supplierPn) + '</div>' : '') + barcodeSvg(code, big ? 9 : 6) + '<div class="bcl">' + xe(code) + '</div></div>';
       }).join('') + '</div>';
     } else {
       var rs = racks().filter(function (r) { return r !== '-' && (!rack || r === rack); });
@@ -7297,9 +7299,10 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   function labelsCard() {
     var rs = racks().filter(function (r) { return r !== '-'; });
     return '<div class="rounded-2xl border border-slate-300 bg-white p-5 text-slate-900"><div class="text-base font-extrabold mb-1">🏷️ Shelf labels and scan</div>' +
-      '<p class="text-[11px] text-slate-500 mb-2">Print labels with barcodes for the shelves and the parts. Shelf labels fit Avery 5163 (4 x 2 in), part labels fit Avery 5160 (2 5/8 x 1 in). Plain paper works too: cut on the dotted lines.</p>' +
-      '<div class="flex flex-wrap items-center gap-2 mb-3"><select id="mgLblKind" class="text-sm px-2 py-2 border border-slate-300 rounded-xl"><option value="shelf">Shelf labels (one per shelf)</option><option value="item">Part labels (one per part)</option><option value="rack">Rack signs (one per rack)</option></select>' +
+      '<p class="text-[11px] text-slate-500 mb-2">Print labels with barcodes for the shelves and the parts. Each shelf label lists its parts with their Fox P/Ns. Each part gets its own label with the Fox P/N, the shelf and a scannable barcode. Sizes: shelf 4 x 2 in, part small 2 5/8 x 1 in or large 4 x 2 in. Plain paper works too: cut on the dotted lines.</p>' +
+      '<div class="flex flex-wrap items-center gap-2 mb-3"><select id="mgLblKind" class="text-sm px-2 py-2 border border-slate-300 rounded-xl"><option value="shelf">Shelf labels (one per shelf)</option><option value="item">Part labels, small 2 5/8 x 1 in (one per part)</option><option value="itemL">Part labels, large 4 x 2 in (one per part)</option><option value="rack">Rack signs (one per rack)</option></select>' +
       '<select id="mgLblRack" class="text-sm px-2 py-2 border border-slate-300 rounded-xl"><option value="">All racks</option>' + rs.map(function (r) { return '<option value="' + h(r) + '">Rack ' + h(r) + '</option>'; }).join('') + '</select>' +
+      '<input id="mgLblOne" placeholder="Only one part: P/N or name" class="text-sm px-2 py-2 border border-slate-300 rounded-xl w-56">' +
       '<button type="button" id="mgLblPrint" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl">Print the labels</button></div>' +
       '<div class="flex flex-wrap items-center gap-2"><input id="mgScan" placeholder="Scan a shelf or part code, or type it (A-03, 4010106)" class="flex-1 min-w-[240px] text-sm px-3 py-2 border border-slate-300 rounded-xl"><button type="button" id="mgScanGo" class="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Open</button></div><div id="mgScanMsg" class="text-[11px] font-semibold text-rose-700 h-4 mt-1"></div></div>';
   }
@@ -7333,7 +7336,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     var body = $('mgBody');
     body.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
-      if (t.id === 'mgLblPrint') printLabels($('mgLblKind').value, $('mgLblRack').value);
+      if (t.id === 'mgLblPrint') { window.__mgLblOne = ($('mgLblOne') || {}).value || ''; printLabels($('mgLblKind').value, $('mgLblRack').value); }
       else if (t.id === 'mgScanGo') scanLookup($('mgScan').value);
     });
     body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'mgScan') { e.preventDefault(); scanLookup(e.target.value); } });
@@ -18517,7 +18520,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #068 • 2026-12-10</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #069 • 2026-12-10</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -18530,9 +18533,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 68;
+    window.DTX_BUILD_NUM = 69;
     window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #068 • 2026-12-10';
+    window.DTX_BUILD_TAG = 'Build #069 • 2026-12-10';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -18647,7 +18650,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #068</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #069</span>
         </button>
       </div>
     </div>
