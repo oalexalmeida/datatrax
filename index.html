@@ -2545,7 +2545,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 
     window.getInitialDatatraxView = function () {
       const valid = new Set(navItems.map(n => n.view));
-      const hashView = (window.location.hash || '').replace(/^#/, '').trim();
+      const hashRaw = (window.location.hash || '').replace(/^#/, '').trim();
+      const hashView = hashRaw.split(':')[0];
+      if (hashRaw.indexOf(':') > 0) window.__dtxSubView = hashRaw.split(':')[1] || '';
       if (hashView && valid.has(hashView)) return hashView;
       try {
         const saved = localStorage.getItem('dtx_last_view_v1');
@@ -2561,8 +2563,10 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       }
     } catch (e) {}
     window.addEventListener('popstate', (e) => {
-      const hashV = (window.location.hash || '').replace(/^#/, '').trim();
-      const target = (e.state && e.state.view) ? e.state.view : (hashV || 'viewLanding');
+      const hashRaw = (window.location.hash || '').replace(/^#/, '').trim();
+      if (hashRaw.indexOf(':') > 0) window.__dtxSubView = hashRaw.split(':')[1] || '';
+      const hashV = hashRaw.split(':')[0];
+      const target = (hashRaw.indexOf(':') > 0 && hashV) ? hashV : ((e.state && e.state.view) ? e.state.view : (hashV || 'viewLanding'));
       if (typeof window.switchView === 'function') window.switchView(target, true);
       else switchView(target, true);
     });
@@ -2598,7 +2602,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       if (viewId === 'viewPerceptor' && typeof window.renderPerceptorView === 'function') window.renderPerceptorView();
       if (viewId === 'viewPlm') { renderBomExplorer(); if (typeof updatePlmVinBuilder === 'function') updatePlmVinBuilder(true); }
       if (viewId === 'viewParts') renderPartsCatalog();
-      if (viewId === 'viewMagnus' && window.dtxMagnus) window.dtxMagnus.render();
+      if (viewId === 'viewMagnus' && window.dtxMagnus) { window.dtxMagnus.render(window.__dtxSubView); window.__dtxSubView = ''; }
       if (viewId === 'viewWhereUsed') populateWhereUsedDropdown();
       if (viewId === 'viewSafety') renderSafetyHeadcount();
       if (viewId === 'viewEmployee') renderEmployeePortal();
@@ -5887,9 +5891,39 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     try { normSuppliers(); } catch (e) {}
     try { applyFoxMap(); } catch (e) {}
   }
+  function digestSnap() {   // Build 076: numbers for the morning email (the email runs on the server and has no master BOMs)
+    try {
+      var inc = incomingMap(), c = { ok: 0, low: 0, rsv: 0, out: 0 }, comm = 0, low = [], rank = { out: 0, rsv: 1, low: 2 };
+      M.items.forEach(function (it) {
+        if (itemCrit(it).c === 'comm') { comm++; return; }
+        var hl = healthOf(it); c[hl]++;
+        if (hl !== 'ok') low.push({ n: String(it.desc || '').slice(0, 60), p: foxOf(it).pn || '', q: num(it.qty), need: effMin(it) || 0, s: hl, po: inc[it.id] ? inc[it.id].qty : 0 });
+      });
+      low.sort(function (a, b) { return rank[a.s] - rank[b.s]; });
+      var gaps = traceGaps(), r = rsvCfg(), have = onHandByFox(), tr = trackedFox(), incF = incFox(), B = window.MASTER_BOMS_V2026 || {};
+      var gauges = RSV_DEF.map(function (d) {
+        var tgt = num(r.n[d.key]), lim = null, limInc = null, tracked = 0, total = 0, seen = {}, untr = 0;
+        (B[d.key] || []).forEach(function (l) {
+          var k = pnd(l.pn), per = num(l.qty); if (k.length !== 7 || per <= 0 || seen[k]) return; seen[k] = 1;
+          if (critInfo(k, l.name).c !== 'crit') return;
+          total++;
+          if (!tr[k]) { untr++; if (lim === null || lim.b > 0) lim = { b: 0, name: l.name + ' (not traced)' }; limInc = 0; return; }
+          tracked++;
+          var b = Math.floor((have[k] || 0) / per + 1e-9), bi = Math.floor(((have[k] || 0) + (incF[k] || 0)) / per + 1e-9);
+          if (lim === null || b < lim.b) lim = { b: b, name: l.name };
+          if (limInc === null || bi < limInc) limInc = bi;
+        });
+        return { l: d.label, t: tgt, b: lim ? lim.b : 0, bi: limInc === null ? 0 : limInc, lim: lim ? String(lim.name).slice(0, 50) : '', tr: tracked, tot: total, nt: untr };
+      });
+      var onPo = {}; M.pos.forEach(function (p) { if (p.status !== 'Received') (p.lines || []).forEach(function (l) { if (l.itemId) onPo[l.itemId] = 1; }); });
+      var co = []; M.items.forEach(function (it) { if (num(it.qty) <= 0 && itemCrit(it).c === 'crit') co.push({ n: String(it.desc || '').slice(0, 60), p: foxOf(it).pn || '', po: onPo[it.id] ? 1 : 0 }); });
+      return { at: new Date().toISOString(), c: c, nt: gaps.length, comm: comm, gaps: gaps.slice(0, 25).map(function (x) { return { p: x.pn, n: String(x.name || '').slice(0, 50) }; }), gauges: gauges, low: low.slice(0, 20), critOut: co.slice(0, 20) };
+    } catch (e) { return null; }
+  }
   function save() {
     _rsv = null;
     try { normSuppliers(); etaAudit(); } catch (e) {}
+    try { var _ds = digestSnap(); if (_ds) M.digestSnap = _ds; } catch (e) {}
     var raw = JSON.stringify(M);
     try { localStorage.setItem(KEY, raw); } catch (e) {}
     window.dtxProwlStore = window.dtxProwlStore || {};
@@ -6610,10 +6644,12 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'today';
     if (tab === 'today') autoDraft();
     var keep = document.activeElement && document.activeElement.id === 'mgSearch';
+    var _sy = window.scrollY, _inner = [].map.call(body.querySelectorAll('.overflow-y-auto, .overflow-auto'), function (e) { return e.scrollTop; });
     body.innerHTML = tab === 'today' ? viewToday() : tab === 'stock' ? viewStock() : tab === 'code' ? viewCode() : tab === 'check' ? viewCheck() : tab === 'setup' ? viewSetup() : tab === 'log' ? viewLog() : viewPo();
     var bar = $('mgTabs');
     if (bar) bar.innerHTML = tabs.length > 1 ? tabs.map(function (t) { var on = t[0] === tab; return '<button type="button" data-mgtab="' + t[0] + '" class="mg-tab px-3 py-1.5 text-xs rounded-lg ' + (on ? 'font-bold bg-slate-900 text-white' : 'font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + t[1] + '</button>'; }).join('') : '';
     modeBar();
+    try { [].forEach.call(body.querySelectorAll('.overflow-y-auto, .overflow-auto'), function (e, i) { if (_inner[i]) e.scrollTop = _inner[i]; }); if (Math.abs(window.scrollY - _sy) > 1) window.scrollTo(0, _sy); } catch (e) {}
     if (keep) { var s = $('mgSearch'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   }
   function applyQty(id, val, isMin) {
@@ -7822,7 +7858,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 
   function init() {
     load(); getProc(); wire(); wire2(); wire3(); wire4(); ensureInputs(); pollInbox(); render(); watchNotify(); setInterval(pollInbox, 20000);
-    window.dtxMagnus = { render: function () { load(); render(); }, state: function () { return M; }, autoDraft: autoDraft, followUps: followUps, tasks: function () { return tasks(); }, parsePo: sfParse, digestHtml: digestHtml, insights: insights, applyEvent: applyEvent, readInbox: readInbox, etaAudit: etaAudit, getProc: getProc, procMessage: procMessage };
+    window.dtxMagnus = { render: function (t) { load(); if (t && /^(today|stock|code|check|po|log|setup)$/.test(t)) tab = t; render(); }, state: function () { return M; }, autoDraft: autoDraft, followUps: followUps, tasks: function () { return tasks(); }, parsePo: sfParse, digestHtml: digestHtml, insights: insights, applyEvent: applyEvent, readInbox: readInbox, etaAudit: etaAudit, getProc: getProc, procMessage: procMessage };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
@@ -16692,6 +16728,8 @@ document.getElementById("ganttHeader").innerHTML =
   }
   setTimeout(applyProwlRibbonUI, 50);
   function renderAll() {
+    var _k = { t: 0, g: 0, p: 0 };
+    try { var _a = document.getElementById('tableScroll'), _g0 = document.getElementById('ganttScroll'); _k = { t: _a ? _a.scrollTop : 0, g: _g0 ? _g0.scrollTop : 0, p: (window.parent &amp;&amp; window.parent !== window) ? window.parent.scrollY : window.scrollY }; } catch (e) {}
     var visible = getFilteredBuilds();
     // Apply per-column filters
     var activeFilterKeys = Object.keys(prowlColFilters).filter(function(k){ return (prowlColFilters[k]||'').trim() !== ''; });
@@ -16761,8 +16799,9 @@ document.getElementById("ganttHeader").innerHTML =
     setTimeout(function() {
       syncProwlRowAndHeaderHeights();
       try {
-        var _ts = document.getElementById('tableScroll'); if (_ts) _ts.scrollTop = 0;
-        var _gs = document.getElementById('ganttScroll'); if (_gs) _gs.scrollTop = 0;
+        var _ts = document.getElementById('tableScroll'); if (_ts) _ts.scrollTop = _k.t;
+        var _gs = document.getElementById('ganttScroll'); if (_gs) _gs.scrollTop = _k.g;
+        setTimeout(function () { try { if (window.parent &amp;&amp; window.parent !== window) window.parent.scrollTo(0, _k.p); else window.scrollTo(0, _k.p); } catch (e) {} }, 80);
         if (window.parent &amp;&amp; window.parent !== window) {
           var appEl = document.querySelector('.app');
           var h = appEl ? Math.max(appEl.offsetHeight, appEl.scrollHeight) : document.documentElement.scrollHeight;
@@ -19036,9 +19075,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 75;
+    window.DTX_BUILD_NUM = 76;
     window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #075 • 2026-12-14';
+    window.DTX_BUILD_TAG = 'Build #076 • 2026-12-14';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -19153,7 +19192,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #075</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #076</span>
         </button>
       </div>
     </div>
