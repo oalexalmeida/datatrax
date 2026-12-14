@@ -11877,7 +11877,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       });
 
       // Unified Persistence Layer (localStorage + window.name + Embedded Baked State + Cloud Sync)
-      const SYNC_URL_KEY = 'datatrax_cloud_sync_url_v1';
+      const SYNC_URL_KEY = 'datatrax_cloud_sync_url_v2';   // v2: old saved addresses (dead deployment) are ignored
+      const DEAD_SYNC_ID = 'AKfycbzBgPC';
       let storageWorks = false;
       try {
         localStorage.setItem('__dtx_test', '1');
@@ -11923,7 +11924,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         if (wnState.tvCfg) tvCfg = { ...tvCfg, ...wnState.tvCfg };
       }
 
-      const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzBgPCYDblBJfeAL5EjZlNyDtX9xPkEL65Jay8AgIZjrJkRSDx8eqxcCmxx-I408f1N/exec';
+      const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxvko8qdwSzf4SkRlUML2yAVFAUc0ryvBQ13wY7tWZ6UYze_3H3LT_KHpt1Zuq9A7M/exec';
       let gCloudUrl = '';
       let bakedSyncUrl = '';
       try {
@@ -11932,7 +11933,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
           if (embTmp.syncUrl) bakedSyncUrl = embTmp.syncUrl;
         }
       } catch (e) {}
-      try { gCloudUrl = localStorage.getItem(SYNC_URL_KEY) || bakedSyncUrl || (wnState && wnState.syncUrl) || DEFAULT_SYNC_URL; } catch (e) { gCloudUrl = bakedSyncUrl || (wnState && wnState.syncUrl) || DEFAULT_SYNC_URL; }
+      const okSync = (u) => (u && String(u).indexOf(DEAD_SYNC_ID) < 0) ? u : '';
+      try { gCloudUrl = okSync(localStorage.getItem(SYNC_URL_KEY)) || okSync(bakedSyncUrl) || okSync(wnState && wnState.syncUrl) || DEFAULT_SYNC_URL; } catch (e) { gCloudUrl = okSync(bakedSyncUrl) || okSync(wnState && wnState.syncUrl) || DEFAULT_SYNC_URL; }
 
       const pill = document.getElementById('gStorageStatusPill');
       if (pill) {
@@ -18944,9 +18946,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 73;
+    window.DTX_BUILD_NUM = 74;
     window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #073 • 2026-12-10';
+    window.DTX_BUILD_TAG = 'Build #074 • 2026-12-14';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -19061,7 +19063,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #073</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #074</span>
         </button>
       </div>
     </div>
