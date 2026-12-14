@@ -5949,6 +5949,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         (B[d.key] || []).forEach(function (l) { var k = pnd(l.pn); if (k.length === 7) per[k] = (per[k] || 0) + num(l.qty) * n; });
       });
       Object.keys(per).forEach(function (k) { per[k] = Math.ceil(per[k] - 1e-9); });
+      var _bpi = bomParts().by;   // Build 075: commodity parts keep no automatic reserve
+      Object.keys(per).forEach(function (k) { if (critInfo(k, _bpi[k] ? _bpi[k].name : '').c === 'comm') delete per[k]; });
+      var _cm = critCfg().map; Object.keys(_cm).forEach(function (k) { var v = _cm[k] && _cm[k].rsv; if (v === '' || v == null) return; if (num(v) > 0) per[k] = Math.ceil(num(v)); else delete per[k]; });
       M.items.forEach(function (it) { var fx = foxOf(it).pn; if (fx && per[fx] && !first[fx]) first[fx] = it.id; });
     }
     return (_rsv = { per: per, first: first });
@@ -6036,6 +6039,71 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     M.items.forEach(function (it) { var x = inc[it.id], fx = foxOf(it).pn; if (x && fx) out[fx] = (out[fx] || 0) + x.qty; });
     return out;
   }
+  /* ----- Build 075: critical vs commodity parts, and tracing ----- */
+  var CRIT_WHY = [['LT', 'Long lead time'], ['NS', 'No substitute'], ['SS', 'Single supplier'], ['CM', 'Custom-made']];
+  var COMM_RX = /(awg|\d\s?ga\b|\bcable(?!\s+connector)|\bwires?\b|\bwiring|hook-up|conductor|terminals?\b|ferrule|crimp|\bbolts?\b|washer|\bnuts?\b|nylock|\bscrews?\b|rivet|threaded insert|stand ?offs?|stands offs|spacer|self tap|m\d+ x \d|\bfoam|\btape|weather seal|gasket|\blabel|decal|sticker|\bzip|spiral wrap|cable gland|\bbags?\b|clingwrap|\bbox\b|\bletter|notice:|software|manual|sub-total|hole plug|button plug)/i;
+  var critOpen = false, cfilt = 'untraced', _bp = null;
+  function critCfg() { M.settings = M.settings || {}; var c = M.settings.crit; if (!c || typeof c !== 'object') c = M.settings.crit = { map: {} }; if (!c.map) c.map = {}; return c; }
+  function bomParts() {   // every distinct part in the master BOMs: { pn, name, supplier, supplierPn, used: {label: qty} }
+    if (_bp) return _bp;
+    var B = window.MASTER_BOMS_V2026 || {}, lab = {}, out = {}, order = [];
+    RSV_DEF.forEach(function (d) { lab[d.key] = d.label; }); lab['104-1111'] = 'Pathway Light'; lab['100-4111'] = 'RRFB Pro';
+    Object.keys(B).forEach(function (code) {
+      (B[code] || []).forEach(function (l) {
+        var k = pnd(l.pn); if (k.length !== 7) return;
+        var x = out[k]; if (!x) { x = out[k] = { k: k, pn: l.pn, name: l.name, supplier: l.supplier || '', supplierPn: l.supplierPn || '', used: {} }; order.push(k); }
+        x.used[lab[code] || code] = (x.used[lab[code] || code] || 0) + num(l.qty);
+      });
+    });
+    order.sort();
+    return (_bp = { list: order.map(function (k) { return out[k]; }), by: out });
+  }
+  function critInfo(k, name) {   // the manager's choice wins; otherwise a suggestion from the part name
+    var e = critCfg().map[k];
+    if (e && (e.c === 'crit' || e.c === 'comm')) return { c: e.c, why: e.why || [], set: true };
+    return { c: COMM_RX.test(String(name || '')) ? 'comm' : 'crit', why: (e && e.why) || [], set: false };
+  }
+  function itemCrit(it) { var fx = pnd(foxOf(it).pn), bp = bomParts().by[fx]; return fx ? critInfo(fx, bp ? bp.name : it.desc) : critInfo('', it.desc); }
+  function traceGaps() {   // critical master-BOM parts that have no stock line
+    var tr = trackedFox(), out = [];
+    bomParts().list.forEach(function (p) { if (critInfo(p.k, p.name).c === 'crit' && !tr[p.k]) out.push(p); });
+    return out;
+  }
+  function usedTxt(p) { return Object.keys(p.used).join(', '); }
+  function critPanel() {
+    var tr = trackedFox(), P = bomParts().list, gaps = traceGaps().length, rows = P.map(function (p) {
+      var ci = critInfo(p.k, p.name), t = tr[p.k], e = critCfg().map[p.k] || {};
+      return { p: p, ci: ci, t: t, rsv: e.rsv };
+    }).filter(function (r) {
+      if (cfilt === 'untraced') return r.ci.c === 'crit' && !r.t;
+      if (cfilt === 'crit') return r.ci.c === 'crit';
+      if (cfilt === 'comm') return r.ci.c === 'comm';
+      return true;
+    });
+    var btn = function (k, l) { return '<button type="button" data-mgcfilt="' + k + '" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (cfilt === k ? 'bg-slate-800 text-white' : 'bg-slate-200 text-slate-700') + '">' + l + '</button>'; };
+    var body = rows.map(function (r) {
+      var p = r.p, why = CRIT_WHY.map(function (w) { return '<label class="mr-2 whitespace-nowrap text-[10px]" title="' + w[1] + '"><input type="checkbox" data-mgwhy="' + p.k + ':' + w[0] + '"' + (r.ci.why.indexOf(w[0]) >= 0 ? ' checked' : '') + '> ' + w[1] + '</label>'; }).join('');
+      return '<tr><td class="py-1.5 px-2 font-mono font-bold text-slate-700 whitespace-nowrap">' + h(p.pn) + '</td><td class="py-1.5 px-2">' + h(p.name) + '<div class="text-[10px] text-slate-400">' + h(usedTxt(p)) + (p.supplier ? ' | ' + h(p.supplier) : '') + '</div></td>' +
+        '<td class="py-1.5 px-2"><select data-mgcls="' + p.k + '" class="text-xs px-1.5 py-1 border rounded-lg ' + (r.ci.c === 'crit' ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-300 bg-slate-50') + '"><option value="crit"' + (r.ci.c === 'crit' ? ' selected' : '') + '>Critical</option><option value="comm"' + (r.ci.c === 'comm' ? ' selected' : '') + '>Commodity</option></select>' + (r.ci.set ? '' : '<div class="text-[9px] text-slate-400">suggested</div>') + '</td>' +
+        '<td class="py-1.5 px-2">' + (r.ci.c === 'crit' ? why : '<span class="text-[10px] text-slate-400">can be bought locally</span>') + '</td>' +
+        '<td class="py-1.5 px-2"><input type="number" min="0" step="1" data-mgkeep="' + p.k + '" value="' + h(r.rsv == null ? '' : r.rsv) + '" placeholder="auto" title="Leave empty to use the number from the master BOMs" class="w-16 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></td>' +
+        '<td class="py-1.5 px-2 whitespace-nowrap">' + (r.t ? '<span class="text-emerald-700 font-bold text-[11px]">Traced</span><div class="text-[9px] text-slate-400">' + h(r.t.rack || '') + ' | ' + h(num(r.t.qty)) + ' on hand</div>' : (r.ci.c === 'crit' ? '<button type="button" data-mgtrace="' + p.k + '" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Not traced: add stock line</button>' : '<span class="text-[10px] text-slate-400">not tracked</span>')) + '</td></tr>';
+    }).join('');
+    return '<details class="mb-4 rounded-xl border ' + (gaps ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-slate-50') + ' p-3" id="mgCritDet"' + (critOpen ? ' open' : '') + '><summary class="text-xs font-bold text-slate-800 cursor-pointer">Critical parts and tracing: ' + (gaps ? '<span class="text-rose-700">' + gaps + ' critical part' + (gaps > 1 ? 's are' : ' is') + ' not traced</span>' : '<span class="text-emerald-700">every critical part is traced</span>') + '</summary>' +
+      '<p class="text-[11px] text-slate-600 mt-2 mb-2"><b>Critical</b> parts (long lead time, no substitute, single supplier, custom-made) must have a stock line, are counted in the can-build gauges and the health score, and keep a safety stock. <b>Commodity</b> parts (wiring, fasteners, foam, seals, boxes) can be bought locally: zero stock never stops a build. "Keep" overrides the safety stock for one part.</p>' +
+      '<div class="flex flex-wrap items-center gap-2 mb-2">' + btn('untraced', 'Not traced (' + gaps + ')') + btn('crit', 'Critical') + btn('comm', 'Commodity') + btn('all', 'All ' + P.length) + '<button type="button" id="mgCritCsv" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-600 text-white ml-auto">Download list (CSV)</button></div>' +
+      '<div class="overflow-x-auto max-h-[28rem] overflow-y-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-white text-slate-600 uppercase font-semibold text-[10px] border-y border-slate-200 sticky top-0"><tr><th class="py-1.5 px-2">Fox P/N</th><th class="py-1.5 px-2">Part</th><th class="py-1.5 px-2">Class</th><th class="py-1.5 px-2">Why critical</th><th class="py-1.5 px-2">Keep</th><th class="py-1.5 px-2">Traced?</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+      (body || '<tr><td colspan="6" class="py-5 text-center text-slate-400">Nothing in this list.</td></tr>') + '</tbody></table></div></details>';
+  }
+  function critCsv() {
+    var tr = trackedFox(), q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var lines = [['Fox P/N', 'Part', 'Used in', 'Supplier', 'Supplier P/N', 'Class', 'Why critical', 'Keep (override)', 'Traced', 'On hand'].map(q).join(',')];
+    bomParts().list.forEach(function (p) {
+      var ci = critInfo(p.k, p.name), t = tr[p.k], e = critCfg().map[p.k] || {};
+      lines.push([p.pn, p.name, usedTxt(p), p.supplier, p.supplierPn, ci.c === 'crit' ? 'Critical' : 'Commodity', ci.why.join(' '), e.rsv == null ? '' : e.rsv, t ? 'yes' : (ci.c === 'crit' ? 'NOT TRACED' : 'no'), t ? num(t.qty) : ''].map(q).join(','));
+    });
+    return lines.join('\r\n');
+  }
   function healthOf(it) {   // ok | low | rsv | out
     var q = num(it.qty), fl = flagsOf(it), r = rsvOf(it);
     if (fl.indexOf('out') >= 0) return 'out';
@@ -6043,26 +6111,30 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (fl.indexOf('low') >= 0) return 'low';
     return 'ok';
   }
-  var HC = { ok: '#16a34a', low: '#f59e0b', rsv: '#ea580c', out: '#dc2626' }, HL = { ok: 'OK', low: 'Low', rsv: 'Below reserve', out: 'Out' };
+  var HC = { ok: '#16a34a', low: '#f59e0b', rsv: '#ea580c', out: '#dc2626', nt: '#94a3b8' }, HL = { ok: 'OK', low: 'Low', rsv: 'Below reserve', out: 'Out', nt: 'Not traced' };
   function healthHtml() {
-    var c = { ok: 0, low: 0, rsv: 0, out: 0 }, n = 0;
-    M.items.forEach(function (it) { c[healthOf(it)]++; n++; });
+    var c = { ok: 0, low: 0, rsv: 0, out: 0, nt: 0 }, n = 0, cm = 0;
+    M.items.forEach(function (it) { if (itemCrit(it).c === 'comm') { cm++; return; } c[healthOf(it)]++; n++; });
+    c.nt = traceGaps().length; n += c.nt;
     if (!n) return '';
-    var order = ['out', 'rsv', 'low', 'ok'], R = 44, C = 2 * Math.PI * R, off = 0;
+    var order = ['out', 'rsv', 'low', 'nt', 'ok'], R = 44, C = 2 * Math.PI * R, off = 0;
     var arcs = order.map(function (k) { var len = c[k] / n * C, a = '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + HC[k] + '" stroke-width="16" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"/>'; off += len; return len > 0 ? a : ''; }).join('');
     var pct = Math.round(c.ok / n * 100);
     var bar = order.map(function (k) { return c[k] ? '<div style="width:' + (c[k] / n * 100).toFixed(2) + '%;background:' + HC[k] + '" title="' + HL[k] + ': ' + c[k] + '"></div>' : ''; }).join('');
     var legend = order.map(function (k) { return '<div style="display:flex;align-items:center;gap:6px" class="text-xs text-slate-700"><span style="background:' + HC[k] + '" class="inline-block w-3 h-3 rounded-sm"></span><b>' + c[k] + '</b> ' + HL[k] + '</div>'; }).join('');
     return '<div class="rounded-xl border border-slate-200 bg-white p-3 flex items-center gap-4"><svg viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="Stock health"><circle cx="60" cy="60" r="' + R + '" fill="none" stroke="#e2e8f0" stroke-width="16"/>' + arcs + '<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">' + pct + '%</text><text x="60" y="74" text-anchor="middle" font-size="10" fill="#64748b">healthy</text></svg>' +
-      '<div class="flex-1 min-w-0"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1">Stock health (' + n + ' lines)</div><div class="flex h-4 rounded-full overflow-hidden bg-slate-200 mb-2">' + bar + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 18px">' + legend + '</div></div></div>';
+      '<div class="flex-1 min-w-0"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1">Critical parts health (' + (n - c.nt) + ' stock lines + ' + c.nt + ' not traced)</div><div class="flex h-4 rounded-full overflow-hidden bg-slate-200 mb-2">' + bar + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 18px">' + legend + '</div>' + (cm ? '<div class="text-[10px] text-slate-500 mt-1">' + cm + ' commodity lines are not scored (they can be bought locally).</div>' : '') + '</div></div>';
   }
   function canBuildHtml() {
     var r = rsvCfg(), have = onHandByFox(), tr = trackedFox(), inc = incFox(), B = window.MASTER_BOMS_V2026 || {};
     var cards = RSV_DEF.map(function (d) {
-      var tgt = num(r.n[d.key]), lim = null, limInc = null, tracked = 0, total = 0, seen = {};
+      var tgt = num(r.n[d.key]), lim = null, limInc = null, tracked = 0, total = 0, seen = {}, untr = 0;
       (B[d.key] || []).forEach(function (l) {
-        var k = pnd(l.pn), per = num(l.qty); if (k.length !== 7 || per <= 0 || seen[k]) return; seen[k] = 1; total++;
-        if (!tr[k]) return; tracked++;
+        var k = pnd(l.pn), per = num(l.qty); if (k.length !== 7 || per <= 0 || seen[k]) return; seen[k] = 1;
+        if (critInfo(k, l.name).c !== 'crit') return;   // commodity parts never limit a build
+        total++;
+        if (!tr[k]) { untr++; if (lim === null || lim.b > 0) lim = { b: 0, name: l.name + ' (not traced)', pn: l.pn }; limInc = 0; return; }
+        tracked++;
         var b = Math.floor((have[k] || 0) / per + 1e-9), bi = Math.floor(((have[k] || 0) + (inc[k] || 0)) / per + 1e-9);
         if (lim === null || b < lim.b) lim = { b: b, name: l.name, pn: l.pn };
         if (limInc === null || bi < limInc) limInc = bi;
@@ -6073,9 +6145,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         '<div class="relative h-3 rounded-full bg-slate-200 mt-2 overflow-hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, withInc / scale * 100).toFixed(1) + '%;background:' + col + ';opacity:.35"></div><div style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, cur / scale * 100).toFixed(1) + '%;background:' + col + '"></div>' +
         (tgt ? '<div style="position:absolute;top:-1px;bottom:-1px;left:' + Math.min(100, tgt / scale * 100).toFixed(1) + '%;width:2px;background:#0f172a"></div>' : '') + '</div>' +
         '<div class="mt-1.5 text-lg font-extrabold" style="color:' + col + '">' + cur + '<span class="text-[11px] font-semibold text-slate-500"> can build now</span>' + (withInc > cur ? '<span class="text-[11px] font-semibold text-slate-500"> | ' + withInc + ' with open POs</span>' : '') + '</div>' +
-        '<div class="text-[10px] text-slate-500 leading-tight">' + (lim ? 'Limited by ' + h(String(lim.name).slice(0, 38)) + ' (' + h(lim.pn) + ')' : 'No BOM part is in the stock list yet') + '<br>' + tracked + ' of ' + total + ' BOM parts are in the stock list' + (tracked < total ? ' (the rest are not counted)' : '') + '</div></div>';
+        '<div class="text-[10px] text-slate-500 leading-tight">' + (lim ? 'Limited by ' + h(String(lim.name).slice(0, 38)) + ' (' + h(lim.pn) + ')' : 'No critical part is traced yet') + '<br>' + tracked + ' of ' + total + ' critical parts traced' + (untr ? ' <b style="color:#b45309">(' + untr + ' not traced, counted as 0)</b>' : '') + '</div></div>';
     }).join('');
-    return '<div class="mb-4"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1">How many devices can current stock build? (black mark = safety-stock target, pale bar = with open POs)</div><div class="grid grid-cols-2 lg:grid-cols-5 gap-2">' + cards + '</div></div>';
+    return '<div class="mb-4"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1">How many devices can current stock build? Critical parts only (black mark = safety-stock target, pale bar = with open POs)</div><div class="grid grid-cols-2 lg:grid-cols-5 gap-2">' + cards + '</div></div>';
   }
   function coverCell(it) {
     var q = num(it.qty), r = rsvOf(it), mn = (it.min == null || it.min === '') ? 0 : num(it.min), T = mn * 2 + r;
@@ -6122,12 +6194,13 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         '<td class="py-2 px-3 text-slate-400 text-[10px] whitespace-nowrap">' + (it.asOf ? h(it.asOf) : '') + '</td></tr>';
     }).join('');
     return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">' +
-      '<div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">' +
+      '<div class="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4">' +
         '<div class="rounded-xl border p-3 bg-slate-50 text-slate-800 border-slate-200"><div class="text-2xl font-extrabold">' + s.n + '</div><div class="text-[11px] font-semibold">Stock lines</div></div>' +
         card('out', 'Out of stock', 'bg-rose-50 text-rose-900 border-rose-200') + card('low', 'Below minimum / reserve', 'bg-amber-50 text-amber-900 border-amber-200') +
         card('nofox', 'Need a Fox P/N', 'bg-violet-50 text-violet-900 border-violet-200') + card('still', 'No movement (4 wks)', 'bg-slate-100 text-slate-800 border-slate-300') +
+        '<button type="button" data-mgtask="trace" class="text-left rounded-xl border p-3 bg-rose-50 text-rose-900 border-rose-200"><div class="text-2xl font-extrabold">' + traceGaps().length + '</div><div class="text-[11px] font-semibold">Critical not traced</div></button>' +
       '</div>' +
-      '<div class="mb-3">' + healthHtml() + '</div>' + canBuildHtml() + rsvPanel() +
+      '<div class="mb-3">' + healthHtml() + '</div>' + canBuildHtml() + critPanel() + rsvPanel() +
       '<div class="flex flex-wrap items-center gap-2 mb-3">' +
         '<input id="mgSearch" type="text" value="' + h(filt.q) + '" placeholder="Search Fox P/N, description, supplier, supplier P/N..." class="flex-1 min-w-[220px] text-xs px-3 py-2 border border-slate-300 rounded-xl">' +
         '<select id="mgRack" class="text-xs px-2 py-2 border border-slate-300 rounded-xl"><option value="">All racks</option>' + Object.keys(racks).sort().map(function (r) { return '<option value="' + h(r) + '"' + (filt.rack === r ? ' selected' : '') + '>Rack ' + h(r) + '</option>'; }).join('') + '</select>' +
@@ -6254,7 +6327,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       it.foxPn = pn; save(); closeModal(); render();
     });
   }
-  function addItemModal() {
+  function addItemModal(pre) {
+    pre = pre || {};
     var el = modal('<div class="flex items-start justify-between mb-3"><h3 class="font-bold text-slate-900">Add a stock line</h3><button type="button" data-x class="text-slate-400 text-lg">✕</button></div>' +
       '<div class="grid grid-cols-2 gap-2">' +
       '<input id="mgIDesc" class="col-span-2 text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Description">' +
@@ -6263,6 +6337,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       '<input id="mgIQty" type="number" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="On hand"><input id="mgIMin" type="number" class="text-xs px-3 py-2 border border-slate-300 rounded-lg" placeholder="Minimum">' +
       '</div><datalist id="mgSupList">' + supplierNames().map(function (s) { return '<option value="' + h(s) + '">'; }).join('') + '</datalist>' +
       '<div class="mt-3"><button type="button" id="mgISave" class="px-3 py-1.5 bg-cyan-600 text-white text-xs font-bold rounded-lg">Add</button></div>');
+    if (pre.desc) el.querySelector('#mgIDesc').value = pre.desc; if (pre.supplier) el.querySelector('#mgISup').value = pre.supplier; if (pre.supplierPn) el.querySelector('#mgISpn').value = pre.supplierPn;
     el.addEventListener('click', function (e) {
       if (e.target.closest('[data-x]')) { closeModal(); return; }
       if (!e.target.closest('#mgISave')) return;
@@ -6271,7 +6346,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var q = el.querySelector('#mgIQty').value, wk = isoWeek(new Date()), counts = {};
       if (q !== '') counts[wk] = num(q);
       var mn = el.querySelector('#mgIMin').value;
-      M.items.push({ id: 'I' + ('000' + (mx + 1)).slice(-3), rack: el.querySelector('#mgIRack').value.trim().toUpperCase(), shelf: el.querySelector('#mgIShelf').value.trim(), desc: d, supplier: el.querySelector('#mgISup').value.trim(), supplierPn: el.querySelector('#mgISpn').value.trim(), foxPn: '', suggest: '', counts: counts, qty: q === '' ? 0 : num(q), asOf: q === '' ? '' : wk, min: mn === '' ? null : num(mn) });
+      M.items.push({ id: 'I' + ('000' + (mx + 1)).slice(-3), rack: el.querySelector('#mgIRack').value.trim().toUpperCase(), shelf: el.querySelector('#mgIShelf').value.trim(), desc: d, supplier: el.querySelector('#mgISup').value.trim(), supplierPn: el.querySelector('#mgISpn').value.trim(), foxPn: pre.fox || '', suggest: '', counts: counts, qty: q === '' ? 0 : num(q), asOf: q === '' ? '' : wk, min: mn === '' ? null : num(mn) });
       save(); closeModal(); render();
     });
   }
@@ -6573,6 +6648,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       else if (t.hasAttribute('data-mgflag')) { var f = t.getAttribute('data-mgflag'); filt.flag = (filt.flag === f) ? '' : f; render(); }
       else if (t.hasAttribute('data-mglink')) linkModal(t.getAttribute('data-mglink'));
       else if (t.id === 'mgAddItem') addItemModal();
+      else if (t.hasAttribute('data-mgcfilt')) { cfilt = t.getAttribute('data-mgcfilt'); critOpen = true; render(); }
+      else if (t.hasAttribute('data-mgtrace')) { var tk = t.getAttribute('data-mgtrace'), tp = bomParts().by[tk]; if (tp) { critOpen = true; addItemModal({ desc: tp.name, supplier: tp.supplier, supplierPn: tp.supplierPn, fox: tp.pn }); } }
+      else if (t.id === 'mgCritCsv') { try { var bl = new Blob(['\ufeff' + critCsv()], { type: 'text/csv' }), au = document.createElement('a'); au.href = URL.createObjectURL(bl); au.download = 'Magnus critical parts ' + today() + '.csv'; document.body.appendChild(au); au.click(); setTimeout(function () { au.remove(); }, 500); } catch (err) { toast('Could not make the file'); } }
       else if (t.id === 'mgAutoPo') { var n = autoDraft(); tab = 'po'; render(); toast(n ? n + ' line(s) drafted' : 'Nothing new to draft: set a minimum on the parts you want watched.'); }
       else if (t.id === 'mgNewPo') newPoModal();
       else if (t.id === 'mgCopyP') { try { navigator.clipboard.writeText(curCode().print); toast('Print form copied'); } catch (err) {} }
@@ -6610,6 +6688,9 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       var t = e.target;
       if (t.hasAttribute('data-mgqty')) { applyQty(t.getAttribute('data-mgqty'), t.value, false); render(); }
       else if (t.hasAttribute('data-mgmin')) { applyQty(t.getAttribute('data-mgmin'), t.value, true); render(); }
+      else if (t.hasAttribute('data-mgcls')) { var ck = t.getAttribute('data-mgcls'), ce = critCfg().map[ck] = critCfg().map[ck] || {}; ce.c = t.value; critOpen = true; _rsv = null; save(); render(); }
+      else if (t.hasAttribute('data-mgwhy')) { var wp = t.getAttribute('data-mgwhy').split(':'), we = critCfg().map[wp[0]] = critCfg().map[wp[0]] || {}; we.why = (we.why || []).filter(function (x) { return x !== wp[1]; }); if (t.checked) we.why.push(wp[1]); if (!we.c) { we.c = 'crit'; } critOpen = true; save(); render(); }
+      else if (t.hasAttribute('data-mgkeep')) { var kk = t.getAttribute('data-mgkeep'), ke = critCfg().map[kk] = critCfg().map[kk] || {}; if (t.value === '') delete ke.rsv; else ke.rsv = Math.max(0, num(t.value)); critOpen = true; _rsv = null; autoDraft(); save(); render(); }
       else if (t.hasAttribute('data-mgrsvon')) { rsvCfg().on = !!t.checked; _rsv = null; autoDraft(); save(); render(); }
       else if (t.hasAttribute('data-mgrsvn')) { rsvCfg().n[t.getAttribute('data-mgrsvn')] = Math.max(0, num(t.value)); _rsv = null; autoDraft(); save(); render(); }
       else if (t.id === 'mgRack') { filt.rack = t.value; render(); }
@@ -6629,6 +6710,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       else if (t.hasAttribute('data-mgsf')) { var po2 = M.pos.filter(function (x) { return x.id === t.getAttribute('data-mgsf'); })[0]; if (po2) { po2.sfPo = t.value.trim(); save(); } }
       else if (t.hasAttribute('data-mgeta')) { askEtaReason(t.getAttribute('data-mgeta'), t.value); }
     });
+    body.addEventListener('toggle', function (e) { var t = e.target; if (t && t.id === 'mgCritDet') critOpen = !!t.open; }, true);
     body.addEventListener('input', function (e) {
       var t = e.target;
       if (t.id === 'mgSearch') { filt.q = t.value; render(); }
@@ -6756,6 +6838,13 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         else if (p.eta < t && p.checkedOn === t) out.push({ key: 'late:' + p.id, icon: '📞', text: sup + ' (' + (p.sfPo || p.id) + ') is late (expected ' + p.eta + '). Call or email the supplier and put the new ETA in.', btn: 'Update ETA', act: 'po', po: p.id, pri: 2 });
       }
     });
+    // Build 075: critical parts
+    try {
+      var gp = traceGaps().length;
+      if (gp && mode() === 'manager') out.push({ key: 'trace', icon: '🔎', text: gp + ' critical part' + (gp > 1 ? 's are' : ' is') + ' not traced yet. Add a stock line for each so Magnus can protect them.', btn: 'Show the list', act: 'trace', pri: 2 });
+      var onPo = {}; M.pos.forEach(function (p) { if (p.status !== 'Received') (p.lines || []).forEach(function (l) { if (l.itemId) onPo[l.itemId] = 1; }); });
+      M.items.forEach(function (it) { if (num(it.qty) <= 0 && itemCrit(it).c === 'crit' && !onPo[it.id]) out.push({ key: 'critout:' + it.id, icon: '⛔', text: 'Critical part out of stock: ' + it.desc + (foxOf(it).pn ? ' (' + foxOf(it).pn + ')' : '') + '. It is not on any order yet.', btn: 'Draft the order', act: 'tab', tab: 'today', pri: 3 }); });
+    } catch (e) {}
     return out.sort(function (a, b) { return b.pri - a.pri; });
   }
   function trackSeen(list) {
@@ -7211,6 +7300,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         var a = t.getAttribute('data-mgtask'), arg = t.getAttribute('data-mgtaskarg');
         if (taskAct(a, arg)) { } else if (a === 'po') { if (mode() !== 'manager') { toast('Ask the manager to open Purchase requests, or use "Upload Salesforce PO PDF".'); var f = $('mgFilePo'); if (f) f.click(); } else { tab = 'po'; render(); } }
         else if (a === 'pdf') { var f2 = $('mgFilePo'); if (f2) f2.click(); }
+        else if (a === 'trace') { critOpen = true; cfilt = 'untraced'; tab = 'stock'; render(); }
         else { tab = arg || 'today'; render(); }
       }
       else if (t.id === 'mgPrintCount') printCountSheet($('mgScope').value);
@@ -18946,9 +19036,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 74;
+    window.DTX_BUILD_NUM = 75;
     window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #074 • 2026-12-14';
+    window.DTX_BUILD_TAG = 'Build #075 • 2026-12-14';
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
@@ -19063,7 +19153,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #074</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #075</span>
         </button>
       </div>
     </div>
