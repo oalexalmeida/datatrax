@@ -319,6 +319,8 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
 /* --- layout fit for 1920x1080 --- */
 body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important; }
+body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important; }
+@media (max-width: 768px) { body:has(#viewProduction:not(.hidden)) main { padding-bottom: 44px !important; } }
 #viewShopTv { display: flex !important; flex-direction: column !important; gap: 10px !important; overflow: hidden !important; padding-bottom: 96px !important; }
 #viewShopTv > div:first-child { flex: 0 0 auto; padding: 6px 10px !important; }
 #viewShopTv > div:first-child .text-xs, #viewShopTv > div:first-child .text-sm, #viewShopTv > div:first-child [class*="text-["] { font-size: 13px !important; line-height: 1.2 !important; }
@@ -386,7 +388,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #079</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #080</span>
               </span>
             </div>
 
@@ -8562,6 +8564,68 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   document.addEventListener('DOMContentLoaded', hook); hook();
   setInterval(function () { hook(); }, 3000);
   setInterval(autoDownload, 60000); setTimeout(autoDownload, 15000);
+})();
+  </script>
+
+  <script id="dtx-usermenu80">
+/* Build #080: the name in the header opens a small menu. A tap no longer signs you out by itself. */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var ITEM = 'display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:#e2e8f0;padding:12px 14px;font:600 14px Arial,sans-serif;cursor:pointer;border-radius:10px;';
+  function close() { var m = $('dtxUserMenu'); if (m) m.remove(); document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', onKey, true); }
+  function outside(e) { var m = $('dtxUserMenu'); if (m && !m.contains(e.target) && !$('btnHeaderLogout').contains(e.target)) close(); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function openMenu() {
+    if ($('dtxUserMenu')) { close(); return; }
+    var u = window.dtxCurrentUser; if (!u) { return; }
+    var b = $('btnHeaderLogout'), r = b.getBoundingClientRect();
+    var m = document.createElement('div'); m.id = 'dtxUserMenu'; m.setAttribute('role', 'menu');
+    var w = Math.min(260, window.innerWidth - 16), left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    m.style.cssText = 'position:fixed;z-index:100;top:' + Math.round(r.bottom + 6) + 'px;left:' + Math.round(left) + 'px;width:' + w + 'px;background:#0f172a;border:1px solid #334155;border-radius:14px;box-shadow:0 12px 30px rgba(2,6,23,.5);padding:6px';
+    var admin = u.role === 'admin';
+    m.innerHTML = '<div style="padding:8px 14px 10px;border-bottom:1px solid #334155;margin-bottom:4px"><div style="color:#fff;font:700 14px Arial,sans-serif">' + esc(u.username) + '</div><div style="color:#94a3b8;font:12px Arial,sans-serif">' + esc(u.role) + '</div></div>' +
+      '<button type="button" role="menuitem" data-um="pw" style="' + ITEM + '">🔑 <span>Change password</span></button>' +
+      (admin ? '<button type="button" role="menuitem" data-um="bk" style="' + ITEM + '">💾 <span>Backups</span></button>' : '') +
+      '<div style="height:1px;background:#334155;margin:4px 0"></div>' +
+      '<button type="button" role="menuitem" data-um="out" style="' + ITEM + 'color:#fecaca">🚪 <span>Sign out</span></button>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-um]'); if (!t) return; var k = t.getAttribute('data-um'); close();
+      if (k === 'out') b.click();                       // a script click is a real sign-out (see the capture handler below)
+      else if (k === 'bk') { if (window.dtxBackups) window.dtxBackups.open(); }
+      else if (k === 'pw') changePw();
+    });
+    document.addEventListener('mousedown', outside, true); document.addEventListener('keydown', onKey, true);
+  }
+  var saved = null;
+  function changePw() {
+    var ov = $('dtxPwOverlay'); if (!ov) return;
+    var h2 = ov.querySelector('h2'), p = ov.querySelector('p'), old = $('dtxPwOld'), so = $('dtxPwSignOut');
+    if (!saved) saved = { h2: h2.textContent, p: p.textContent, ph: old.placeholder, so: so.style.display };
+    h2.textContent = 'Change your password'; p.textContent = 'Type your current password, then choose a new one.';
+    old.placeholder = 'Current password'; old.style.display = ''; old.value = ''; window.__dtxPwHint = '';
+    so.style.display = 'none';
+    var c = $('dtxPwCancel');
+    if (!c) { c = document.createElement('button'); c.type = 'button'; c.id = 'dtxPwCancel'; c.textContent = 'Cancel'; c.style.cssText = 'display:block;width:100%;padding:8px;background:transparent;border:0;color:#94a3b8;font:600 12px Arial,sans-serif;text-decoration:underline;cursor:pointer'; so.parentNode.insertBefore(c, so); c.addEventListener('click', function () { ov.classList.add('hidden'); }); }
+    c.style.display = '';
+    ov.classList.remove('hidden');
+  }
+  function restore() {
+    if (!saved) return; var ov = $('dtxPwOverlay');
+    ov.querySelector('h2').textContent = saved.h2; ov.querySelector('p').textContent = saved.p; $('dtxPwOld').placeholder = saved.ph; $('dtxPwSignOut').style.display = saved.so;
+    var c = $('dtxPwCancel'); if (c) c.style.display = 'none'; saved = null;
+  }
+  function init() {
+    var b = $('btnHeaderLogout'), ov = $('dtxPwOverlay'); if (!b) return;
+    b.title = 'Your account';
+    // Capture phase on the button itself: a real tap opens the menu and never reaches the sign-out handler.
+    // Scripts that call btnHeaderLogout.click() (the menu, the forced-password screen) are not "trusted" events and still sign out.
+    b.addEventListener('click', function (e) { if (e.isTrusted) { e.stopImmediatePropagation(); e.preventDefault(); openMenu(); } }, true);
+    if (ov) new MutationObserver(function () { if (ov.classList.contains('hidden')) restore(); }).observe(ov, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
   </script>
 
@@ -19725,7 +19789,8 @@ document.getElementById("ganttHeader").innerHTML =
           const m = document.body.classList.contains('light-theme') ? 'light' : 'dark';
           try { frame.contentWindow.postMessage({ type: 'DTX_THEME', mode: m }, '*'); } catch (e) {}
         };
-        frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript);
+        const mobileFix = '<style id="dtxMobileFix80">@media (max-width:768px){html,body{overflow:hidden!important;height:100%!important}html body .app{height:100vh!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}html body .workspace{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}html body .left-pane{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}html body .table-scroll{flex:none!important;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}html body .right-pane{height:420px!important;min-height:0!important;flex:none!important}html body .gantt-scroll{flex:1 1 0!important;min-height:0!important;overflow:auto!important}html body .kpi-bar{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;padding:4px 6px!important}html body .kpi-card{padding:4px 6px!important;min-height:0!important}html body .kpi-card *{font-size:11px!important;line-height:1.2!important}html body .advisor-toast-banner{font-size:11px!important;padding:6px 8px!important}}</style>';
+        frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript + mobileFix);
         frame.setAttribute('data-loaded', '1');
       }
     };
@@ -19768,7 +19833,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #079 • 2026-12-14</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #080 • 2026-12-14</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -19781,9 +19846,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 79;
+    window.DTX_BUILD_NUM = 80;
     window.DTX_BUILD_DATE = '2026-12-14';
-    window.DTX_BUILD_TAG = 'Build #079 • 2026-12-14';
+    window.DTX_BUILD_TAG = 'Build #080 • 2026-12-14';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
