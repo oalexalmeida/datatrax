@@ -386,7 +386,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #077</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #078</span>
               </span>
             </div>
 
@@ -6436,7 +6436,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   function mode() { try { return localStorage.getItem('dtx_mg_mode') === 'manager' ? 'manager' : 'tech'; } catch (e) { return 'tech'; } }
   function setMode(m) { try { localStorage.setItem('dtx_mg_mode', m); } catch (e) {} }
   function tabsFor() { var _t = tabsBase(); return canCountNow() ? [_t[0], ['count', '📲 Count']].concat(_t.slice(1)) : _t; }
-  function tabsBase() { return mode() === 'manager' ? [['today', '✅ Today'], ['stock', '📦 Stock'], ['code', '🔢 Product code'], ['check', '🧮 Build check'], ['po', '🧾 Purchase requests'], ['log', '📜 ETA log'], ['setup', '⚙️ Settings and email']] : [['today', '✅ Today']]; }
+  function tabsBase() { return mode() === 'manager' ? [['today', '✅ Today'], ['stock', '📦 Stock'], ['code', '🔢 Product code'], ['check', '🧮 Build check'], ['built', '🏭 Built stock'], ['po', '🧾 Purchase requests'], ['log', '📜 ETA log'], ['setup', '⚙️ Settings and email']] : [['today', '✅ Today']]; }
   function modeBar() {
     var m = mode(), el = $('mgModeBar'); if (!el) return;
     el.innerHTML = m === 'manager'
@@ -6657,7 +6657,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (tab === 'today') autoDraft();
     var keep = document.activeElement && document.activeElement.id === 'mgSearch';
     var _sy = window.scrollY, _inner = [].map.call(body.querySelectorAll('.overflow-y-auto, .overflow-auto'), function (e) { return e.scrollTop; });
-    body.innerHTML = tab === 'today' ? viewToday() : tab === 'count' ? viewCount() : tab === 'stock' ? viewStock() : tab === 'code' ? viewCode() : tab === 'check' ? viewCheck() : tab === 'setup' ? viewSetup() : tab === 'log' ? viewLog() : viewPo();
+    body.innerHTML = tab === 'today' ? viewToday() : tab === 'count' ? viewCount() : tab === 'stock' ? viewStock() : tab === 'code' ? viewCode() : tab === 'check' ? viewCheck() : tab === 'built' ? viewBuilt() : tab === 'setup' ? viewSetup() : tab === 'log' ? viewLog() : viewPo();
     var bar = $('mgTabs');
     if (bar) bar.innerHTML = tabs.length > 1 ? tabs.map(function (t) { var on = t[0] === tab; return '<button type="button" data-mgtab="' + t[0] + '" class="mg-tab px-3 py-1.5 text-xs rounded-lg ' + (on ? 'font-bold bg-slate-900 text-white' : 'font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + t[1] + '</button>'; }).join('') : '';
     modeBar();
@@ -8150,7 +8150,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   }
   function applySub(t) {   // 'count&shelf=A-03', 'stock', 'count&part=4010106'
     var parts = String(t || '').split('&');
-    if (/^(today|stock|code|check|po|log|setup|count)$/.test(parts[0])) tab = parts[0];
+    if (/^(today|stock|code|check|built|po|log|setup|count)$/.test(parts[0])) tab = parts[0];
     for (var i = 1; i < parts.length; i++) { var m = parts[i].match(/^(part|shelf)=(.+)$/); if (m) { var v = m[2]; try { v = decodeURIComponent(v); } catch (e) {} pendingTag = { kind: m[1], key: v }; } }
   }
   function runPending() { if (!pendingTag) return; var pt = pendingTag; pendingTag = null; setTimeout(function () { openTag(pt); }, 60); }
@@ -8258,8 +8258,186 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   }
 
 
+  /* ===== Build 078: built stock. Light bars and solar panels are made to stock, counted like any part, and used up by orders ===== */
+  var BT = [
+    { key: 'LB', pn: '201-0101', label: 'Light bar', note: 'Used in RRFB and RRFB Pro (2 per set)', src: '100-2111', l2: 'Light Bar', div: 2, def: 20, per: 2, perLabel: 'RRFB',
+      steps: ['Billet aluminum pivot mount clamp torque check (3/8-inch grade 316 hardware)', 'Dual Class 1 amber optical modules aligned to optical centerline', 'Wiring feed harness pulled through conduit without insulation chafing', 'Front and rear tell-tale indicator LED operation check', 'Vibration bench continuity test (12V DC input)'] },
+    { key: 'SPA', pn: '200-0101', label: 'Solar panel A', note: '50W with backing plates: RRFB, RRFB Pro, RS-12', src: '100-2111', l2: 'Solar Panel', div: 1, def: 10, per: 1, perLabel: 'devices' },
+    { key: 'SPB', pn: '200-0102', label: 'Solar panel B', note: 'RS-12 Full Matrix (50W + 30W)', src: '101-2122', l2: 'Solar Panel', div: 1, def: 0, per: 1, perLabel: 'devices' },
+    { key: 'SPC', pn: '200-0103', label: 'Solar panel C', note: 'Flashing Beacon (50W silver bezel)', src: '102-1111', l2: 'Solar Panel', div: 1, def: 0, per: 1, perLabel: 'devices' },
+    { key: 'SPD', pn: '200-0104', label: 'Solar panel D', note: 'Flashing Sign (50W)', src: '103-1311', l2: 'Solar Panel', div: 1, def: 0, per: 1, perLabel: 'devices' },
+    { key: 'SPE', pn: '200-0105', label: 'Solar panel E', note: 'Pathway Light (150W silver bezel)', src: '104-1111', l2: 'Solar Panel', div: 1, def: 0, per: 1, perLabel: 'devices' }
+  ];
+  var SP_STEPS = ['55W monocrystalline solar panel frame inspection & deburring', '1/4-inch structural blind rivets installed with consistent head seating', 'Mounting bracket pivot clearance check (60° tilt angle verified)', 'Junction box seal verified & MC4 leads protected from strain', 'Serial label affixed & recorded on traveler log'];
+  BT.forEach(function (d) { if (!d.steps) d.steps = SP_STEPS; });
+  function btState() {
+    var b = M.built = M.built || {}; b.t = b.t || {}; b.wos = b.wos || []; b.log = b.log || [];
+    BT.forEach(function (d) { if (b.t[d.pn] === undefined) b.t[d.pn] = d.def; });
+    return b;
+  }
+  function btDef(pn) { for (var i = 0; i < BT.length; i++) if (pnd(BT[i].pn) === pnd(pn)) return BT[i]; return null; }
+  function btLines(d) {   // what ONE finished unit uses, from the master BOM (the endcap line that is NOT drilled is the alternative, so it is left out)
+    var B = window.MASTER_BOMS_V2026 || {}, out = [];
+    (B[d.src] || []).forEach(function (l) {
+      var k = pnd(l.pn); if (l.l2 !== d.l2 || k.length !== 7) return;
+      if (/not drilled/i.test(l.name)) return;
+      out.push({ k: k, pn: l.pn, name: l.name, supplier: l.supplier || '', qty: Math.round(num(l.qty) / d.div * 1000) / 1000 });
+    });
+    return out;
+  }
+  function btItems(d) { return M.items.filter(function (it) { return pnd(foxOf(it).pn) === pnd(d.pn); }); }
+  function btHave(d) { var n = 0; btItems(d).forEach(function (it) { n += num(it.qty); }); return n; }
+  function btEnsure(d) {
+    var f = btItems(d); if (f.length) return f[0];
+    var it = { id: 'B-' + d.key, rack: '-', shelf: '', desc: d.label + ' (built in-house)', supplier: 'Fox Canada (built here)', supplierPn: '', foxPn: d.pn, suggest: '', counts: {}, qty: 0, asOf: '', min: null, built: 1 };
+    M.items.push(it); return it;
+  }
+  function btParts(d) {   // how many can be built from the parts on the shelf right now (critical parts only; commodity parts never limit it)
+    var have = onHandByFox(), tr = trackedFox(), lim = null, n = null, miss = 0;
+    btLines(d).forEach(function (l) {
+      if (critInfo(l.k, l.name).c !== 'crit') return;
+      if (!tr[l.k]) { miss++; if (n === null || n > 0) { n = 0; lim = l.name + ' (not traced)'; } return; }
+      var b = Math.floor((have[l.k] || 0) / l.qty + 1e-9);
+      if (n === null || b < n) { n = b; lim = l.name; }
+    });
+    return { n: n === null ? 0 : n, lim: lim, miss: miss };
+  }
+  function btNeed(d, qty) {   // pull list for a run
+    var have = onHandByFox(), tr = trackedFox();
+    return btLines(d).map(function (l) {
+      var need = Math.round(l.qty * qty * 100) / 100, c = critInfo(l.k, l.name).c;
+      return { k: l.k, pn: l.pn, name: l.name, supplier: l.supplier, need: need, have: tr[l.k] ? num(have[l.k]) : null, crit: c === 'crit' };
+    });
+  }
+  function btWoId(d) {
+    var b = btState(), t = today().replace(/-/g, '').slice(2), n = 1;
+    b.wos.forEach(function (w) { if (w.id.indexOf('SB-' + d.key + '-' + t) === 0) n++; });
+    return 'SB-' + d.key + '-' + t + '-' + n;
+  }
+  function btBar(have, tgt) {
+    var pct = tgt > 0 ? Math.max(0, Math.min(100, have / tgt * 100)) : 0, col = !tgt ? '#64748b' : (have >= tgt ? '#16a34a' : (have >= tgt / 2 ? '#f59e0b' : '#dc2626'));
+    return { col: col, html: '<div style="height:10px;border-radius:6px;background:#e2e8f0;overflow:hidden;margin:6px 0"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:' + col + '"></div></div>' };
+  }
+  function viewBuilt() {
+    var b = btState(), cards = BT.map(function (d) {
+      var have = btHave(d), tgt = num(b.t[d.pn]), bar = btBar(have, tgt), pr = btParts(d), short = Math.max(0, tgt - have), open = 0;
+      b.wos.forEach(function (w) { if (w.status === 'open' && pnd(w.pn) === pnd(d.pn)) open += num(w.qty); });
+      return '<div class="rounded-2xl border border-slate-300 bg-white p-4 text-slate-900"' + (tgt || have ? '' : ' style="opacity:.8"') + '>' +
+        '<div style="display:flex;justify-content:space-between;gap:8px"><div><div class="text-sm font-extrabold">' + h(d.label) + '</div><div class="text-[11px] text-slate-500">' + h(d.pn) + ' | ' + h(d.note) + '</div></div>' +
+        '<label class="text-[11px] font-semibold text-slate-600" style="text-align:right">Target<br><input type="number" min="0" step="1" data-bttarget="' + h(d.pn) + '" value="' + tgt + '" class="w-16 text-xs px-2 py-1 border border-slate-300 rounded-lg text-right"></label></div>' +
+        bar.html +
+        '<div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:28px;font-weight:800;color:' + bar.col + '">' + have + '</span><span class="text-[11px] text-slate-500">finished on hand' + (d.per > 1 || d.key !== 'LB' ? ' | covers ' + Math.floor(have / d.per) + ' ' + h(d.perLabel) : ' | covers ' + Math.floor(have / d.per) + ' ' + h(d.perLabel)) + '</span></div>' +
+        '<div class="text-[11px] text-slate-600">' + (open ? open + ' in open build orders | ' : '') + 'Parts on the shelf can build <b>' + pr.n + '</b>' + (pr.lim ? ' (limit: ' + h(String(pr.lim).slice(0, 56)) + ')' : '') + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><button type="button" data-btbuild="' + h(d.pn) + '" style="color:#fff;background:#0f172a;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700">Build to stock' + (short ? ' (' + short + ' short)' : '') + '</button>' +
+        '<button type="button" data-btparts="' + h(d.pn) + '" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 border border-slate-300">Parts per unit</button></div></div>';
+    }).join('');
+    var wos = b.wos.slice().reverse().slice(0, 30).map(function (w) {
+      var d = btDef(w.pn), st = w.status === 'open' ? '<span style="color:#b45309;font-weight:700">open</span>' : (w.status === 'done' ? '<span style="color:#15803d;font-weight:700">done ' + h(w.good) + ' of ' + h(w.qty) + '</span>' : '<span style="color:#64748b">cancelled</span>');
+      return '<tr class="border-t border-slate-200"><td class="py-1.5 pr-3 font-mono text-[11px]">' + h(w.id) + '</td><td class="pr-3">' + h(d ? d.label : w.pn) + '</td><td class="pr-3 text-right">' + h(w.qty) + '</td><td class="pr-3">' + h(w.created) + '</td><td class="pr-3">' + st + '</td><td style="white-space:nowrap">' +
+        '<button type="button" data-btprint="' + h(w.id) + '" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-slate-100 text-slate-800 border border-slate-300">Print</button>' +
+        (w.status === 'open' ? ' <button type="button" data-btfinish="' + h(w.id) + '" style="color:#fff;background:#15803d;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700">Finish</button> <button type="button" data-btcancel="' + h(w.id) + '" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-slate-100 text-slate-800 border border-slate-300">Cancel</button>' : '') + '</td></tr>';
+    }).join('');
+    return '<div class="rounded-2xl border border-slate-300 bg-white p-5 mb-4 text-slate-900"><div class="text-base font-extrabold mb-1">🏭 Built stock: light bars and solar panels</div>' +
+      '<p class="text-[11px] text-slate-600">These are made here, ahead of orders. Set a target for each, press <b>Build to stock</b> to print a traveller, and press <b>Finish</b> when the run is done: the finished units are added to stock and the parts they used are taken off the shelf. Finished units are counted like any other part (Count tab, tags).</p></div>' +
+      '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">' + cards + '</div>' +
+      '<div class="rounded-2xl border border-slate-300 bg-white p-5 text-slate-900"><div class="text-base font-extrabold mb-2">Build orders</div>' +
+      (wos ? '<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-slate-500"><th>Order</th><th>What</th><th class="text-right pr-3">Qty</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>' + wos + '</tbody></table></div>' : '<p class="text-xs text-slate-500">No build orders yet. Press Build to stock on a card above.</p>') + '</div>';
+  }
+  function btPullTable(d, qty) {
+    var rows = btNeed(d, qty).map(function (r) {
+      var bad = r.crit && (r.have === null || r.have < r.need);
+      return '<tr class="border-t border-slate-200"><td class="py-1 pr-2 font-mono text-[11px]">' + h(r.pn) + '</td><td class="pr-2">' + h(r.name) + '</td><td class="pr-2 text-right font-bold">' + r.need + '</td><td class="text-right" style="' + (bad ? 'color:#be123c;font-weight:700' : '') + '">' + (r.have === null ? (r.crit ? 'not traced' : 'not tracked') : r.have) + '</td></tr>';
+    }).join('');
+    return '<table class="w-full text-xs"><thead><tr class="text-left text-slate-500"><th>Fox P/N</th><th>Part</th><th class="text-right pr-2">Needed</th><th class="text-right">On shelf</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function btBuildModal(pn) {
+    var d = btDef(pn); if (!d) return;
+    if (!canCountNow()) { flash('Build orders are limited to the people who are set up for counting.', true); return; }
+    var b = btState(), sugg = Math.max(1, num(b.t[d.pn]) - btHave(d)), el = modal('<div class="text-base font-extrabold mb-1">Build to stock: ' + h(d.label) + ' (' + h(d.pn) + ')</div>' +
+      '<label class="text-xs font-semibold text-slate-700">How many to build?<br><input id="btQty" type="number" min="1" step="1" value="' + sugg + '" class="w-24 text-sm px-2 py-1.5 border border-slate-300 rounded-lg"></label>' +
+      '<div id="btPull" class="mt-3"></div><div class="mt-4 flex gap-2"><button type="button" id="btGo" style="color:#fff;background:#0f172a;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700">Create and print traveller</button><button type="button" id="btNo" class="px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 border border-slate-300">Close</button></div>');
+    function paint() { var q = Math.max(1, Math.floor(num(el.querySelector('#btQty').value))); el.querySelector('#btPull').innerHTML = '<div class="text-[11px] font-bold uppercase text-slate-500 mb-1">Parts for ' + q + '</div>' + btPullTable(d, q); }
+    paint(); el.querySelector('#btQty').addEventListener('input', paint);
+    el.querySelector('#btNo').onclick = closeModal;
+    el.querySelector('#btGo').onclick = function () {
+      var q = Math.max(1, Math.floor(num(el.querySelector('#btQty').value)));
+      var w = { id: btWoId(d), pn: d.pn, qty: q, status: 'open', created: today(), by: whoNow() };
+      b.wos.push(w); save(); closeModal(); render(); btPrint(w);
+    };
+  }
+  function btPartsModal(pn) {
+    var d = btDef(pn); if (!d) return;
+    modal('<div class="text-base font-extrabold mb-1">' + h(d.label) + ' (' + h(d.pn) + '): parts for one unit</div><p class="text-[11px] text-slate-500 mb-2">From the master BOM' + (d.div > 1 ? ' (the BOM lists a pair, so each line is divided by ' + d.div + ')' : '') + '. The "not drilled" endcap line is the alternative to the drilled one and is left out.</p>' + btPullTable(d, 1) +
+      '<div class="mt-4"><button type="button" id="btNo" class="px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 border border-slate-300">Close</button></div>').querySelector('#btNo').onclick = closeModal;
+  }
+  function btFinishModal(id) {
+    var b = btState(), w = b.wos.filter(function (x) { return x.id === id; })[0]; if (!w || w.status !== 'open') return;
+    if (!canCountNow()) { flash('Finishing a build is limited to the people who are set up for counting.', true); return; }
+    var d = btDef(w.pn), el = modal('<div class="text-base font-extrabold mb-1">Finish ' + h(w.id) + '</div>' +
+      '<label class="text-xs font-semibold text-slate-700">How many good ' + h(d.label.toLowerCase()) + 's did you finish? (ordered ' + h(w.qty) + ')<br><input id="btGood" type="number" min="0" step="1" value="' + h(w.qty) + '" class="w-24 text-sm px-2 py-1.5 border border-slate-300 rounded-lg"></label>' +
+      '<div id="btPull" class="mt-3"></div><p class="text-[11px] text-slate-500 mt-2">Parts marked "not tracked" are not taken off the shelf. The finished units are added to the stock line "' + h(d.label) + ' (built in-house)".</p>' +
+      '<div class="mt-4 flex gap-2"><button type="button" id="btGo" style="color:#fff;background:#15803d;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700">Add to stock</button><button type="button" id="btNo" class="px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 border border-slate-300">Close</button></div>');
+    function paint() { var q = Math.max(0, Math.floor(num(el.querySelector('#btGood').value))); el.querySelector('#btPull').innerHTML = '<div class="text-[11px] font-bold uppercase text-slate-500 mb-1">Parts that will be taken off the shelf for ' + q + '</div>' + btPullTable(d, q); }
+    paint(); el.querySelector('#btGood').addEventListener('input', paint);
+    el.querySelector('#btNo').onclick = closeModal;
+    el.querySelector('#btGo').onclick = function () {
+      var q = Math.max(0, Math.floor(num(el.querySelector('#btGood').value))), wk = isoWeek(new Date()), used = [];
+      btNeed(d, q).forEach(function (r) {
+        if (r.have === null || r.need <= 0) return;
+        var left = r.need;
+        M.items.forEach(function (it) { if (left <= 0 || pnd(foxOf(it).pn) !== r.k || num(it.qty) <= 0) return; var take = Math.min(left, num(it.qty)); it.qty = Math.round((num(it.qty) - take) * 1000) / 1000; left -= take; });
+        used.push({ k: r.k, n: r.need - Math.max(0, left) });
+      });
+      var it = btEnsure(d); it.qty = num(it.qty) + q; it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; it.countedOn = today(); it.countedBy = whoNow(); it.countedAt = new Date().toISOString();
+      w.status = 'done'; w.good = q; w.doneOn = today(); w.doneBy = whoNow();
+      b.log.push({ wo: w.id, pn: d.pn, good: q, on: today(), by: whoNow(), used: used });
+      autoDraft(); save(); closeModal(); render(); flash(q + ' ' + d.label.toLowerCase() + (q === 1 ? '' : 's') + ' added to stock.');
+    };
+  }
+  function btPrint(w) {
+    var d = btDef(w.pn); if (!d) return;
+    var bc = ''; try { bc = barcodeSvg(w.id, 10); } catch (e) {}
+    var rows = btNeed(d, w.qty).map(function (r) { return '<tr><td>' + E(r.pn) + '</td><td>' + E(r.name) + '</td><td style="text-align:right"><b>' + r.need + '</b></td><td style="text-align:center">&#9744;</td></tr>'; }).join('');
+    var steps = d.steps.map(function (s) { return '<tr><td style="width:24px;text-align:center">&#9744;</td><td>' + E(s) + '</td></tr>'; }).join('');
+    var ids = ''; for (var i = 1; i <= Math.min(w.qty, 40); i++) ids += '<span style="display:inline-block;border:1px solid #000;padding:4px 8px;margin:2px;font-family:monospace">' + E(w.id) + '-' + ('0' + i).slice(-2) + ' &#9744;</span>';
+    var E2 = '<!doctype html><html><head><meta charset="utf-8"><title>' + E(w.id) + '</title><style>@page{size:letter portrait;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#000}h1{font-size:18px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #444;padding:3px 6px;text-align:left}svg{height:12mm;width:auto}.sig{display:inline-block;width:30%;border-top:1px solid #000;margin:26px 1.5% 0;padding-top:2px}</style></head><body>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1>STOCK BUILD TRAVELLER: ' + E(d.label.toUpperCase()) + '</h1><div><b>Fox P/N:</b> ' + E(d.pn) + ' &nbsp; <b>Order:</b> ' + E(w.id) + ' &nbsp; <b>Quantity:</b> ' + E(w.qty) + ' &nbsp; <b>Date:</b> ' + E(w.created) + '</div><div>' + E(d.note) + '</div></div><div>' + bc + '</div></div>' +
+      '<h3 style="margin:10px 0 0">1. Pull these parts</h3><table><tr><th>Fox P/N</th><th>Part</th><th style="text-align:right">Qty</th><th>Pulled</th></tr>' + rows + '</table>' +
+      '<h3 style="margin:10px 0 0">2. Build and check</h3><table>' + steps + '</table>' +
+      '<h3 style="margin:10px 0 0">3. Unit IDs (tick when it passes)</h3><div>' + ids + '</div>' +
+      '<div><span class="sig">Built by</span><span class="sig">Checked by</span><span class="sig">Date finished</span></div>' +
+      '<p style="margin-top:14px;color:#444">When the run is done, press Finish on this order in Magnus (Built stock) to add the units to stock.</p></body></html>';
+    var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+    var dd = fr.contentWindow.document; dd.open(); dd.write(E2); dd.close();
+    setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { toast('Could not open the print window: ' + e.message); } setTimeout(function () { fr.remove(); }, 60000); }, 500);
+  }
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function builtBanner() {   // top of Today: what is short, in plain words
+    var b = btState(), lines = [], open = b.wos.filter(function (w) { return w.status === 'open'; }).length;
+    BT.forEach(function (d) { var t = num(b.t[d.pn]); if (t > 0 && btHave(d) < t) lines.push('<b>' + h(d.label) + '</b>: ' + btHave(d) + ' of ' + t + ' on the shelf'); });
+    if (!lines.length && !open) return '';
+    return '<div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-slate-900 mb-4"><div class="text-sm font-extrabold mb-1">🏭 Built stock</div><div class="text-xs">' + (lines.join(' &nbsp;|&nbsp; ') || 'All built stock is at target.') + (open ? ' &nbsp;|&nbsp; ' + open + ' build order' + (open > 1 ? 's' : '') + ' open' : '') + '</div>' +
+      (mode() === 'manager' ? '<button type="button" data-mgtab="built" class="mt-2 px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-800 border border-slate-300">Open Built stock</button>' : '') + '</div>';
+  }
+  var _viewToday78 = viewToday;
+  viewToday = function () { return builtBanner() + _viewToday78(); };
+  function wire6() {
+    var body = $('mgBody');
+    body.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-btbuild')) btBuildModal(t.getAttribute('data-btbuild'));
+      else if (t.hasAttribute('data-btparts')) btPartsModal(t.getAttribute('data-btparts'));
+      else if (t.hasAttribute('data-btfinish')) btFinishModal(t.getAttribute('data-btfinish'));
+      else if (t.hasAttribute('data-btprint')) { var w = btState().wos.filter(function (x) { return x.id === t.getAttribute('data-btprint'); })[0]; if (w) btPrint(w); }
+      else if (t.hasAttribute('data-btcancel')) { var w2 = btState().wos.filter(function (x) { return x.id === t.getAttribute('data-btcancel'); })[0]; if (w2 && window.confirm('Cancel build order ' + w2.id + '?')) { w2.status = 'cancelled'; save(); render(); } }
+    });
+    body.addEventListener('change', function (e) {
+      var pn = e.target.getAttribute && e.target.getAttribute('data-bttarget'); if (!pn) return;
+      btState().t[pn] = Math.max(0, Math.floor(num(e.target.value))); if (btState().t[pn] > 0) btEnsure(btDef(pn)); save(); render();
+    });
+  }
   function init() {
-    load(); getProc(); wire(); wire2(); wire3(); wire4(); wire5(); ensureInputs(); pollInbox(); render(); watchNotify(); setInterval(pollInbox, 20000);
+    load(); getProc(); wire(); wire2(); wire3(); wire4(); wire5(); wire6(); ensureInputs(); pollInbox(); render(); watchNotify(); setInterval(pollInbox, 20000);
     window.dtxMagnus = { render: function (t) { load(); if (t) applySub(t); render(); runPending(); }, state: function () { return M; }, autoDraft: autoDraft, followUps: followUps, tasks: function () { return tasks(); }, parsePo: sfParse, digestHtml: digestHtml, insights: insights, applyEvent: applyEvent, readInbox: readInbox, etaAudit: etaAudit, getProc: getProc, procMessage: procMessage, openTag: openTag, tagUrl: tagUrl, qrSvg: qrSvg, canCount: canCountNow, labelHtml: labelHtml };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
@@ -19469,7 +19647,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #077 • 2026-12-14</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #078 • 2026-12-14</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -19482,9 +19660,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 77;
+    window.DTX_BUILD_NUM = 78;
     window.DTX_BUILD_DATE = '2026-12-14';
-    window.DTX_BUILD_TAG = 'Build #077 • 2026-12-14';
+    window.DTX_BUILD_TAG = 'Build #078 • 2026-12-14';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
