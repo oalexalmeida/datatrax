@@ -358,6 +358,16 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 <style id="dtx-err-readable">
 #dtxPwError, #dtxLoginError { background:#fef2f2 !important; border:1px solid #ef4444 !important; color:#7f1d1d !important; font-size:13px !important; font-weight:600 !important; line-height:1.35 !important; }
 </style>
+<style id="mg77css">
+.mt-3{margin-top:.75rem}.rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}.text-\[12px\]{font-size:12px}
+@media (max-width:767px){
+  body:has(#viewMagnus:not(.hidden) [data-mgcount]) > header,
+  body:has(#viewMagnus:not(.hidden) [data-mgcount]) #dtxActiveUsersBar{display:none !important}
+  #viewMagnus:has([data-mgcount]) > div:first-child{display:none}
+  body > header .dtx-hdr-long,body > header #hdrCloudText,body > header #themeToggleLabel,body > header #btnHeaderHome span:nth-child(2),body > header #btnHeaderUsers span:nth-child(2){display:none}
+  body > header .min-h-\[64px\]{min-height:0}
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
 
@@ -376,7 +386,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                Master Intranet Operating System • <span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #071</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #077</span>
               </span>
             </div>
 
@@ -2547,7 +2557,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
       const valid = new Set(navItems.map(n => n.view));
       const hashRaw = (window.location.hash || '').replace(/^#/, '').trim();
       const hashView = hashRaw.split(':')[0];
-      if (hashRaw.indexOf(':') > 0) window.__dtxSubView = hashRaw.split(':')[1] || '';
+      if (hashRaw.indexOf(':') > 0) window.__dtxSubView = hashRaw.slice(hashRaw.indexOf(':') + 1);
       if (hashView && valid.has(hashView)) return hashView;
       try {
         const saved = localStorage.getItem('dtx_last_view_v1');
@@ -2564,7 +2574,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     } catch (e) {}
     window.addEventListener('popstate', (e) => {
       const hashRaw = (window.location.hash || '').replace(/^#/, '').trim();
-      if (hashRaw.indexOf(':') > 0) window.__dtxSubView = hashRaw.split(':')[1] || '';
+      if (hashRaw.indexOf(':') > 0) window.__dtxSubView = hashRaw.slice(hashRaw.indexOf(':') + 1);
       const hashV = hashRaw.split(':')[0];
       const target = (hashRaw.indexOf(':') > 0 && hashV) ? hashV : ((e.state && e.state.view) ? e.state.view : (hashV || 'viewLanding'));
       if (typeof window.switchView === 'function') window.switchView(target, true);
@@ -6425,7 +6435,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   var DC = function () { return window.DTXCODES; };
   function mode() { try { return localStorage.getItem('dtx_mg_mode') === 'manager' ? 'manager' : 'tech'; } catch (e) { return 'tech'; } }
   function setMode(m) { try { localStorage.setItem('dtx_mg_mode', m); } catch (e) {} }
-  function tabsFor() { return mode() === 'manager' ? [['today', '✅ Today'], ['stock', '📦 Stock'], ['code', '🔢 Product code'], ['check', '🧮 Build check'], ['po', '🧾 Purchase requests'], ['log', '📜 ETA log'], ['setup', '⚙️ Settings and email']] : [['today', '✅ Today']]; }
+  function tabsFor() { var _t = tabsBase(); return canCountNow() ? [_t[0], ['count', '📲 Count']].concat(_t.slice(1)) : _t; }
+  function tabsBase() { return mode() === 'manager' ? [['today', '✅ Today'], ['stock', '📦 Stock'], ['code', '🔢 Product code'], ['check', '🧮 Build check'], ['po', '🧾 Purchase requests'], ['log', '📜 ETA log'], ['setup', '⚙️ Settings and email']] : [['today', '✅ Today']]; }
   function modeBar() {
     var m = mode(), el = $('mgModeBar'); if (!el) return;
     el.innerHTML = m === 'manager'
@@ -6453,6 +6464,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     return true;
   }
   function saveCount(rack, root) {
+    if (!canCountNow()) { flash('Counting is limited to the people who are set up for it. Ask Alex.', true); return; }
     var inputs = root.querySelectorAll('[data-mgcnt]'), done = 0, wk = isoWeek(new Date());
     for (var i = 0; i < inputs.length; i++) {
       var v = inputs[i].value.trim(); if (v === '') continue;
@@ -6462,7 +6474,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     for (var j = 0; j < inputs.length; j++) {
       var val = inputs[j].value.trim(); if (val === '') continue;
       var item = itemById(inputs[j].getAttribute('data-mgcnt')); if (!item) continue;
-      item.qty = num(val); item.counts = item.counts || {}; item.counts[wk] = item.qty; item.asOf = wk; item.countedOn = today(); done++;
+      stampCount(item, val); done++;
     }
     autoDraft(); save(); render();
     toast(done + ' item(s) counted' + (done < inputs.length ? '. ' + (inputs.length - done) + ' left blank: count them when you find them.' : '. Rack finished.'));
@@ -6645,7 +6657,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (tab === 'today') autoDraft();
     var keep = document.activeElement && document.activeElement.id === 'mgSearch';
     var _sy = window.scrollY, _inner = [].map.call(body.querySelectorAll('.overflow-y-auto, .overflow-auto'), function (e) { return e.scrollTop; });
-    body.innerHTML = tab === 'today' ? viewToday() : tab === 'stock' ? viewStock() : tab === 'code' ? viewCode() : tab === 'check' ? viewCheck() : tab === 'setup' ? viewSetup() : tab === 'log' ? viewLog() : viewPo();
+    body.innerHTML = tab === 'today' ? viewToday() : tab === 'count' ? viewCount() : tab === 'stock' ? viewStock() : tab === 'code' ? viewCode() : tab === 'check' ? viewCheck() : tab === 'setup' ? viewSetup() : tab === 'log' ? viewLog() : viewPo();
     var bar = $('mgTabs');
     if (bar) bar.innerHTML = tabs.length > 1 ? tabs.map(function (t) { var on = t[0] === tab; return '<button type="button" data-mgtab="' + t[0] + '" class="mg-tab px-3 py-1.5 text-xs rounded-lg ' + (on ? 'font-bold bg-slate-900 text-white' : 'font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + t[1] + '</button>'; }).join('') : '';
     modeBar();
@@ -6657,7 +6669,8 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     if (isMin) { it.min = val === '' ? null : num(val); }
     else if (val !== '') {
       if (!guard(it, val)) return;
-      var wk = isoWeek(new Date()); it.qty = num(val); it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; it.countedOn = today();
+      if (!canCountNow()) { flash('Counting is limited to the people who are set up for it.', true); render(); return; }
+      stampCount(it, val);
     }
     autoDraft(); save();
   }
@@ -7784,6 +7797,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     return base + '@page{size:letter landscape;margin:0.4in}.sign{height:7.4in;display:flex;flex-direction:column;justify-content:center;align-items:center;page-break-after:always;text-align:center}.sign .huge{font-size:150pt;font-weight:900;line-height:1}.sign .t{font-size:28pt;margin-bottom:20px}.sign .bw{width:6in}.sign .bcl{font-family:monospace;font-size:18pt;margin-top:4px}';
   }
   function labelHtml(kind, rack) {
+    if (kind === 'shelfQ' || kind === 'itemQ') return labelQHtml(kind, rack);
     var body = '', n = 0;
     if (kind === 'shelf') {
       body = '<div class="grid">' + shelfGroups(rack).map(function (g) {
@@ -7814,7 +7828,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     var rs = racks().filter(function (r) { return r !== '-'; });
     return '<div class="rounded-2xl border border-slate-300 bg-white p-5 text-slate-900"><div class="text-base font-extrabold mb-1">🏷️ Shelf labels and scan</div>' +
       '<p class="text-[11px] text-slate-500 mb-2">Print labels with barcodes for the shelves and the parts. Each shelf label lists its parts with their Fox P/Ns. Each part gets its own label with the Fox P/N, the shelf and a scannable barcode. Sizes: shelf 4 x 2 in, part small 2 5/8 x 1 in or large 4 x 2 in. Plain paper works too: cut on the dotted lines.</p>' +
-      '<div class="flex flex-wrap items-center gap-2 mb-3"><select id="mgLblKind" class="text-sm px-2 py-2 border border-slate-300 rounded-xl"><option value="shelf">Shelf labels (one per shelf)</option><option value="item">Part labels, small 2 5/8 x 1 in (one per part)</option><option value="itemL">Part labels, large 4 x 2 in (one per part)</option><option value="rack">Rack signs (one per rack)</option></select>' +
+      '<div class="flex flex-wrap items-center gap-2 mb-3"><select id="mgLblKind" class="text-sm px-2 py-2 border border-slate-300 rounded-xl"><option value="shelf">Shelf labels (one per shelf)</option><option value="shelfQ">QR + NFC shelf tags, 4 x 2 in (one per shelf)</option><option value="itemQ">QR + NFC part tags, 2 5/8 x 1 in (one per part)</option><option value="item">Part labels, small 2 5/8 x 1 in (one per part)</option><option value="itemL">Part labels, large 4 x 2 in (one per part)</option><option value="rack">Rack signs (one per rack)</option></select>' +
       '<select id="mgLblRack" class="text-sm px-2 py-2 border border-slate-300 rounded-xl"><option value="">All racks</option>' + rs.map(function (r) { return '<option value="' + h(r) + '">Rack ' + h(r) + '</option>'; }).join('') + '</select>' +
       '<input id="mgLblOne" placeholder="Only one part: P/N or name" class="text-sm px-2 py-2 border border-slate-300 rounded-xl w-56">' +
       '<button type="button" id="mgLblPrint" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl">Print the labels</button></div>' +
@@ -7822,17 +7836,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
   }
   function scanLookup(v) {
     v = String(v || '').trim(); if (!v) return;
-    var msg = $('mgScanMsg'), m = v.match(/^([A-Za-z]+)-([0-9][0-9\/]*)$/);
-    if (m) {
-      var want = locCode(m[1], m[2]), g = shelfGroups(m[1].toUpperCase()).filter(function (x) { return x.code === want; })[0];
-      if (!g) { if (msg) msg.textContent = 'No shelf ' + v.toUpperCase() + ' in Magnus.'; return; }
-      return shelfModal(g);
-    }
-    var d = pnd(v), it = null;
-    if (d.length === 7) M.items.forEach(function (x) { if (!it && DC().partNorm(foxOf(x).pn) === d) it = x; });
-    if (!it) M.items.forEach(function (x) { if (!it && x.id.toUpperCase() === v.toUpperCase()) it = x; });
-    if (!it) { if (msg) msg.textContent = 'Nothing found for "' + v + '".'; return; }
-    return shelfModal({ code: (hasShelf(it) ? locCode(it.rack, it.shelf) : 'No shelf'), rack: it.rack, shelf: it.shelf, items: [it] });
+    return openTag(v, { box: true });
   }
   function shelfModal(g) {
     var el = modal('<div class="flex justify-between mb-2"><h3 class="font-bold">' + h(g.code) + ' <span class="text-sm font-normal text-slate-500">' + g.items.length + ' item(s)</span></h3><button type="button" data-x class="text-slate-400 text-lg">✕</button></div>' +
@@ -7856,9 +7860,407 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
     body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'mgScan') { e.preventDefault(); scanLookup(e.target.value); } });
   }
 
+
+  /* ======================= Build 077: phone Count mode, tag links (QR + NFC + camera), count permission ======================= */
+  var TAG_BASE = 'https://oalexalmeida.github.io/datatrax/';
+  var cnt = { q: '', rack: '', shelf: '', f: 'todo' }, pendingTag = null;
+  function canCountNow() {   // admins always; others only when the server says so. An older server sends no flag: nothing is locked until the backend is updated.
+    var u = window.dtxCurrentUser; if (!u) return true;
+    if (u.role === 'admin') return true;
+    if (Object.prototype.hasOwnProperty.call(u, 'canCount')) return !!u.canCount;
+    return true;
+  }
+  function isAdminNow() { var u = window.dtxCurrentUser; return !u || u.role === 'admin'; }
+  function whoNow() { var u = window.dtxCurrentUser; return u && u.username ? String(u.username) : ''; }
+  function stampCount(it, val) {
+    var wk = isoWeek(new Date()); it.qty = num(val); it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; it.countedOn = today();
+    it.countedBy = whoNow(); it.countedAt = new Date().toISOString();
+  }
+  function flash(msg, bad) {
+    toast(msg);
+    var el = $('mgFlash');
+    if (!el) { el = document.createElement('div'); el.id = 'mgFlash'; el.style.cssText = 'position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:120;max-width:90vw;padding:10px 16px;border-radius:12px;font:600 13px Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;color:#fff'; document.body.appendChild(el); }
+    el.style.background = bad ? '#be123c' : '#065f46'; el.textContent = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = 'none'; }, 2600);
+  }
+  function partKey(it) {   // the Fox P/N, unless another stock line shares it: then the item id, so the tag opens the right line
+    var c = itemCode(it), n = 0; M.items.forEach(function (x) { if (itemCode(x) === c) n++; }); return n > 1 ? it.id : c;
+  }
+  function tagUrl(kind, key) { return TAG_BASE + '#viewMagnus:count&' + kind + '=' + encodeURIComponent(key); }
+
+  /* ----- reading a tag: URL (QR / NFC), shelf code, rack sign, Fox P/N or item id ----- */
+  function parseTag(text) {
+    if (text && typeof text === 'object') return text;
+    var s = String(text == null ? '' : text).trim(); if (!s) return null;
+    var m = s.match(/[#&?](part|shelf)=([^&\s#]+)/i);
+    if (m) { var v = m[2]; try { v = decodeURIComponent(v); } catch (e) {} return { kind: m[1].toLowerCase(), key: v }; }
+    var r = s.match(/^RACK-([A-Za-z0-9]+)$/i); if (r) return { kind: 'rack', key: r[1].toUpperCase() };
+    var sh = s.match(/^([A-Za-z]+)-([0-9][0-9\/]*)$/); if (sh) return { kind: 'shelf', key: locCode(sh[1], sh[2]) };
+    return { kind: 'part', key: s };
+  }
+  function resolveTag(t) {
+    if (!t) return null;
+    if (t.kind === 'shelf') {
+      var sh = String(t.key).match(/^([A-Za-z]+)-([0-9][0-9\/]*)$/), code = sh ? locCode(sh[1], sh[2]) : String(t.key).toUpperCase(), rk = sh ? sh[1].toUpperCase() : '';
+      var g = shelfGroups(rk).filter(function (x) { return x.code === code; })[0];
+      return g ? { type: 'shelf', g: g } : null;
+    }
+    if (t.kind === 'rack') { return racks().indexOf(t.key) >= 0 ? { type: 'rack', rack: t.key } : null; }
+    var key = String(t.key), d = pnd(key), it = null;
+    if (d.length === 7) M.items.forEach(function (x) { if (!it && DC().partNorm(foxOf(x).pn) === d) it = x; });
+    if (!it) M.items.forEach(function (x) { if (!it && String(x.id).toUpperCase() === key.toUpperCase()) it = x; });
+    if (!it) M.items.forEach(function (x) { if (!it && x.supplierPn && String(x.supplierPn).toUpperCase() === key.toUpperCase()) it = x; });
+    return it ? { type: 'item', it: it } : null;
+  }
+  function openTag(text, ctx) {
+    var t = parseTag(text), r = resolveTag(t), msg = $('mgScanMsg');
+    if (!r) { var bad = 'Nothing found for "' + String(text && text.key ? text.key : text).slice(0, 60) + '".'; if (msg) msg.textContent = bad; flash(bad, true); return false; }
+    if (r.type === 'item') { partCard(r.it, ctx); return true; }
+    if (r.type === 'shelf') {
+      if (canCountNow() && ctx && ctx.box) shelfModal(r.g);   // the scan box on the Today tab keeps its pop-up
+      else if (canCountNow()) { cnt.rack = String(r.g.rack); cnt.shelf = r.g.code; cnt.q = ''; cnt.f = 'all'; tab = 'count'; closeModal(); render(); window.scrollTo(0, 0); }
+      else shelfRead(r.g);
+      return true;
+    }
+    if (canCountNow()) { cnt.rack = r.rack; cnt.shelf = ''; cnt.q = ''; cnt.f = 'todo'; tab = 'count'; closeModal(); render(); window.scrollTo(0, 0); }
+    else shelfRead({ code: 'Rack ' + r.rack, items: rackItems(r.rack) });
+    return true;
+  }
+
+  /* ----- part card (everyone can read it; only counters see the count box) ----- */
+  function boxHtml(label, val) { return '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center"><div class="text-[10px] uppercase font-semibold text-slate-500">' + label + '</div><div class="text-2xl font-extrabold text-slate-900">' + val + '</div></div>'; }
+  function placeOf(it) { return hasShelf(it) ? locCode(it.rack, it.shelf) : (it.rack && it.rack !== '-' ? 'Rack ' + it.rack : 'No shelf'); }
+  function partCard(it, ctx) {
+    ctx = ctx || {};
+    var fx = foxOf(it).pn, fl = flagsOf(it), inc = null, can = canCountNow();
+    try { inc = (incomingMap() || {})[it.id]; } catch (e) {}
+    var hist = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); }).slice(-6).map(function (k) { return h(k) + ': ' + h(it.counts[k]); }).join(' &nbsp;·&nbsp; ');
+    var when = it.countedOn ? 'Counted ' + h(it.countedOn) + (it.countedBy ? ' by ' + h(it.countedBy) : '') + (it.asOf ? ' (' + h(it.asOf) + ')' : '') : (it.asOf ? 'Counted ' + h(it.asOf) : 'Not counted yet');
+    var btn = 'w-full h-14 rounded-xl text-lg font-extrabold';
+    var el = modal('<div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="font-mono text-xs text-slate-500">' + h(fx ? pnPrint(fx) : it.id) + ' · ' + h(placeOf(it)) + '</div><h3 class="text-lg font-extrabold text-slate-900 leading-tight">' + h(it.desc) + '</h3></div><button type="button" data-x class="text-slate-400 text-2xl leading-none px-2">✕</button></div>' +
+      '<div class="mt-2 space-x-1">' + (fl.length ? fl.map(chip).join(' ') : '<span class="text-emerald-700 font-bold text-[11px]">OK</span>') + '</div>' +
+      '<div class="grid grid-cols-2 gap-2 mt-3">' + boxHtml('On hand', h(it.qty == null ? '-' : it.qty)) + boxHtml('Minimum', h(it.min == null || it.min === '' ? '-' : it.min)) + boxHtml('Reserved', rsvOf(it) ? h(rsvOf(it)) : '-') + boxHtml('On order', inc && inc.qty ? h(inc.qty) : '-') + '</div>' +
+      '<div class="text-[11px] text-slate-600 mt-2">' + when + '</div>' + (hist ? '<div class="text-[11px] text-slate-500 mt-0.5">' + hist + '</div>' : '') +
+      (it.supplier || it.supplierPn ? '<div class="text-[11px] text-slate-500 mt-1">' + h(it.supplier) + (it.supplierPn ? ' · <span class="font-mono">' + h(it.supplierPn) + '</span>' : '') + '</div>' : '') +
+      (can
+        ? '<div class="mt-3 flex items-center gap-2"><button type="button" data-pcstep="-1" class="w-14 h-14 rounded-xl text-3xl font-black bg-slate-200 text-slate-900">−</button>' +
+          '<input id="pcQty" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="Count" class="flex-1 min-w-0 h-14 text-3xl font-extrabold text-center border-2 border-slate-300 rounded-xl bg-white text-slate-900">' +
+          '<button type="button" data-pcstep="1" class="w-14 h-14 rounded-xl text-3xl font-black bg-slate-200 text-slate-900">+</button></div>' +
+          '<button type="button" data-pcsave class="mt-2 ' + btn + '" style="background:#059669;color:#fff">Save count</button>' +
+          (ctx.scanNext ? '<button type="button" data-pcsavescan class="mt-2 ' + btn + '" style="background:#0f172a;color:#fff">Save and scan next</button>' : '')
+        : '<div class="mt-3 p-3 rounded-xl bg-slate-100 text-[12px] text-slate-600">You can read this tag. Counting is limited to the people who are set up for it. Tell Alex if a count looks wrong.</div>'));
+    function doSave(andScan) {
+      var inp = el.querySelector('#pcQty'), v = inp ? inp.value.trim() : ''; if (!can) return;
+      if (v === '') { flash('Type the count first.', true); if (inp) inp.focus(); return; }
+      if (!guard(it, v)) { inp.focus(); return; }
+      stampCount(it, v); autoDraft(); save(); closeModal(); render();
+      flash((it.desc || 'Part').slice(0, 40) + ': ' + v + ' saved');
+      if (andScan) startScan();
+    }
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) { closeModal(); return; }
+      var st = e.target.closest('[data-pcstep]');
+      if (st) { var i = el.querySelector('#pcQty'), cur = i.value === '' ? num(it.qty) : num(i.value); i.value = Math.max(0, cur + Number(st.getAttribute('data-pcstep'))); return; }
+      if (e.target.closest('[data-pcsave]')) doSave(false);
+      else if (e.target.closest('[data-pcsavescan]')) doSave(true);
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'pcQty') { e.preventDefault(); doSave(!!ctx.scanNext); } });
+    var f = el.querySelector('#pcQty'); if (f) setTimeout(function () { try { f.focus(); } catch (e) {} }, 60);
+    return el;
+  }
+  function shelfRead(g) {   // read-only list for people who may not count
+    var el = modal('<div class="flex justify-between mb-2"><h3 class="font-bold text-slate-900">' + h(g.code) + ' <span class="text-sm font-normal text-slate-500">' + g.items.length + ' item(s)</span></h3><button type="button" data-x class="text-slate-400 text-2xl leading-none px-2">✕</button></div>' +
+      '<div class="space-y-2">' + g.items.map(function (it) { var fl = flagsOf(it); return '<button type="button" data-cntopen="' + h(it.id) + '" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white"><div class="font-bold text-sm text-slate-900">' + h(it.desc) + '</div><div class="text-[11px] font-mono text-slate-500">' + h(pnPrint(foxOf(it).pn) || it.id) + '</div><div class="text-[12px] text-slate-700 mt-0.5">On hand <b>' + h(it.qty == null ? '-' : it.qty) + '</b>' + (it.min != null && it.min !== '' ? ' · min ' + h(it.min) : '') + ' ' + fl.map(chip).join(' ') + '</div></button>'; }).join('') + '</div>');
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) { closeModal(); return; }
+      var o = e.target.closest('[data-cntopen]'); if (o) { var it = itemById(o.getAttribute('data-cntopen')); if (it) partCard(it); }
+    });
+    return el;
+  }
+
+  /* ----- camera and NFC ----- */
+  function startScan() {
+    closeModal();
+    var old = $('mgScanOv'); if (old) old.remove();
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { typeTag('This browser cannot scan with the camera. Type the code printed on the tag, or use Chrome on an Android phone.'); return; }
+    var ov = document.createElement('div'); ov.id = 'mgScanOv'; ov.style.cssText = 'position:fixed;inset:0;z-index:150;background:#000;display:flex;flex-direction:column';
+    ov.innerHTML = '<video id="mgScanVid" playsinline muted autoplay style="flex:1;min-height:0;width:100%;object-fit:cover"></video>' +
+      '<div style="position:absolute;left:50%;top:38%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid #22d3ee;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)"></div>' +
+      '<div id="mgScanHint" style="position:absolute;left:0;right:0;top:14px;text-align:center;color:#fff;font:700 15px Arial,sans-serif">Point at the QR code or barcode on the tag</div>' +
+      '<div style="display:flex;gap:10px;padding:14px;background:#0f172a"><button type="button" id="mgScanType" style="flex:1;height:52px;border-radius:12px;background:#334155;color:#fff;font:700 15px Arial,sans-serif;border:0">Type it</button><button type="button" id="mgScanX" style="flex:1;height:52px;border-radius:12px;background:#be123c;color:#fff;font:700 15px Arial,sans-serif;border:0">Cancel</button></div>';
+    document.body.appendChild(ov);
+    var stream = null, timer = null, busy = false, last = '', lastAt = 0, done = false;
+    function stop() { done = true; clearInterval(timer); try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} ov.remove(); }
+    ov.querySelector('#mgScanX').onclick = stop;
+    ov.querySelector('#mgScanType').onclick = function () { stop(); typeTag(''); };
+    var wanted = ['qr_code', 'code_128'], getF = (BarcodeDetector.getSupportedFormats ? BarcodeDetector.getSupportedFormats() : Promise.resolve(wanted));
+    getF.then(function (sup) {
+      var fm = wanted.filter(function (x) { return sup.indexOf(x) >= 0; }); if (!fm.length) fm = undefined;
+      var det = new BarcodeDetector(fm ? { formats: fm } : undefined);
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
+        if (done) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; var v = ov.querySelector('#mgScanVid'); v.srcObject = s; v.play().catch(function () {});
+        timer = setInterval(function () {
+          if (busy || done || v.readyState < 2) return; busy = true;
+          det.detect(v).then(function (codes) {
+            busy = false; if (done || !codes || !codes.length) return;
+            var raw = codes[0].rawValue; if (!raw || (raw === last && Date.now() - lastAt < 2500)) return;
+            last = raw; lastAt = Date.now();
+            var ok = openTag(raw, { scanNext: true }); if (ok) stop(); else { var hint = ov.querySelector('#mgScanHint'); if (hint) hint.textContent = 'Not a Magnus tag. Try another.'; }
+          }).catch(function () { busy = false; });
+        }, 220);
+      });
+    }).catch(function (e) { stop(); typeTag('Could not open the camera (' + (e && e.name ? e.name : 'error') + '). Allow camera access for this site in Chrome, or type the code.'); });
+  }
+  function typeTag(note) {
+    var el = modal('<div class="flex justify-between mb-2"><h3 class="font-bold text-slate-900">Open a tag by its code</h3><button type="button" data-x class="text-slate-400 text-2xl leading-none px-2">✕</button></div>' +
+      (note ? '<p class="text-xs text-slate-600 mb-2">' + h(note) + '</p>' : '') +
+      '<input id="mgTypeTag" placeholder="Shelf (A-03), Fox P/N (4010106) or item" autocapitalize="characters" class="w-full h-12 text-lg px-3 border-2 border-slate-300 rounded-xl bg-white text-slate-900"><button type="button" data-go class="mt-2 w-full h-12 rounded-xl font-extrabold" style="background:#0f172a;color:#fff">Open</button>');
+    function go() { var v = el.querySelector('#mgTypeTag').value; if (v.trim()) openTag(v); }
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-x]')) closeModal(); else if (e.target.closest('[data-go]')) go(); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    setTimeout(function () { try { el.querySelector('#mgTypeTag').focus(); } catch (e) {} }, 60);
+  }
+  function nfcOk() { return 'NDEFReader' in window; }
+  function nfcText(rec) { try { return new TextDecoder(rec.encoding || 'utf-8').decode(rec.data); } catch (e) { return ''; } }
+  function startNfc() {
+    if (!nfcOk()) { flash('NFC reading needs Chrome on an Android phone.', true); return; }
+    var ctl = new AbortController(), ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:150;background:rgba(15,23,42,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:24px';
+    ov.innerHTML = '<div style="font-size:64px">📡</div><div id="mgNfcMsg" style="font-size:18px;font-weight:800;margin:10px 0">Hold the back of the phone on the tag</div><button type="button" style="margin-top:20px;height:52px;padding:0 28px;border-radius:12px;background:#be123c;color:#fff;font:700 15px Arial,sans-serif;border:0">Cancel</button>';
+    document.body.appendChild(ov);
+    function stop() { try { ctl.abort(); } catch (e) {} ov.remove(); }
+    ov.querySelector('button').onclick = stop;
+    var nd = new NDEFReader();
+    nd.scan({ signal: ctl.signal }).then(function () {
+      nd.onreading = function (ev) {
+        var txt = ''; (ev.message.records || []).forEach(function (r) { if (!txt && (r.recordType === 'url' || r.recordType === 'text')) txt = nfcText(r); });
+        if (txt && openTag(txt, { scanNext: false })) stop(); else { var m = ov.querySelector('#mgNfcMsg'); if (m) m.textContent = 'That tag is not a Magnus tag. Try another.'; }
+      };
+    }).catch(function (e) { stop(); flash('NFC: ' + (e && e.name === 'NotAllowedError' ? 'permission was refused. Allow NFC for this site.' : (e && e.message) || 'could not start.'), true); });
+  }
+  function tagTools() {   // admin: write an NFC sticker with the same link as the QR label
+    var shelves = shelfGroups(''), parts = M.items.slice().sort(function (a, b) { return String(pnPrint(foxOf(a).pn) || a.id).localeCompare(String(pnPrint(foxOf(b).pn) || b.id)); });
+    var el = modal('<div class="flex justify-between mb-2"><h3 class="font-bold text-slate-900">🏷️ Write an NFC sticker</h3><button type="button" data-x class="text-slate-400 text-2xl leading-none px-2">✕</button></div>' +
+      '<p class="text-xs text-slate-600 mb-2">The sticker gets the same link as the QR label. Pick what it is for, press Write, then hold the sticker against the back of the phone. Use on-metal stickers on metal shelves.</p>' +
+      (nfcOk() ? '' : '<p class="text-xs p-2 rounded-lg bg-amber-100 text-amber-900 mb-2">Writing needs Chrome on an Android phone. You can still copy the link below.</p>') +
+      '<div class="flex gap-2 mb-2"><select id="tgKind" class="h-12 px-2 border-2 border-slate-300 rounded-xl bg-white text-slate-900 text-sm"><option value="shelf">Shelf</option><option value="part">Part</option></select><select id="tgWhat" class="flex-1 min-w-0 h-12 px-2 border-2 border-slate-300 rounded-xl bg-white text-slate-900 text-sm"></select></div>' +
+      '<div id="tgUrl" class="text-[10px] font-mono break-all p-2 rounded-lg bg-slate-100 text-slate-700 mb-2"></div>' +
+      '<button type="button" data-write class="w-full h-14 rounded-xl text-lg font-extrabold" style="background:#059669;color:#fff"' + (nfcOk() ? '' : ' disabled') + '>Write to sticker</button>' +
+      '<button type="button" data-copy class="mt-2 w-full h-12 rounded-xl font-bold" style="background:#e2e8f0;color:#0f172a">Copy link</button><div id="tgMsg" class="text-xs text-slate-600 mt-2"></div>');
+    function cur() { var k = el.querySelector('#tgKind').value, w = el.querySelector('#tgWhat').value; return tagUrl(k, w); }
+    function fill() {
+      var k = el.querySelector('#tgKind').value, s = el.querySelector('#tgWhat');
+      s.innerHTML = k === 'shelf' ? shelves.map(function (g) { return '<option value="' + h(g.code) + '">' + h(g.code) + ' (' + g.items.length + ' parts)</option>'; }).join('') : parts.map(function (it) { return '<option value="' + h(partKey(it)) + '">' + h(pnPrint(foxOf(it).pn) || it.id) + ' ' + h(String(it.desc).slice(0, 40)) + '</option>'; }).join('');
+      show();
+    }
+    function show() { el.querySelector('#tgUrl').textContent = el.querySelector('#tgWhat').value ? cur() : ''; }
+    el.querySelector('#tgKind').onchange = fill; el.querySelector('#tgWhat').onchange = show; fill();
+    el.addEventListener('click', function (e) {
+      var msg = el.querySelector('#tgMsg');
+      if (e.target.closest('[data-x]')) { closeModal(); return; }
+      if (e.target.closest('[data-copy]')) { try { navigator.clipboard.writeText(cur()); msg.textContent = 'Link copied.'; } catch (err) { msg.textContent = cur(); } return; }
+      if (e.target.closest('[data-write]')) {
+        if (!nfcOk() || !el.querySelector('#tgWhat').value) return;
+        msg.textContent = 'Hold the sticker against the back of the phone…';
+        new NDEFReader().write({ records: [{ recordType: 'url', data: cur() }] }).then(function () { msg.textContent = '✓ Written. Tap the sticker with the phone to test it.'; })
+          .catch(function (er) { msg.textContent = 'Could not write: ' + (er && er.name === 'NotAllowedError' ? 'permission refused (allow NFC for this site).' : (er && er.message) || 'try again.'); });
+      }
+    });
+  }
+
+  /* ----- Count tab ----- */
+  function cntScope() { return M.items.filter(function (it) { if (cnt.rack && String(it.rack) !== cnt.rack) return false; if (cnt.shelf && !(hasShelf(it) && locCode(it.rack, it.shelf) === cnt.shelf)) return false; return true; }); }
+  function cntData() {
+    var wk = isoWeek(new Date()), scope = cntScope(), q = cnt.q.toLowerCase(), done = 0, low = 0, todo = 0;
+    scope.forEach(function (it) { if (it.asOf === wk) done++; else todo++; var f = flagsOf(it); if (f.indexOf('out') >= 0 || f.indexOf('low') >= 0) low++; });
+    var rows = scope.filter(function (it) {
+      if (q && (it.desc + ' ' + it.supplier + ' ' + it.supplierPn + ' ' + foxOf(it).pn + ' ' + it.id).toLowerCase().indexOf(q) < 0) return false;
+      if (cnt.f === 'todo') return it.asOf !== wk;
+      if (cnt.f === 'low') { var f = flagsOf(it); return f.indexOf('out') >= 0 || f.indexOf('low') >= 0; }
+      return true;
+    }).sort(function (a, b) { return (hasShelf(b) ? 1 : 0) - (hasShelf(a) ? 1 : 0) || String(a.rack).localeCompare(String(b.rack)) || (parseFloat(a.shelf) || 0) - (parseFloat(b.shelf) || 0) || String(a.desc).localeCompare(String(b.desc)); });
+    return { wk: wk, total: scope.length, done: done, low: low, todo: todo, rows: rows };
+  }
+  function cntRow(it, wk) {
+    var fx = foxOf(it).pn, done = it.asOf === wk, fl = flagsOf(it);
+    return '<div data-cntrow="' + h(it.id) + '"' + (done ? ' data-done="1"' : '') + ' class="flex items-center gap-2 p-3 rounded-xl border ' + (done ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200') + '">' +
+      '<button type="button" data-cntopen="' + h(it.id) + '" class="min-w-0 flex-1 text-left"><div class="font-bold text-sm leading-tight text-slate-900">' + h(it.desc) + '</div>' +
+      '<div class="text-[11px] font-mono text-slate-500 mt-0.5">' + h(fx ? pnPrint(fx) : it.id) + ' · ' + h(placeOf(it)) + '</div>' +
+      '<div class="text-[11px] text-slate-600 mt-0.5">Last <b>' + h(it.qty == null ? '-' : it.qty) + '</b>' + (it.asOf ? ' (' + h(it.asOf) + ')' : '') + (it.min != null && it.min !== '' ? ' · min ' + h(it.min) : '') + ' ' + fl.map(chip).join(' ') + '</div></button>' +
+      '<input type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" data-cntin="' + h(it.id) + '" value="' + (done ? h(it.qty) : '') + '" placeholder="Count" class="w-20 h-12 text-xl font-extrabold text-right border-2 border-slate-300 rounded-xl px-2 bg-white text-slate-900">' +
+      '<button type="button" data-cntok="' + h(it.id) + '" aria-label="Save count" class="w-12 h-12 rounded-xl text-xl font-black" style="color:#fff;background:' + (done ? '#059669' : '#475569') + '">✓</button></div>';
+  }
+  function cntListHtml(d) {
+    return d.rows.length ? d.rows.map(function (it) { return cntRow(it, d.wk); }).join('') : '<div class="p-6 text-center text-sm text-slate-500">' + (cnt.f === 'todo' && d.total ? '🎉 Everything here is counted this week.' : 'No parts match.') + '</div>';
+  }
+  function viewCount() {
+    var d = cntData(), pct = d.total ? Math.round(d.done * 100 / d.total) : 0, rs = racks();
+    var scope = cnt.shelf ? 'Shelf ' + cnt.shelf : (cnt.rack ? rackName(cnt.rack) : 'All racks');
+    var chipB = function (k, label, n) { var on = cnt.f === k; return '<button type="button" data-cntf="' + k + '" class="px-3 py-2 rounded-xl text-xs font-bold border" style="' + (on ? 'background:#0f172a;color:#fff;border-color:#0f172a' : 'background:#f1f5f9;color:#0f172a;border-color:#cbd5e1') + '">' + label + ' ' + n + '</button>'; };
+    return '<div data-mgcount class="rounded-2xl border border-slate-200 bg-white">' +
+      '<div class="sticky top-0 z-30 bg-white rounded-t-2xl border-b border-slate-200 p-3 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2"><button type="button" id="cntBack" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:#e2e8f0;color:#0f172a">← Back</button>' +
+          '<div class="text-center flex-1 min-w-0"><div class="text-sm font-extrabold text-slate-900 truncate">' + h(scope) + '</div><div id="cntProg" class="text-[11px] text-slate-600">' + d.done + ' of ' + d.total + ' counted this week (' + d.wk + ')</div></div>' +
+          (isAdminNow() ? '<button type="button" id="cntTags" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:#e2e8f0;color:#0f172a">🏷️ Tags</button>' : '<span style="width:64px"></span>') + '</div>' +
+        '<div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div id="cntBar" class="h-2" style="background:#10b981;width:' + pct + '%"></div></div>' +
+        '<div class="flex gap-2"><button type="button" id="cntScan" class="h-11 px-3 rounded-xl text-sm font-extrabold whitespace-nowrap" style="background:#0891b2;color:#fff">📷 Scan</button>' +
+          (nfcOk() ? '<button type="button" id="cntNfc" class="h-11 px-3 rounded-xl text-sm font-extrabold whitespace-nowrap" style="background:#7c3aed;color:#fff">📡 Tap</button>' : '') +
+          '<input id="cntSearch" type="search" value="' + h(cnt.q) + '" placeholder="Search part or P/N" class="flex-1 min-w-0 h-11 px-3 text-sm border-2 border-slate-300 rounded-xl bg-white text-slate-900"></div>' +
+        '<div class="flex flex-wrap gap-2">' + chipB('todo', 'To count', d.todo) + chipB('low', 'Low / out', d.low) + chipB('all', 'All', d.total) +
+          '<select id="cntRack" class="h-9 px-2 text-xs border border-slate-300 rounded-xl bg-white text-slate-900"><option value="">All racks</option>' + rs.map(function (r) { return '<option value="' + h(r) + '"' + (cnt.rack === r ? ' selected' : '') + '>' + h(rackName(r)) + '</option>'; }).join('') + '</select>' +
+          (cnt.shelf ? '<button type="button" id="cntClear" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:#fde68a;color:#78350f">Shelf ' + h(cnt.shelf) + ' ✕</button>' : '') + '</div>' +
+      '</div><div id="cntList" class="p-3 space-y-2">' + cntListHtml(d) + '</div></div>';
+  }
+  function updateCntProgress() {
+    var d = cntData(), pr = $('cntProg'), bar = $('cntBar');
+    if (pr) pr.textContent = d.done + ' of ' + d.total + ' counted this week (' + d.wk + ')';
+    if (bar) bar.style.width = (d.total ? Math.round(d.done * 100 / d.total) : 0) + '%';
+  }
+  function commitRow(id) {
+    if (!canCountNow()) { flash('Counting is limited to the people who are set up for it.', true); return; }
+    var inp = document.querySelector('[data-cntin="' + id + '"]'), it = itemById(id); if (!inp || !it) return;
+    var v = inp.value.trim(); if (v === '') { flash('Type the count first.', true); inp.focus(); return; }
+    if (!guard(it, v)) { inp.focus(); return; }
+    stampCount(it, v); autoDraft(); save();
+    var row = inp.closest('[data-cntrow]'); row.setAttribute('data-done', '1'); row.className = row.className.replace('bg-white border-slate-200', 'bg-emerald-50 border-emerald-300');
+    var ok = row.querySelector('[data-cntok]'); if (ok) ok.style.background = '#059669';
+    updateCntProgress();
+    var nx = row.nextElementSibling; while (nx && nx.getAttribute && nx.getAttribute('data-done') === '1') nx = nx.nextElementSibling;
+    var ni = nx && nx.querySelector ? nx.querySelector('[data-cntin]') : null;
+    if (ni) { ni.focus(); try { ni.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } else { inp.blur(); flash('Last one in this list ✓'); }
+  }
+  function refreshCntList() { var l = $('cntList'); if (l) l.innerHTML = cntListHtml(cntData()); updateCntProgress(); }
+  function wire5() {
+    var body = $('mgBody');
+    body.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'cntBack') { tab = 'today'; render(); }
+      else if (t.id === 'cntScan') startScan();
+      else if (t.id === 'cntNfc') startNfc();
+      else if (t.id === 'cntTags') tagTools();
+      else if (t.id === 'cntClear') { cnt.shelf = ''; render(); }
+      else if (t.hasAttribute('data-cntf')) { cnt.f = t.getAttribute('data-cntf'); render(); }
+      else if (t.hasAttribute('data-cntok')) commitRow(t.getAttribute('data-cntok'));
+      else if (t.hasAttribute('data-cntopen')) { var it = itemById(t.getAttribute('data-cntopen')); if (it) partCard(it); }
+    });
+    body.addEventListener('input', function (e) { if (e.target.id === 'cntSearch') { cnt.q = e.target.value; refreshCntList(); } });
+    body.addEventListener('change', function (e) { if (e.target.id === 'cntRack') { cnt.rack = e.target.value; cnt.shelf = ''; render(); } });
+    body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-cntin')) { e.preventDefault(); commitRow(e.target.getAttribute('data-cntin')); } });
+  }
+  function applySub(t) {   // 'count&shelf=A-03', 'stock', 'count&part=4010106'
+    var parts = String(t || '').split('&');
+    if (/^(today|stock|code|check|po|log|setup|count)$/.test(parts[0])) tab = parts[0];
+    for (var i = 1; i < parts.length; i++) { var m = parts[i].match(/^(part|shelf)=(.+)$/); if (m) { var v = m[2]; try { v = decodeURIComponent(v); } catch (e) {} pendingTag = { kind: m[1], key: v }; } }
+  }
+  function runPending() { if (!pendingTag) return; var pt = pendingTag; pendingTag = null; setTimeout(function () { openTag(pt); }, 60); }
+
+  /* ----- QR + NFC label sheets ----- */
+  /* ---- QR code encoder (byte mode, error correction M, versions 1-6). Written for Datatrax tags; no library. ---- */
+  var QR_ECC = [0, 10, 16, 26, 18, 24, 16], QR_BLK = [0, 1, 1, 1, 2, 2, 4], QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+  function qrRaw(v) { var n = (16 * v + 128) * v + 64; if (v >= 2) { var a = Math.floor(v / 7) + 2; n -= (25 * a - 10) * a - 55; if (v >= 7) n -= 36; } return n; }
+  var QR_EXP = [], QR_LOG = [];
+  (function () { var x = 1; for (var i = 0; i < 255; i++) { QR_EXP[i] = x; QR_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; } for (var j = 255; j < 512; j++) QR_EXP[j] = QR_EXP[j - 255]; })();
+  function qrMul(a, b) { return (a === 0 || b === 0) ? 0 : QR_EXP[QR_LOG[a] + QR_LOG[b]]; }
+  function qrRs(data, n) {   // Reed-Solomon remainder of data by the generator of degree n
+    var g = [1];
+    for (var i = 0; i < n; i++) { var ng = new Array(g.length + 1).fill(0); for (var j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= qrMul(g[j], QR_EXP[i]); } g = ng; }
+    var r = new Array(n).fill(0);
+    data.forEach(function (b) { var f = b ^ r.shift(); r.push(0); for (var k = 0; k < n; k++) r[k] ^= qrMul(g[k + 1], f); });
+    return r;
+  }
+  function qrBytes(text) { var out = [], s = unescape(encodeURIComponent(String(text))); for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); return out; }
+  function qrMatrix(text) {
+    var bytes = qrBytes(text), v, cap;
+    for (v = 1; v <= 6; v++) { cap = qrRaw(v) / 8 - QR_ECC[v] * QR_BLK[v]; if (bytes.length + 2 <= cap) break; }
+    if (v > 6) throw new Error('QR text too long');
+    var bits = []; function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    put(4, 4); put(bytes.length, 8); bytes.forEach(function (b) { put(b, 8); });
+    put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+    var data = []; for (var i = 0; i < bits.length; i += 8) { var x = 0; for (var k = 0; k < 8; k++) x = (x << 1) | bits[i + k]; data.push(x); }
+    for (var pad = 0xEC; data.length < cap; pad ^= 0xEC ^ 0x11) data.push(pad);
+    var nb = QR_BLK[v], ne = QR_ECC[v], raw = qrRaw(v) / 8, shortLen = Math.floor(raw / nb), nShort = nb - raw % nb, blocks = [], pos = 0;
+    for (var b = 0; b < nb; b++) { var len = shortLen - ne + (b < nShort ? 0 : 1), d = data.slice(pos, pos + len); pos += len; blocks.push({ d: d, e: qrRs(d, ne) }); }
+    var all = []; for (var c = 0; c < shortLen - ne + 1; c++) blocks.forEach(function (bl) { if (c < bl.d.length) all.push(bl.d[c]); });
+    for (var c2 = 0; c2 < ne; c2++) blocks.forEach(function (bl) { all.push(bl.e[c2]); });
+    var size = 17 + 4 * v, M = [], F = [];
+    for (var y = 0; y < size; y++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+    function setF(x, y, dark) { if (x < 0 || y < 0 || x >= size || y >= size) return; M[y][x] = !!dark; F[y][x] = true; }
+    function finder(cx, cy) { for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) { var d = Math.max(Math.abs(dx), Math.abs(dy)); setF(cx + dx, cy + dy, d !== 4 && d !== 2); } }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    for (var t = 0; t < size; t++) { if (!F[6][t]) setF(t, 6, t % 2 === 0); if (!F[t][6]) setF(6, t, t % 2 === 0); }
+    var al = QR_ALIGN[v];
+    al.forEach(function (ay) { al.forEach(function (ax) { if (F[ay][ax]) return; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) setF(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }); });
+    setF(8, size - 8, true);   // the always-dark module
+    for (var i2 = 0; i2 < 9; i2++) { if (!F[8][i2]) setF(i2, 8, false); if (!F[i2][8]) setF(8, i2, false); }
+    for (var i3 = 0; i3 < 8; i3++) { if (!F[8][size - 1 - i3]) setF(size - 1 - i3, 8, false); if (!F[size - 1 - i3][8]) setF(8, size - 1 - i3, false); }
+    var bi = 0, total = all.length * 8;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) for (var j = 0; j < 2; j++) {
+        var xx = right - j, up = ((right + 1) & 2) === 0, yy = up ? size - 1 - vert : vert;
+        if (!F[yy][xx] && bi < total) { M[yy][xx] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; }
+      }
+    }
+    function maskFn(m, x, y) { switch (m) { case 0: return (x + y) % 2 === 0; case 1: return y % 2 === 0; case 2: return x % 3 === 0; case 3: return (x + y) % 3 === 0; case 4: return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; case 5: return (x * y) % 2 + (x * y) % 3 === 0; case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0; default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0; } }
+    function build(m) {
+      var Q = M.map(function (r) { return r.slice(); });
+      for (var y2 = 0; y2 < size; y2++) for (var x2 = 0; x2 < size; x2++) if (!F[y2][x2] && maskFn(m, x2, y2)) Q[y2][x2] = !Q[y2][x2];
+      var fb = (0 << 3) | m, rem = fb; for (var q = 0; q < 10; q++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var fmt = ((fb << 10) | rem) ^ 0x5412;
+      function bit(n) { return ((fmt >>> n) & 1) === 1; }
+      for (var a = 0; a <= 5; a++) Q[a][8] = bit(a);
+      Q[7][8] = bit(6); Q[8][8] = bit(7); Q[8][7] = bit(8);
+      for (var b2 = 9; b2 < 15; b2++) Q[8][14 - b2] = bit(b2);
+      for (var c3 = 0; c3 < 8; c3++) Q[8][size - 1 - c3] = bit(c3);
+      for (var d2 = 8; d2 < 15; d2++) Q[size - 15 + d2][8] = bit(d2);
+      Q[size - 8][8] = true;
+      return Q;
+    }
+    function penalty(Q) {
+      var p = 0, y3, x3, run, dark = 0;
+      for (var pass = 0; pass < 2; pass++) for (y3 = 0; y3 < size; y3++) { run = 1; for (x3 = 1; x3 < size; x3++) { var cur = pass ? Q[x3][y3] : Q[y3][x3], prv = pass ? Q[x3 - 1][y3] : Q[y3][x3 - 1]; if (cur === prv) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (y3 = 0; y3 < size - 1; y3++) for (x3 = 0; x3 < size - 1; x3++) { var s = Q[y3][x3]; if (s === Q[y3][x3 + 1] && s === Q[y3 + 1][x3] && s === Q[y3 + 1][x3 + 1]) p += 3; }
+      for (y3 = 0; y3 < size; y3++) for (x3 = 0; x3 < size; x3++) if (Q[y3][x3]) dark++;
+      p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      return p;
+    }
+    var best = null, bp = 1e9;
+    for (var mk = 0; mk < 8; mk++) { var Q2 = build(mk), pp = penalty(Q2); if (pp < bp) { bp = pp; best = Q2; } }
+    return best;
+  }
+  function qrSvg(text, css) {   // black modules on white, 4-module quiet zone
+    var Q = qrMatrix(text), n = Q.length, q = 4, d = '';
+    for (var y = 0; y < n; y++) { var x = 0; while (x < n) { if (Q[y][x]) { var s = x; while (x < n && Q[y][x]) x++; d += 'M' + (s + q) + ' ' + (y + q) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z'; } else x++; } }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * q) + ' ' + (n + 2 * q) + '" shape-rendering="crispEdges" style="' + (css || '') + '"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  function labelQCss(kind) {
+    var base = 'body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}.cell{box-sizing:border-box;overflow:hidden;position:relative;page-break-inside:avoid;display:flex;gap:0.1in;align-items:center}.qr{flex:none}.qr svg{width:100%;height:100%;display:block}.tx{min-width:0;flex:1}';
+    if (kind === 'shelfQ') return base + '@page{size:letter;margin:0.5in 0.156in 0}.grid{display:grid;grid-template-columns:4in 4in;column-gap:0.1875in;grid-auto-rows:2in}.cell{width:4in;height:2in;padding:0.1in 0.14in;border:0.3pt dashed #bbb}.qr{width:1.7in;height:1.7in}.big{font-size:32pt;font-weight:900;line-height:1}.sub{font-size:9pt;color:#333;margin-bottom:3px}.it{font-size:7.5pt;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hint{font-size:6.5pt;color:#555;margin-top:3px}';
+    return base + '@page{size:letter;margin:0.5in 0.1875in 0}.grid{display:grid;grid-template-columns:repeat(3,2.625in);column-gap:0.125in;grid-auto-rows:1in}.cell{width:2.625in;height:1in;padding:0.05in 0.08in;border:0.3pt dashed #bbb}.qr{width:0.88in;height:0.88in}.pn{font-size:13pt;font-weight:900;line-height:1.05}.loc{font-size:8pt;font-family:monospace;color:#333}.ds{font-size:7pt;line-height:1.15;max-height:24pt;overflow:hidden}';
+  }
+  function labelQHtml(kind, rack) {
+    var body = '', n = 0;
+    if (kind === 'shelfQ') {
+      body = '<div class="grid">' + shelfGroups(rack).map(function (g) {
+        n++; var list = g.items.slice(0, 5).map(function (it) { var f0 = foxOf(it).pn; return '<div class="it">• <b>' + xe(f0 ? pnPrint(f0) : it.id) + '</b> ' + xe(it.desc) + '</div>'; }).join('') + (g.items.length > 5 ? '<div class="it">+ ' + (g.items.length - 5) + ' more</div>' : '');
+        return '<div class="cell"><div class="qr">' + qrSvg(tagUrl('shelf', g.code)) + '</div><div class="tx"><div class="big">' + xe(g.code) + '</div><div class="sub">Rack ' + xe(g.rack) + ' &nbsp; Shelf ' + xe(g.shelf) + '</div>' + list + '<div class="hint">Scan the QR code or tap the NFC sticker to count</div></div></div>';
+      }).join('') + '</div>';
+    } else {
+      var one = String(window.__mgLblOne || '').trim().toLowerCase();
+      body = '<div class="grid">' + M.items.filter(function (it) { if (one) { var fx = pnPrint(foxOf(it).pn).toLowerCase(); return fx === one || pnd(fx) === pnd(one) || it.id.toLowerCase() === one || String(it.desc).toLowerCase().indexOf(one) >= 0; } return !rack || String(it.rack) === String(rack); })
+        .sort(function (a, b) { return String(a.rack).localeCompare(String(b.rack)) || (parseFloat(a.shelf) || 0) - (parseFloat(b.shelf) || 0); }).map(function (it) {
+          n++; var f = foxOf(it).pn;
+          return '<div class="cell"><div class="qr">' + qrSvg(tagUrl('part', partKey(it))) + '</div><div class="tx"><div class="pn">' + xe(f ? pnPrint(f) : it.id) + '</div><div class="loc">' + xe(hasShelf(it) ? locCode(it.rack, it.shelf) : '') + '</div><div class="ds">' + xe(it.desc) + '</div></div></div>';
+        }).join('') + '</div>';
+    }
+    return { html: '<!doctype html><html><head><meta charset="utf-8"><title>Tags</title><style>' + labelQCss(kind) + '</style></head><body>' + (n ? body : '<p style="padding:20px">Nothing to print for this choice.</p>') + '</body></html>', n: n };
+  }
+
+
   function init() {
-    load(); getProc(); wire(); wire2(); wire3(); wire4(); ensureInputs(); pollInbox(); render(); watchNotify(); setInterval(pollInbox, 20000);
-    window.dtxMagnus = { render: function (t) { load(); if (t && /^(today|stock|code|check|po|log|setup)$/.test(t)) tab = t; render(); }, state: function () { return M; }, autoDraft: autoDraft, followUps: followUps, tasks: function () { return tasks(); }, parsePo: sfParse, digestHtml: digestHtml, insights: insights, applyEvent: applyEvent, readInbox: readInbox, etaAudit: etaAudit, getProc: getProc, procMessage: procMessage };
+    load(); getProc(); wire(); wire2(); wire3(); wire4(); wire5(); ensureInputs(); pollInbox(); render(); watchNotify(); setInterval(pollInbox, 20000);
+    window.dtxMagnus = { render: function (t) { load(); if (t) applySub(t); render(); runPending(); }, state: function () { return M; }, autoDraft: autoDraft, followUps: followUps, tasks: function () { return tasks(); }, parsePo: sfParse, digestHtml: digestHtml, insights: insights, applyEvent: applyEvent, readInbox: readInbox, etaAudit: etaAudit, getProc: getProc, procMessage: procMessage, openTag: openTag, tagUrl: tagUrl, qrSvg: qrSvg, canCount: canCountNow, labelHtml: labelHtml };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
@@ -8690,6 +9092,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
             <div class="text-[10px] uppercase text-slate-400 mb-1.5 font-semibold">Block Specific Modules for This User:</div>
             <div id="duBlockChecks" class="flex flex-wrap gap-2 text-[11px]"></div>
           </div>
+          <label class="flex items-center gap-2 text-[11px] text-slate-200"><input type="checkbox" id="duCanCount" class="w-4 h-4"> <span>Can count inventory in Magnus (admins always can). Others can still read tags.</span></label>
           <div id="duSaveStatus" class="hidden p-2 rounded-lg bg-blue-950/60 border border-blue-700 text-blue-200 text-[11px]" role="status"></div>
           <div class="flex justify-end gap-2 pt-1">
             <button type="button" id="duCancelBtn" class="px-3.5 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Cancel</button>
@@ -12719,6 +13122,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${u.role==='admin'?'bg-amber-950 text-amber-300':u.role==='lead'?'bg-blue-950 text-cyan-300':'bg-slate-800 text-slate-300'}">${u.role}</span>
               ${u.email ? `<span class="ml-2 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-cyan-300 border border-slate-700">${u.email}</span>` : ''}
               ${u.notifyMode && u.notifyMode !== 'none' ? `<span class="ml-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">${u.notifyMode === 'both' ? '⚡+🌙 Real-Time & EOD' : (u.notifyMode === 'realtime' ? '⚡ Real-Time' : '🌙 EOD Digest')}</span>` : ''}
+              ${u.canCount && u.role !== 'admin' ? '<span class="ml-1 px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-700">📲 Counts</span>' : ''}
               <div class="text-[10px] text-slate-400 mt-1">Blocked: ${u.blocked && u.blocked.length ? u.blocked.map(v => (MODULES_FOR_ACL.find(m=>m.view===v)||{}).label || v).join(', ') : 'None (Full Access)'}</div>
             </div>
             <div class="flex items-center gap-2">
@@ -12735,6 +13139,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
           document.getElementById('duName').value = u.username;
           document.getElementById('duName').readOnly = true;
           document.getElementById('duRole').value = u.role || 'viewer';
+          { const _cc = document.getElementById('duCanCount'); if (_cc) _cc.checked = !!u.canCount; }
           if (document.getElementById('duEmail')) document.getElementById('duEmail').value = u.email || '';
           if (document.getElementById('duNotify')) document.getElementById('duNotify').value = u.notifyMode || 'none';
           if (document.getElementById('duPin')) document.getElementById('duPin').value = u.pin || ((Array.isArray(dtxTechPins) ? (dtxTechPins.find(p => String(p.name || '').toLowerCase() === String(u.username || '').toLowerCase()) || {}).pin : '') || '');
@@ -12806,6 +13211,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         const email = (document.getElementById('duEmail')?.value || '').trim();
         const notifyMode = document.getElementById('duNotify')?.value || 'none';
         const blocked = Array.from(document.querySelectorAll('input[name="duBlockMod"]:checked')).map(c => c.value);
+        const canCount = !!(document.getElementById('duCanCount') && document.getElementById('duCanCount').checked);
         if (!username) {
           errEl.textContent = 'Username is required.';
           errEl.classList.remove('hidden');
@@ -12830,7 +13236,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         const idle = () => { sBtn.disabled = false; sTxt.textContent = 'Save User'; sSpin.classList.add('hidden'); sSt.classList.add('hidden'); };
         sBtn.disabled = true; sTxt.textContent = 'Saving…'; sSpin.classList.remove('hidden');
         sSt.textContent = 'Saving ' + username + '. This can take a few seconds…'; sSt.classList.remove('hidden');
-        const saveRes = await window.dtxApi('adminSaveUser', { username, role, email, notifyMode, pin: finalPin, blocked, password: pass || undefined });
+        const saveRes = await window.dtxApi('adminSaveUser', { username, role, email, notifyMode, pin: finalPin, blocked, canCount, password: pass || undefined });
         if (!saveRes || !saveRes.ok) {
           idle();
           const msgs = { too_short: 'Password must be at least 8 characters.', bad_username: 'Username may only use letters, numbers, dot, dash and underscore.', last_admin: 'You cannot demote the last admin.', password_required: 'Password is required for a new user.' };
@@ -12839,6 +13245,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
           return;
         }
         await pullFromCloud(true);   // refresh the user list from the server
+        try { const _su = (dtxUsers || []).find(x => x.username === username); if (_su && role !== 'admin' && canCount && !Object.prototype.hasOwnProperty.call(_su, 'canCount') && typeof showToast === 'function') showToast('Saved, but the server does not know the count permission yet. Update the Apps Script (Code_v2.gs) first.', 'error'); } catch (e) {}
         if (finalPin && Array.isArray(dtxTechPins)) {
           const tpIdx = dtxTechPins.findIndex(p => String(p.name || '').toLowerCase() === username.toLowerCase());
           if (tpIdx >= 0) dtxTechPins[tpIdx].pin = finalPin;
@@ -19062,7 +19469,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #071 • 2026-12-10</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #077 • 2026-12-14</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -19075,9 +19482,10 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 76;
-    window.DTX_BUILD_DATE = '2026-12-09';
-    window.DTX_BUILD_TAG = 'Build #076 • 2026-12-14';
+    window.DTX_BUILD_NUM = 77;
+    window.DTX_BUILD_DATE = '2026-12-14';
+    window.DTX_BUILD_TAG = 'Build #077 • 2026-12-14';
+    try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
       if (!location.protocol.startsWith('http')) {
