@@ -386,7 +386,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #078</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #079</span>
               </span>
             </div>
 
@@ -8445,6 +8445,126 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
 
 </script>
 
+  <script id="dtx-backup79">
+/* Build #079: admin Backups panel (server backups in Drive, download, restore) + optional daily copy to this computer. */
+(function () {
+  'use strict';
+  var NAMES = { builds: 'Builds (Prowl)', techs: 'Techs', dayHours: 'Day hours', ncrs: 'NCRs (Ratchet)', tvCfg: 'Shop TV settings', prowlStore: 'Everything else saved by the modules (Magnus, Metroplex, Perceptor and more)', users: 'Users and passwords', pins: 'Tech PINs' };
+  var S = { files: [], info: null, busy: false };
+  function $(id) { return document.getElementById(id); }
+  function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function isAdmin() { var u = window.dtxCurrentUser; return !!(u && u.role === 'admin'); }
+  function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function when(iso) { try { var d = new Date(iso); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso || ''; } }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var BTN = 'border:0;border-radius:10px;padding:8px 14px;font:700 12px Arial,sans-serif;cursor:pointer;';
+  var B1 = BTN + 'color:#fff;background:#2563eb;', B2 = BTN + 'color:#e2e8f0;background:#334155;', B3 = BTN + 'color:#fff;background:#b91c1c;', B4 = BTN + 'color:#fff;background:#15803d;';
+
+  function saveFile(data, name) {
+    var blob = new Blob([JSON.stringify(data)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function summary(data) {
+    var rows = [];
+    Object.keys(data.sections || {}).forEach(function (k) {
+      var v = data.sections[k]; if (v === null || v === undefined) return;
+      var s = JSON.stringify(v), n = Array.isArray(v) ? v.length : (typeof v === 'object' ? Object.keys(v).length : 1);
+      rows.push({ key: k, label: NAMES[k] || k, size: s.length, n: n });
+    });
+    if (Array.isArray(data.users)) rows.push({ key: 'users', label: NAMES.users, size: JSON.stringify(data.users).length, n: data.users.length, warn: true });
+    if (Array.isArray(data.pins)) rows.push({ key: 'pins', label: NAMES.pins, size: JSON.stringify(data.pins).length, n: data.pins.length, warn: true });
+    return rows;
+  }
+  function overlay(html) {
+    var ex = $('dtxBkModal'); if (ex) ex.remove();
+    var el = document.createElement('div'); el.id = 'dtxBkModal';
+    el.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center;padding:14px';
+    el.innerHTML = '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:18px;font:13px Arial,sans-serif">' + html + '</div>';
+    el.addEventListener('mousedown', function (e) { if (e.target === el) el.remove(); });
+    document.body.appendChild(el); return el;
+  }
+  function msg(t, bad) { var m = $('bkMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#fca5a5' : '#86efac'; } }
+  var ERR = { forbidden: 'Only an admin can do this.', drive: 'The server could not reach Google Drive. Run setupBackups once in Apps Script.', auth: 'Your sign-in expired. Sign in again.', network: 'No connection to the server.', no_admin: 'That backup has no admin user, so users were not restored.', would_lock_out: 'Restoring users from this backup would remove your own admin access, so it was refused.', safety_failed: 'The safety copy could not be saved, so nothing was restored. Run setupBackups once in Apps Script.', confirm: 'Type RESTORE to confirm.', bad_backup: 'That file is not a Datatrax backup.', quota: 'The server is too full to restore this.', busy: 'The server is busy. Try again.', nothing_selected: 'Pick at least one part to restore.', not_found: 'That backup could not be found.', unknown_action: 'The server does not have the backup feature yet. Paste the new Code_v2.gs into Apps Script and create a New version.' };
+  function why(r) { return ERR[r && r.error] || ('Failed (' + ((r && r.error) || 'unknown') + ').'); }
+
+  async function open() {
+    if (!isAdmin()) { alert('Only an admin can open Backups.'); return; }
+    overlay('<div style="font-weight:800;font-size:15px">💾 Backups</div><div style="margin-top:10px;color:#94a3b8">Loading...</div>');
+    var r = await window.dtxApi('backupList');
+    if (!r || !r.ok) { overlay('<div style="font-weight:800;font-size:15px">💾 Backups</div><p style="color:#fca5a5;margin-top:10px">' + h(why(r)) + '</p><button type="button" id="bkClose" style="' + B2 + '">Close</button>'); $('bkClose').onclick = function () { $('dtxBkModal').remove(); }; return; }
+    S.info = r; S.files = r.files || []; paint();
+  }
+  function paint() {
+    var r = S.info, last = r.last, status;
+    if (!r.setup) status = '<div style="padding:10px;border-radius:10px;background:#7c2d12;color:#fed7aa"><b>Automatic backups are not set up yet.</b> In Apps Script open the project, choose <b>setupBackups</b> in the function list and press Run (approve the permissions once). You can still download a backup below.</div>';
+    else if (last && last.ok === false) status = '<div style="padding:10px;border-radius:10px;background:#7f1d1d;color:#fecaca"><b>The last backup failed</b> (' + h(when(last.at)) + '): ' + h(last.error || '') + '</div>';
+    else status = '<div style="padding:10px;border-radius:10px;background:#14532d;color:#bbf7d0"><b>Backups are on.</b> Every night at 2:00 AM' + (last ? '. Last: ' + h(when(last.at)) + ' (' + kb(last.bytes || 0) + ')' : '') + (r.trigger ? '' : ' <b style="color:#fde68a">The nightly timer is missing: run setupBackups again.</b>') + '</div>';
+    var rows = (S.files || []).map(function (f) {
+      return '<tr style="border-top:1px solid #334155"><td style="padding:6px 8px">' + h(when(f.at)) + '</td><td style="padding:6px 8px">' + h(f.kind) + '</td><td style="padding:6px 8px;text-align:right">' + kb(f.bytes) + '</td><td style="padding:6px 8px;white-space:nowrap"><button type="button" data-bkdl="' + h(f.id) + '" data-bkname="' + h(f.name) + '" style="' + B2 + 'padding:5px 10px">Download</button> <button type="button" data-bkrs="' + h(f.id) + '" style="' + B3 + 'padding:5px 10px">Restore</button></td></tr>';
+    }).join('');
+    var el = overlay('<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800;font-size:15px">💾 Backups</div><button type="button" id="bkClose" style="' + B2 + '">Close</button></div>' +
+      '<div style="margin-top:10px">' + status + '</div>' +
+      '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="bkNow" style="' + B1 + '">💾 Back up now</button><button type="button" id="bkDl" style="' + B4 + '">⬇ Download a backup now</button><button type="button" id="bkFile" style="' + B2 + '">📂 Restore from a file...</button>' + (r.folderUrl ? '<a href="' + h(r.folderUrl) + '" target="_blank" rel="noopener" style="' + B2 + 'text-decoration:none;display:inline-block">Open the Drive folder</a>' : '') + '<input type="file" id="bkFileIn" accept=".json,application/json" style="display:none"></div>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:#cbd5e1"><input type="checkbox" id="bkAuto"' + (lsGet('dtx_bk_autodl') === '1' ? ' checked' : '') + '> Also save one copy to this computer the first time I open Datatrax each day</label>' +
+      '<div id="bkMsg" style="margin-top:8px;min-height:18px"></div>' +
+      '<div style="margin-top:6px;font-weight:700;color:#94a3b8">Saved backups (' + (S.files || []).length + ')</div>' +
+      (rows ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="text-align:left;color:#94a3b8"><th style="padding:6px 8px">When</th><th style="padding:6px 8px">Kind</th><th style="padding:6px 8px;text-align:right">Size</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p style="color:#94a3b8">No backups yet.</p>') +
+      '<p style="color:#94a3b8;font-size:11px;margin-top:10px">Weekly copy by email: ' + h(r.emails || '') + '. Backups hold password hashes: keep the Drive folder and the emails private.</p>');
+    el.querySelector('#bkClose').onclick = function () { el.remove(); };
+    el.querySelector('#bkNow').onclick = async function () { msg('Saving...'); var x = await window.dtxApi('backupNow'); if (x && x.ok) { msg('Saved ' + x.name); var l = await window.dtxApi('backupList'); if (l && l.ok) { S.info = l; S.files = l.files; paint(); msg('Saved ' + x.name); } } else msg(why(x), true); };
+    el.querySelector('#bkDl').onclick = async function () { msg('Preparing...'); var x = await window.dtxApi('backupNow', { returnData: true }); if (x && x.ok && x.data) { saveFile(x.data, 'datatrax-backup-' + stamp() + '.json'); lsSet('dtx_bk_autodl_last', today()); msg('Downloaded.' + (x.driveError ? ' (Not saved to Drive: ' + x.driveError + ')' : '')); } else msg(why(x), true); };
+    el.querySelector('#bkFile').onclick = function () { el.querySelector('#bkFileIn').click(); };
+    el.querySelector('#bkFileIn').onchange = function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var fr = new FileReader(); fr.onload = function () { var d = null; try { d = JSON.parse(fr.result); } catch (x) {} if (!d || d.format !== 'datatrax-backup') { msg('That file is not a Datatrax backup.', true); return; } restoreDialog({ data: d }, d); }; fr.readAsText(f); };
+    el.querySelector('#bkAuto').onchange = function (e) { lsSet('dtx_bk_autodl', e.target.checked ? '1' : '0'); msg(e.target.checked ? 'On. The first time you open Datatrax each day, a backup file is saved to your Downloads folder.' : 'Off.'); };
+    el.addEventListener('click', async function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-bkdl')) { msg('Preparing...'); var x = await window.dtxApi('backupGet', { id: b.getAttribute('data-bkdl') }); if (x && x.ok) { saveFile(x.data, b.getAttribute('data-bkname')); msg('Downloaded.'); } else msg(why(x), true); }
+      else if (b.hasAttribute('data-bkrs')) { msg('Reading the backup...'); var id = b.getAttribute('data-bkrs'), g = await window.dtxApi('backupGet', { id: id }); if (g && g.ok) { msg(''); restoreDialog({ id: id }, g.data); } else msg(why(g), true); }
+    });
+  }
+  function restoreDialog(src, data) {
+    var rows = summary(data);
+    var list = rows.map(function (r) {
+      return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #334155"><input type="checkbox" data-bksec="' + h(r.key) + '"' + (r.warn ? '' : ' checked') + ' style="margin-top:3px"><span><b>' + h(r.label) + '</b><br><span style="color:#94a3b8;font-size:11px">' + r.n + (r.n === 1 ? ' entry, ' : ' entries, ') + kb(r.size) + (r.warn ? '. Replaces the current accounts and passwords.' : '') + '</span></span></label>';
+    }).join('');
+    var el = overlay('<div style="font-weight:800;font-size:15px">Restore from backup</div><p style="color:#94a3b8;margin:6px 0">Saved ' + h(when(data.at)) + (data.by ? ' by ' + h(data.by) : '') + '. Pick what to bring back. A safety copy of the current data is saved first.</p>' + list +
+      '<div style="margin-top:12px;padding:10px;border-radius:10px;background:#422006;color:#fde68a">Everything you tick is replaced by the backup. Changes made after ' + h(when(data.at)) + ' in those parts are lost (the safety copy keeps them). Ask everyone to save their work first.</div>' +
+      '<label style="display:block;margin-top:10px;color:#cbd5e1">Type <b>RESTORE</b> to continue<br><input id="bkType" autocomplete="off" style="margin-top:4px;background:#020617;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:6px 10px;width:160px"></label>' +
+      '<div id="bkRMsg" style="margin-top:8px;min-height:18px"></div><div style="margin-top:8px;display:flex;gap:8px"><button type="button" id="bkGo" style="' + B3 + 'opacity:.5" disabled>Restore</button><button type="button" id="bkCancel" style="' + B2 + '">Cancel</button></div>');
+    var typ = el.querySelector('#bkType'), go = el.querySelector('#bkGo');
+    typ.oninput = function () { var on = typ.value.trim() === 'RESTORE'; go.disabled = !on; go.style.opacity = on ? '1' : '.5'; };
+    el.querySelector('#bkCancel').onclick = function () { open(); };
+    go.onclick = async function () {
+      var secs = [].map.call(el.querySelectorAll('[data-bksec]:checked'), function (c) { return c.getAttribute('data-bksec'); });
+      var m = el.querySelector('#bkRMsg'); if (!secs.length) { m.style.color = '#fca5a5'; m.textContent = ERR.nothing_selected; return; }
+      go.disabled = true; m.style.color = '#cbd5e1'; m.textContent = 'Restoring...';
+      var body = { sections: secs, confirm: 'RESTORE' }; if (src.id) body.id = src.id; else body.data = src.data;
+      var r = await window.dtxApi('backupRestore', body);
+      if (r && r.ok) { m.style.color = '#86efac'; m.textContent = 'Restored: ' + r.restored.map(function (k) { return NAMES[k] ? NAMES[k].split(' (')[0] : k; }).join(', ') + '. Safety copy: ' + r.safety + '. Reloading in 4 seconds...'; setTimeout(function () { location.reload(); }, 4000); }
+      else { m.style.color = '#fca5a5'; m.textContent = why(r); go.disabled = false; }
+    };
+  }
+  async function autoDownload() {
+    if (!isAdmin() || lsGet('dtx_bk_autodl') !== '1' || lsGet('dtx_bk_autodl_last') === today() || S.busy) return;
+    S.busy = true;
+    try { var x = await window.dtxApi('backupNow', { returnData: true }); if (x && x.ok && x.data) { saveFile(x.data, 'datatrax-backup-' + stamp() + '.json'); lsSet('dtx_bk_autodl_last', today()); } } catch (e) {}
+    S.busy = false;
+  }
+  function hook() {
+    var tb = $('btnBackups'); if (tb && !tb._bk) { tb._bk = 1; tb.addEventListener('click', open); }
+  }
+  window.dtxBackups = { open: open, summary: summary };
+  document.addEventListener('DOMContentLoaded', hook); hook();
+  setInterval(function () { hook(); }, 3000);
+  setInterval(autoDownload, 60000); setTimeout(autoDownload, 15000);
+})();
+  </script>
+
   <script id="dtx-home">
 /* Datatrax home layout (Build #065): grouped by job, archived modules for admins only, shop login opens Blaster. */
 (function () {
@@ -9294,6 +9414,7 @@ body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-[11px] text-slate-400">Click <b class="text-slate-200">Edit</b> on a user to change their role, email, PIN, password or blocked modules.</div>
           <div class="flex gap-2">
+            <button type="button" id="btnBackups" style="color:#fff;background:#0e7490;padding:6px 12px;border-radius:8px;font-weight:600">💾 Backups</button>
             <button type="button" onclick="sendEodDigestNow()" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">📧 Send EOD Digest Now</button>
             <button type="button" id="duAddBtn" class="px-3.5 py-1.5 rounded-lg font-bold bg-blue-600 hover:bg-blue-500 text-white">+ Add User</button>
           </div>
@@ -19647,7 +19768,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #078 • 2026-12-14</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #079 • 2026-12-14</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -19660,9 +19781,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 78;
+    window.DTX_BUILD_NUM = 79;
     window.DTX_BUILD_DATE = '2026-12-14';
-    window.DTX_BUILD_TAG = 'Build #078 • 2026-12-14';
+    window.DTX_BUILD_TAG = 'Build #079 • 2026-12-14';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
