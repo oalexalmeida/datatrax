@@ -388,7 +388,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #083</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #084</span>
               </span>
             </div>
 
@@ -2689,8 +2689,22 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       });
       return pMap;
     }
+    // Build 084: RRFB post drilling orders saved by older builds said "Not Required" for the push-button hole. Correct the ones not finished yet.
+    function fixPushButtonSteps(job) {
+      if (!/rrfb/i.test(String(job.product || '') + ' ' + String(job.model || '')) || typeof window.buildFoxWorkOrders !== 'function') return;
+      (job.workOrders || []).forEach(wo => {
+        if (!/-PD$/.test(String(wo.code || '')) || wo.status === 'Completed' || !Array.isArray(wo.checkpoints)) return;
+        [[/^Pushbutton holes: Not Required/, /^Push-button hole/], [/^Mounting holes: Not Required/, /^Two 7\/32/]].forEach(([wrong, right]) => {
+          const i = wo.checkpoints.findIndex(c => wrong.test(String(c))); if (i < 0) return;
+          const fresh = window.buildFoxWorkOrders(job.id, { productLabel: 'RRFB', includePost: true }).find(w => w.code === job.id + '-PD');
+          wo.checkpoints[i] = fresh.checkpoints.find(c => right.test(c));
+          if (Array.isArray(wo.completedCheckpoints)) wo.completedCheckpoints = wo.completedCheckpoints.filter(n => n !== i);   // a tick on "Not Required" does not mean the hole was drilled
+        });
+      });
+    }
 
     function renderWorkOrderEngine() {
+      if (Array.isArray(jobs)) jobs.forEach(fixPushButtonSteps);
       const pMap = syncMetroplexWithActiveProwl();
       const activeJobs = (Array.isArray(jobs) ? jobs : []).filter(j => {
         if (j.archived) return false;
@@ -5867,7 +5881,27 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
     var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-    return 'W' + Math.ceil(((t - y0) / 86400000 + 1) / 7);
+    return 'W' + t.getUTCFullYear() + ('0' + Math.ceil(((t - y0) / 86400000 + 1) / 7)).slice(-2);
+  }
+  // Build 084: week keys carry the year ("W202651"), so week 1 sorts after week 52 and last year's week 44 is not this year's. Screens show wkLabel().
+  function wkLabel(k) { var m = /^W(\d{4})(\d\d)$/.exec(String(k || '')); return m ? 'W' + Number(m[2]) + (m[1] === isoWeek(new Date()).slice(1, 5) ? '' : ' ' + m[1]) : String(k || ''); }
+  function wkFull(k, year) {   // "W44" from older builds: the given year, else the latest week 44 that is not in the future
+    var m = /^W(\d{1,2})$/.exec(String(k || '')); if (!m) return k;
+    var now = isoWeek(new Date()), y = year || Number(now.slice(1, 5)), n = ('0' + m[1]).slice(-2);
+    if (!year && 'W' + y + n > now) y--;
+    return 'W' + y + n;
+  }
+  function yearWeeks(items, year) {
+    items.forEach(function (it) {
+      var c = it.counts || {};
+      Object.keys(c).forEach(function (k) { var f = wkFull(k, year); if (f === k) return; if (c[f] === undefined || it.asOf === k) c[f] = c[k]; delete c[k]; });
+      if (it.asOf) it.asOf = wkFull(it.asOf, year);
+    });
+    return items;
+  }
+  function wkStart(k) {   // Monday of a week key, in ms
+    var y = Number(String(k).slice(1, 5)), j4 = new Date(Date.UTC(y, 0, 4));
+    return j4.getTime() + (1 - (j4.getUTCDay() || 7) + (num(String(k).slice(5)) - 1) * 7) * 86400000;
   }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function toast(msg) { var n = $('mgSavedNote'); if (n) n.textContent = msg; }
@@ -5896,7 +5930,8 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     try { raw = localStorage.getItem(KEY); } catch (e) {}
     if (!raw && window.dtxProwlStore && window.dtxProwlStore[KEY]) raw = window.dtxProwlStore[KEY];
     try { M = raw ? JSON.parse(raw) : null; } catch (e) { M = null; }
-    if (!M || !Array.isArray(M.items)) M = { v: 1, items: JSON.parse(JSON.stringify(SEED)), pos: [], seededAt: today() };
+    if (!M || !Array.isArray(M.items)) M = { v: 1, items: yearWeeks(JSON.parse(JSON.stringify(SEED)), 2026), pos: [], seededAt: today() };
+    yearWeeks(M.items);
     if (!Array.isArray(M.pos)) M.pos = [];
     if (!M.settings) M.settings = {};
     _rsv = null;
@@ -6223,7 +6258,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       return true;
     }).map(function (it) {
       var fx = foxOf(it), fl = flagsOf(it);
-      var hist = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); }).map(function (k) { return k + ': ' + it.counts[k]; }).join('  ');
+      var hist = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); }).map(function (k) { return wkLabel(k) + ': ' + it.counts[k]; }).join('  ');
       var foxCell = fx.pn
         ? '<button type="button" data-mglink="' + it.id + '" class="font-mono font-bold text-cyan-700 hover:underline">' + h(fx.pn) + '</button>' + (fx.how === 'auto' ? '<div class="text-[9px] text-slate-400">via supplier P/N</div>' : '')
         : '<button type="button" data-mglink="' + it.id + '" class="px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-bold">Link / register</button>' + (it.suggest ? '<div class="text-[9px] text-slate-400">suggest ' + h(it.suggest) + '</div>' : '');
@@ -6237,7 +6272,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         '<td class="py-2 px-3 text-right text-slate-600">' + (rsvOf(it) ? '<b>' + rsvOf(it) + '</b>' : '<span class="text-slate-300">-</span>') + '</td>' +
         '<td class="py-2 px-3">' + coverCell(it) + '</td><td class="py-2 px-3">' + incomingCell(it) + '</td>' +
         '<td class="py-2 px-3 space-x-1">' + (fl.length ? fl.map(chip).join(' ') : '<span class="text-emerald-700 font-bold text-[10px]">OK</span>') + '</td>' +
-        '<td class="py-2 px-3 text-slate-400 text-[10px] whitespace-nowrap">' + (it.asOf ? h(it.asOf) : '') + '</td></tr>';
+        '<td class="py-2 px-3 text-slate-400 text-[10px] whitespace-nowrap">' + (it.asOf ? h(wkLabel(it.asOf)) : '') + '</td></tr>';
     }).join('');
     return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">' +
       '<div class="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4">' +
@@ -6254,7 +6289,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         '<button type="button" id="mgAddItem" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl">+ Add stock line</button>' +
         '<button type="button" id="mgAutoPo" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl">Draft purchase requests for OUT / LOW</button>' +
       '</div>' +
-      '<p class="text-[11px] text-slate-500 mb-2">Counts you type are saved under this week (<b>' + wk + '</b>) so the weekly history is kept. Hover a count to see past weeks. Set a minimum to get LOW alerts.</p>' +
+      '<p class="text-[11px] text-slate-500 mb-2">Counts you type are saved under this week (<b>' + wkLabel(wk) + '</b>) so the weekly history is kept. Hover a count to see past weeks. Set a minimum to get LOW alerts.</p>' +
       '<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-700"><thead class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] border-y border-slate-200"><tr>' +
         '<th class="py-2 px-3">Loc</th><th class="py-2 px-3">Fox P/N</th><th class="py-2 px-3">Description</th><th class="py-2 px-3">Supplier / Supplier P/N</th><th class="py-2 px-3">On hand</th><th class="py-2 px-3">Min</th><th class="py-2 px-3">Reserve</th><th class="py-2 px-3">Cover</th><th class="py-2 px-3">On order</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Counted</th></tr></thead>' +
         '<tbody class="divide-y divide-slate-100">' + (rows || '<tr><td colspan="11" class="py-6 text-center text-slate-400">No stock lines match.</td></tr>') + '</tbody></table></div></div>';
@@ -6447,9 +6482,8 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
   }
 
   /* ----- weekly counting ----- */
-  function weekNo(w) { return num(String(w || '').slice(1)); }
   function daysAgo(iso) { if (!iso) return 999; return Math.floor((new Date(today()) - new Date(iso)) / 86400000); }
-  function itemAge(it) { if (it.countedOn) return daysAgo(it.countedOn); if (!it.asOf) return 999; return Math.max(0, (weekNo(isoWeek(new Date())) - weekNo(it.asOf))) * 7; }
+  function itemAge(it) { if (it.countedOn) return daysAgo(it.countedOn); if (!it.asOf) return 999; return Math.max(0, Math.round((wkStart(isoWeek(new Date())) - wkStart(it.asOf)) / 86400000)); }
   function rackName(r) { return (r === '-' || r === '') ? 'Other area (no rack)' : 'Rack ' + r; }
   function racks() { var r = {}; M.items.forEach(function (it) { if (it.rack) r[it.rack] = 1; }); return Object.keys(r).sort(); }
   function rackItems(r) { return M.items.filter(function (it) { return String(it.rack) === String(r); }); }
@@ -6503,7 +6537,9 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       var inp = document.querySelector('[data-mgrcv="' + poId + ':' + i + '"]');
       var got = all ? num(l.qty) : (inp && inp.value.trim() !== '' ? num(inp.value) : num(l.received));
       var add = got - num(l.credited || 0), it = itemById(l.itemId);
-      if (add > 0 && it) { it.qty = num(it.qty) + add; it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; }
+      if (add < 0 && it && it.countedAt && l.creditedAt && it.countedAt > l.creditedAt) it = null;   // the shelf was counted after this delivery: the count is right, only the order is corrected
+      if (add !== 0 && it) { it.qty = Math.max(0, num(it.qty) + add); it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; }
+      if (add !== 0) l.creditedAt = new Date().toISOString();
       l.credited = got; l.received = got; if (got < num(l.qty)) full = false;
     });
     if (full) { p.status = 'Received'; p.receivedOn = today(); }
@@ -6539,7 +6575,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       cards.push(card(late ? 'bg-amber-50 border-amber-300 text-slate-900' : 'bg-white border-slate-300 text-slate-900', (late ? '⏰ Overdue count: ' : '📋 Count today: ') + h(rackName(r)),
         '<p class="text-sm mb-2">Go to ' + h(rackName(r)) + '. For each line, count what is on the shelf and type the number. Type <b>0</b> if there are none. If you cannot find an item, leave it blank and press Save.</p>' +
         '<div data-mgcard="' + h(r) + '"><table class="w-full text-sm mb-3"><thead class="text-[11px] uppercase text-slate-500"><tr><th class="text-left py-1">Shelf</th><th class="text-left">Item</th><th class="text-right">Last count</th><th class="text-right">Count now</th></tr></thead><tbody>' +
-        its.map(function (it) { return '<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-slate-500 whitespace-nowrap">' + h(it.rack) + (it.shelf !== '' ? '-' + h(it.shelf) : '') + '</td><td class="py-1.5">' + h(it.desc) + (it.supplierPn ? '<div class="text-[11px] text-slate-500 font-mono">' + h(it.supplierPn) + '</div>' : '') + '</td><td class="text-right text-slate-500">' + h(it.qty) + (it.countedOn ? '' : ' <span class="text-[10px]">(' + h(it.asOf || '?') + ')</span>') + '</td><td class="text-right"><input type="number" inputmode="numeric" min="0" step="1" data-mgcnt="' + it.id + '" class="w-20 text-sm px-2 py-1.5 border border-slate-300 rounded-lg text-right"></td></tr>'; }).join('') +
+        its.map(function (it) { return '<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-slate-500 whitespace-nowrap">' + h(it.rack) + (it.shelf !== '' ? '-' + h(it.shelf) : '') + '</td><td class="py-1.5">' + h(it.desc) + (it.supplierPn ? '<div class="text-[11px] text-slate-500 font-mono">' + h(it.supplierPn) + '</div>' : '') + '</td><td class="text-right text-slate-500">' + h(it.qty) + (it.countedOn ? '' : ' <span class="text-[10px]">(' + h(wkLabel(it.asOf) || '?') + ')</span>') + '</td><td class="text-right"><input type="number" inputmode="numeric" min="0" step="1" data-mgcnt="' + it.id + '" class="w-20 text-sm px-2 py-1.5 border border-slate-300 rounded-lg text-right"></td></tr>'; }).join('') +
         '</tbody></table><button type="button" data-mgsavecnt="' + h(r) + '" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl">Save count for ' + h(rackName(r)) + '</button></div>'));
     });
     // 3. shortages the shop should know about
@@ -6555,7 +6591,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       if (nomin) cards.push(card('bg-white border-slate-300 text-slate-900', '📉 ' + nomin + ' lines have no minimum', '<p class="text-sm">Automatic reordering only works for lines with a minimum. Set minimums on the Stock tab, starting with the parts you cannot run out of.</p>'));
     }
     var allDone = !cards.length;
-    var head = '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4"><div class="text-xs font-bold uppercase text-slate-500">' + new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }) + ' (week ' + wk.slice(1) + ')</div><div class="text-2xl font-extrabold text-slate-900">' + (allDone ? 'Nothing left to do today ✅' : 'Your tasks for today') + '</div>' + (countDone ? '<div class="text-sm text-emerald-700 font-semibold mt-1">✔ Count finished for ' + countDone + ' rack' + (countDone > 1 ? 's' : '') + '</div>' : '') + '</div>';
+    var head = '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-4"><div class="text-xs font-bold uppercase text-slate-500">' + new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }) + ' (week ' + Number(wk.slice(5)) + ')</div><div class="text-2xl font-extrabold text-slate-900">' + (allDone ? 'Nothing left to do today ✅' : 'Your tasks for today') + '</div>' + (countDone ? '<div class="text-sm text-emerald-700 font-semibold mt-1">✔ Count finished for ' + countDone + ' rack' + (countDone > 1 ? 's' : '') + '</div>' : '') + '</div>';
     return head + '<div class="space-y-4">' + cards.join('') + '</div>';
   }
 
@@ -6726,7 +6762,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       else if (t.hasAttribute('data-mgadv')) {
         id = t.getAttribute('data-mgadv'); var p = M.pos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
         var nx = PO_FLOW[PO_FLOW.indexOf(p.status) + 1]; if (!nx) return;
-        if (p.status === 'Ordered') { p.lines.forEach(function (l, i) { var inp = document.querySelector('[data-mgrec="' + p.id + ':' + i + '"]'); if (inp && inp.value !== '') l.received = num(inp.value); }); receivePo(p.id, p.lines.every(function (l) { return num(l.received) <= 0; })); return; }
+        if (p.status === 'Ordered') { p.lines.forEach(function (l, i) { var inp = document.querySelector('[data-mgrec="' + p.id + ':' + i + '"]'); if (inp && inp.value !== '') l.received = num(inp.value); }); receivePo(p.id, p.lines.every(function (l) { return num(l.received) <= 0 && num(l.credited) <= 0; })); return; }
         if (nx === 'Requested') p.requestedOn = today();
         if (nx === 'Ordered') { p.orderedOn = today(); if (!p.eta) { var d = new Date(); d.setDate(d.getDate() + 14); p.eta = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } }
         p.status = nx; save(); render();
@@ -7061,7 +7097,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         var ok = x.state === 'ok' || (x.state === 'check' && el.querySelector('[data-mgok="' + i + '"]').checked);
         if (x.state === 'check' && !ok) held++;
         if (!ok) return;
-        var it = x.item; it.qty = x.val; it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; it.countedOn = today(); done++;
+        var it = x.item; it.qty = x.val; it.counts = it.counts || {}; it.counts[wk] = it.qty; it.asOf = wk; it.countedOn = today(); it.countedAt = new Date().toISOString(); done++;
       });
       var drafted = autoDraft(); save(); closeModal(); tab = 'today'; render();
       toast(done + ' item(s) updated' + (held ? ', ' + held + ' held back (not ticked)' : '') + (drafted ? '. ' + drafted + ' item(s) added to an order list.' : '.'));
@@ -7118,17 +7154,17 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     return { p: p, created: created };
   }
   /* ----- Salesforce "Open PO" list report (printable view): one row per PO, no lines. Columns found from the header row; each cell is vertically centred on its row. ----- */
-  var SF_LABELS = [['sf', 'SF PO #'], ['qb', 'QB PO #'], ['vendor', 'Vendor'], ['name', 'PO Name'], ['poStatus', 'PO Status'], ['orderStatus', 'Order Status'], ['requested', 'Date Requested'], ['due', 'Date Due'], ['ordered', 'Date Ordered'], ['eta', 'ETA'], ['notes', 'Notes'], ['total', 'Total PO Value']];
+  var SF_LIST_COLS = [['sf', 'SF PO #'], ['qb', 'QB PO #'], ['vendor', 'Vendor'], ['name', 'PO Name'], ['poStatus', 'PO Status'], ['orderStatus', 'Order Status'], ['requested', 'Date Requested'], ['due', 'Date Due'], ['ordered', 'Date Ordered'], ['eta', 'ETA'], ['notes', 'Notes'], ['total', 'Total PO Value']];
   function sfListHeader(items) {   // -> [{key, x}] or null
     var hv = items.filter(function (i) { return /\bVendor\b/.test(i.s); })[0]; if (!hv) return null;
     var hdr = items.filter(function (i) { return Math.abs(i.y - hv.y) <= 3; }).sort(function (a, b) { return a.x - b.x; });
     var S = '', offs = [];
     hdr.forEach(function (t) { offs.push(S.length); S += t.s + ' '; });
     var pos = 0, cols = [];
-    for (var k = 0; k < SF_LABELS.length; k++) {
-      var at = S.indexOf(SF_LABELS[k][1], pos); if (at < 0) { if (SF_LABELS[k][0] === 'qb' || SF_LABELS[k][0] === 'eta' || SF_LABELS[k][0] === 'ordered') continue; return null; }
+    for (var k = 0; k < SF_LIST_COLS.length; k++) {
+      var at = S.indexOf(SF_LIST_COLS[k][1], pos); if (at < 0) { if (SF_LIST_COLS[k][0] === 'qb' || SF_LIST_COLS[k][0] === 'eta' || SF_LIST_COLS[k][0] === 'ordered') continue; return null; }
       var ti = 0; for (var q = 0; q < offs.length; q++) if (offs[q] <= at) ti = q;
-      cols.push({ key: SF_LABELS[k][0], x: hdr[ti].x, y: hdr[ti].y }); pos = at + SF_LABELS[k][1].length;
+      cols.push({ key: SF_LIST_COLS[k][0], x: hdr[ti].x, y: hdr[ti].y }); pos = at + SF_LIST_COLS[k][1].length;
     }
     return cols.length >= 8 && cols[0].key === 'sf' ? { cols: cols, y: hv.y } : null;
   }
@@ -7683,8 +7719,8 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       if (num(q) < 0 || (q !== '' && q != null && num(q) !== Math.floor(num(q)) && !/wire|cable|ft|m\b|roll/i.test(it.desc))) add('qty:' + it.id + ':' + q, 'high', it.desc + ' has a count of ' + q + '. That cannot be right.', 'Count it again and fix the number.', { item: it.id });
       if (w.length >= 2) {
         var a = num(it.counts[w[w.length - 2]]), b = num(it.counts[w[w.length - 1]]);
-        if (a > 0 && b >= a * 10 && b - a >= 50) add('jump:' + it.id + ':' + w[w.length - 1], 'med', it.desc + ': the count went from ' + a + ' to ' + b + '.', 'Is that a typing mistake (an extra zero)? Count it again.', { item: it.id });
-        else if (a >= 20 && b === 0) add('zero0:' + it.id + ':' + w[w.length - 1], 'low', it.desc + ': the count went from ' + a + ' to 0.', 'Check if it was used that fast, or if the shelf was missed. Then order if needed.', { item: it.id });
+        if (a > 0 && b >= a * 10 && b - a >= 50) add('jump:' + it.id + ':' + w[w.length - 1].replace(/^W2026/, 'W'), 'med', it.desc + ': the count went from ' + a + ' to ' + b + '.', 'Is that a typing mistake (an extra zero)? Count it again.', { item: it.id });
+        else if (a >= 20 && b === 0) add('zero0:' + it.id + ':' + w[w.length - 1].replace(/^W2026/, 'W'), 'low', it.desc + ': the count went from ' + a + ' to 0.', 'Check if it was used that fast, or if the shelf was missed. Then order if needed.', { item: it.id });
       }
     });
     (M.sfUnknown || []).forEach(function (u) { add('unk:' + u.po + ':' + u.type, 'low', 'Salesforce says ' + u.po + ' (' + (u.name || u.vendor || '?') + ', ' + money(u.total) + ') was ' + u.type + '. Magnus does not have this PO.', 'If it is for the shop, press "Track this PO".', { track: u.po }); });
@@ -7936,8 +7972,8 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     ctx = ctx || {};
     var fx = foxOf(it).pn, fl = flagsOf(it), inc = null, can = canCountNow();
     try { inc = (incomingMap() || {})[it.id]; } catch (e) {}
-    var hist = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); }).slice(-6).map(function (k) { return h(k) + ': ' + h(it.counts[k]); }).join(' &nbsp;·&nbsp; ');
-    var when = it.countedOn ? 'Counted ' + h(it.countedOn) + (it.countedBy ? ' by ' + h(it.countedBy) : '') + (it.asOf ? ' (' + h(it.asOf) + ')' : '') : (it.asOf ? 'Counted ' + h(it.asOf) : 'Not counted yet');
+    var hist = Object.keys(it.counts || {}).sort(function (a, b) { return num(a.slice(1)) - num(b.slice(1)); }).slice(-6).map(function (k) { return h(wkLabel(k)) + ': ' + h(it.counts[k]); }).join(' &nbsp;·&nbsp; ');
+    var when = it.countedOn ? 'Counted ' + h(it.countedOn) + (it.countedBy ? ' by ' + h(it.countedBy) : '') + (it.asOf ? ' (' + h(wkLabel(it.asOf)) + ')' : '') : (it.asOf ? 'Counted ' + h(wkLabel(it.asOf)) : 'Not counted yet');
     var btn = 'w-full h-14 rounded-xl text-lg font-extrabold';
     var el = modal('<div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="font-mono text-xs text-slate-500">' + h(fx ? pnPrint(fx) : it.id) + ' · ' + h(placeOf(it)) + '</div><h3 class="text-lg font-extrabold text-slate-900 leading-tight">' + h(it.desc) + '</h3></div><button type="button" data-x class="text-slate-400 text-2xl leading-none px-2">✕</button></div>' +
       '<div class="mt-2 space-x-1">' + (fl.length ? fl.map(chip).join(' ') : '<span class="text-emerald-700 font-bold text-[11px]">OK</span>') + '</div>' +
@@ -8089,7 +8125,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     return '<div data-cntrow="' + h(it.id) + '"' + (done ? ' data-done="1"' : '') + ' class="flex items-center gap-2 p-3 rounded-xl border ' + (done ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200') + '">' +
       '<button type="button" data-cntopen="' + h(it.id) + '" class="min-w-0 flex-1 text-left"><div class="font-bold text-sm leading-tight text-slate-900">' + h(it.desc) + '</div>' +
       '<div class="text-[11px] font-mono text-slate-500 mt-0.5">' + h(fx ? pnPrint(fx) : it.id) + ' · ' + h(placeOf(it)) + '</div>' +
-      '<div class="text-[11px] text-slate-600 mt-0.5">Last <b>' + h(it.qty == null ? '-' : it.qty) + '</b>' + (it.asOf ? ' (' + h(it.asOf) + ')' : '') + (it.min != null && it.min !== '' ? ' · min ' + h(it.min) : '') + ' ' + fl.map(chip).join(' ') + '</div></button>' +
+      '<div class="text-[11px] text-slate-600 mt-0.5">Last <b>' + h(it.qty == null ? '-' : it.qty) + '</b>' + (it.asOf ? ' (' + h(wkLabel(it.asOf)) + ')' : '') + (it.min != null && it.min !== '' ? ' · min ' + h(it.min) : '') + ' ' + fl.map(chip).join(' ') + '</div></button>' +
       '<input type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" data-cntin="' + h(it.id) + '" value="' + (done ? h(it.qty) : '') + '" placeholder="Count" class="w-20 h-12 text-xl font-extrabold text-right border-2 border-slate-300 rounded-xl px-2 bg-white text-slate-900">' +
       '<button type="button" data-cntok="' + h(it.id) + '" aria-label="Save count" class="w-12 h-12 rounded-xl text-xl font-black" style="color:#fff;background:' + (done ? '#059669' : '#475569') + '">✓</button></div>';
   }
@@ -8103,7 +8139,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     return '<div data-mgcount class="rounded-2xl border border-slate-200 bg-white">' +
       '<div class="sticky top-0 z-30 bg-white rounded-t-2xl border-b border-slate-200 p-3 space-y-2">' +
         '<div class="flex items-center justify-between gap-2"><button type="button" id="cntBack" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:#e2e8f0;color:#0f172a">← Back</button>' +
-          '<div class="text-center flex-1 min-w-0"><div class="text-sm font-extrabold text-slate-900 truncate">' + h(scope) + '</div><div id="cntProg" class="text-[11px] text-slate-600">' + d.done + ' of ' + d.total + ' counted this week (' + d.wk + ')</div></div>' +
+          '<div class="text-center flex-1 min-w-0"><div class="text-sm font-extrabold text-slate-900 truncate">' + h(scope) + '</div><div id="cntProg" class="text-[11px] text-slate-600">' + d.done + ' of ' + d.total + ' counted this week (' + wkLabel(d.wk) + ')</div></div>' +
           (isAdminNow() ? '<button type="button" id="cntTags" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:#e2e8f0;color:#0f172a">🏷️ Tags</button>' : '<span style="width:64px"></span>') + '</div>' +
         '<div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div id="cntBar" class="h-2" style="background:#10b981;width:' + pct + '%"></div></div>' +
         '<div class="flex gap-2"><button type="button" id="cntScan" class="h-11 px-3 rounded-xl text-sm font-extrabold whitespace-nowrap" style="background:#0891b2;color:#fff">📷 Scan</button>' +
@@ -8116,7 +8152,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
   }
   function updateCntProgress() {
     var d = cntData(), pr = $('cntProg'), bar = $('cntBar');
-    if (pr) pr.textContent = d.done + ' of ' + d.total + ' counted this week (' + d.wk + ')';
+    if (pr) pr.textContent = d.done + ' of ' + d.total + ' counted this week (' + wkLabel(d.wk) + ')';
     if (bar) bar.style.width = (d.total ? Math.round(d.done * 100 / d.total) : 0) + '%';
   }
   function commitRow(id) {
@@ -11832,7 +11868,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         const cleanPost = String(opts.postSpec || '2" Square Telespar 10ft (Standard)').replace(/\$[\d,.]+/g, '').replace(/\b\d+\.\d{2}\b/g, '').trim();
         const prod = opts.productLabel || opts.product || 'RRFB System';
         const qty = opts.qty || 1;
-        const hasPb = Boolean(opts.pushbutton);
+        const hasPb = opts.pushbutton === undefined ? isRrfbProd : Boolean(opts.pushbutton);   // every RRFB post has a push button unless the caller says no
         const encSpec = (/100|50|lifepo4/i.test(bat)) ? 'REV3.5 50W 100Ahr Solar Enclosure' : 'REV3.5 / REV3-50W Solar Enclosure';
         const wos = [
           {
@@ -12885,9 +12921,10 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           activeUsers: (typeof dtxActiveUsers !== 'undefined' ? dtxActiveUsers : [])
         };
       }
-      function snapshotSynced() {
+      function snapshotSynced(serverStore, kept) {   // kept: sections still holding edits the server does not have
         const v = sectionValues();
-        Object.keys(v).forEach(k => { try { _lastJson[k] = JSON.stringify(v[k]); } catch (e) {} });
+        if (serverStore) v.prowlStore = serverStore;
+        Object.keys(v).forEach(k => { if (kept.indexOf(k) < 0) { try { _lastJson[k] = JSON.stringify(v[k]); } catch (e) {} } });
         try {
           const ps = v.prowlStore || {};
           dtxSynced.builds = {}; dtxSynced.techs = {};
@@ -12897,39 +12934,92 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       }
 
       let _pushBusy = false, _pushAgain = false;
+      let _unsentBy = '';                     // who made edits the server has not confirmed yet ('' = none)
+      let _saving = false, _saveSeq = 0;      // a pull that overlaps a save may carry the older copy, so it is asked again
+      let _saveFailTold = false;
+
+      function changedSections() {   // section -> its JSON now, for sections that differ from the last synced copy
+        const v = sectionValues(), out = {};
+        Object.keys(v).forEach(k => { let j = ''; try { j = JSON.stringify(v[k]); } catch (e) {} if (j !== _lastJson[k]) out[k] = j; });
+        return out;
+      }
+      function saveDone() { _saveFailTold = false; if (!_pushAgain) _unsentBy = ''; }
+      function saveFailed(error) {
+        const msgEl = document.getElementById('gCloudStatusMsg');
+        if (error === 'auth') return;   // signed out: the edits wait for the same user to sign in again
+        if (msgEl) msgEl.textContent = 'Cloud push failed.';
+        if (error === 'network') {
+          if (!_saveFailTold && typeof showToast === 'function') showToast('Not saved to the cloud yet. Keep this page open: Datatrax will keep trying.', 'error');
+          _saveFailTold = true;
+        } else {
+          _unsentBy = '';
+          if (typeof showToast === 'function') showToast('Not saved: the server refused this change (' + error + ').', 'error');
+        }
+      }
+      // Combine a fresh server copy with edits not saved yet. Edits stay unless someone else changed the same part; those are returned in "lost".
+      function mergeUnsent(S, revs, isViewer) {
+        const local = changedSections(), kept = [], lost = [];
+        delete local.activeUsers;
+        Object.keys(local).forEach(k => {
+          if (_lastJson[k] === undefined) return;   // first load: the server copy is the starting point
+          if (k === 'prowlStore' && S.prowlStore) {
+            const base = JSON.parse(_lastJson.prowlStore), mine = window.dtxProwlStore || {}, theirs = S.prowlStore, out = Object.assign({}, theirs);
+            Object.keys(mine).forEach(p => {
+              if (mine[p] === theirs[p]) return;
+              if (isViewer) {   // Shop TV saves single builds and techs, so only those are carried over
+                const synced = p === 'prowl_builds_v1' ? dtxSynced.builds : (p === 'prowl_techs_v1' ? dtxSynced.techs : null); if (!synced) return;
+                const isB = p === 'prowl_builds_v1', waiting = {};
+                try {
+                  (JSON.parse(mine[p]) || []).forEach((r, i) => { const key = isB ? r && r.id : i; if (r && synced[key] && synced[key] !== JSON.stringify(r)) waiting[key] = r; });
+                  if (!Object.keys(waiting).length) return;
+                  out[p] = JSON.stringify((JSON.parse(theirs[p] || '[]') || []).map((r, i) => { const w = r && waiting[isB ? r.id : i]; return w && (isB || w.name === r.name) ? w : r; }));
+                  kept.push(k);
+                } catch (e) {}
+              } else if (mine[p] !== base[p]) {
+                if (theirs[p] === base[p]) { out[p] = mine[p]; kept.push(k); } else lost.push(p);
+              }
+            });
+            S.prowlStore = out;
+          } else if (!isViewer && JSON.stringify(S[k]) !== local[k]) {
+            if (revs[k] === dtxRevs[k]) { kept.push(k); delete S[k]; } else lost.push(k);
+          }
+        });
+        return { kept: kept, lost: lost };
+      }
       async function pushToCloud(forcePush) {
         writeWindowNameState();
         if (!gCloudUrl || !dtxToken || !window.dtxCurrentUser) return;
         if (!forcePush && !initialCloudPullDone && initialCloudPullPromise) {
           try { await initialCloudPullPromise; } catch (e) {}
         }
+        if (!window.dtxCurrentUser) return;
         const msgEl = document.getElementById('gCloudStatusMsg');
+        _unsentBy = window.dtxCurrentUser.username;
         if (_pushBusy) { _pushAgain = true; return; }
         _pushBusy = true;
         try {
-          const vals = sectionValues();
-          const changed = {};
-          Object.keys(vals).forEach(k => { let j = ''; try { j = JSON.stringify(vals[k]); } catch (e) {} if (j !== _lastJson[k]) changed[k] = vals[k]; });
           const isViewer = window.dtxCurrentUser.role === 'viewer';
 
           // Presence is best-effort, so it is pushed on its own and never counts as a conflict.
-          if ('activeUsers' in changed) {
-            const pr = await dtxApi('push', { sections: { activeUsers: changed.activeUsers }, force: true });
-            if (pr && pr.ok) { try { _lastJson.activeUsers = JSON.stringify(changed.activeUsers); } catch (e) {} }
-            delete changed.activeUsers;
+          const presence = changedSections().activeUsers;
+          if (presence) {
+            const pr = await dtxApi('push', { sections: { activeUsers: JSON.parse(presence) }, force: true });
+            if (pr && pr.ok) _lastJson.activeUsers = presence;
           }
 
+          const vals = sectionValues();
           if (isViewer) {
             // Shop TV / viewer accounts update individual builds and techs, never whole sections.
             const ps = vals.prowlStore || {};
-            let n = 0;
+            let n = 0, failed = '';
+            _saving = true; _saveSeq++;
             try {
               for (const b of (JSON.parse(ps['prowl_builds_v1'] || '[]') || [])) {
                 if (!b || b.id === undefined) continue;
                 const js = JSON.stringify(b);
                 if (dtxSynced.builds[b.id] !== js) {
                   const r = await dtxApi('tvUpdateBuild', { build: b });
-                  if (r && r.ok) { dtxSynced.builds[b.id] = js; n++; }
+                  if (r && r.ok) { dtxSynced.builds[b.id] = js; n++; } else failed = (r && r.error) || 'network';
                 }
               }
               const techs = JSON.parse(ps['prowl_techs_v1'] || '[]') || [];
@@ -12938,37 +13028,40 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
                 const js = JSON.stringify(t);
                 if (dtxSynced.techs[i] !== js) {
                   const r = await dtxApi('tvUpdateTech', { index: i, name: t.name, status: t.status, offDates: t.offDates });
-                  if (r && r.ok) { dtxSynced.techs[i] = js; n++; }
+                  if (r && r.ok) { dtxSynced.techs[i] = js; n++; } else failed = (r && r.error) || 'network';
                 }
               }
             } catch (e) {}
+            if (failed) saveFailed(failed); else saveDone();
             if (msgEl && n) msgEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
             return;
           }
 
-          if (!Object.keys(changed).length) return;
-          const res = await dtxApi('push', { sections: changed, baseRev: dtxRevs });
+          const sent = changedSections();   // exactly what goes out: edits made while it travels still count as unsent
+          delete sent.activeUsers;
+          if (!Object.keys(sent).length) { saveDone(); return; }
+          const sections = {};
+          Object.keys(sent).forEach(k => { sections[k] = vals[k]; });
+          _saving = true; _saveSeq++;
+          const res = await dtxApi('push', { sections: sections, baseRev: dtxRevs });
           if (res && res.ok) {
             Object.assign(dtxRevs, res.revs || {});
-            Object.keys(res.revs || {}).forEach(k => { try { _lastJson[k] = JSON.stringify(changed[k]); } catch (e) {} });
-            const conflicts = Object.keys(res.conflicts || {});
-            if (conflicts.length) {
-              if (msgEl) msgEl.textContent = 'Someone else saved ' + conflicts.join(', ') + ' first. Latest loaded; please redo your last change.';
-              if (typeof showToast === 'function') showToast('Someone else saved changes first. Latest data loaded; please redo your last change.', 'error');
-              await pullFromCloud(false);
-            } else if (msgEl) {
-              msgEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
+            Object.keys(res.revs || {}).forEach(k => { _lastJson[k] = sent[k]; });
+            if (Object.keys(res.conflicts || {}).length) {
+              await pullFromCloud(false, true);   // combines both sides; reports what could not be combined
+            } else {
+              saveDone();
+              if (msgEl) msgEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
             }
-          } else if (msgEl && !(res && res.error === 'auth')) {
-            msgEl.textContent = 'Cloud push failed.';
-          }
+          } else saveFailed((res && res.error) || 'network');
         } finally {
+          if (_saving) { _saving = false; _saveSeq++; }
           _pushBusy = false;
           if (_pushAgain) { _pushAgain = false; pushToCloud(); }
         }
       }
 
-      async function pullFromCloud(isBackgroundPoll) {
+      async function pullFromCloud(isBackgroundPoll, fromPush) {
         if (!gCloudUrl) { initialCloudPullDone = true; return; }
         const msgEl = document.getElementById('gCloudStatusMsg');
         try {
@@ -12980,7 +13073,10 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
             applyKill(Boolean(k && k.siteDisabled));
             return;
           }
+          while (_saving && !fromPush) await new Promise(r => setTimeout(r, 150));
+          const seq = _saveSeq;
           const data = await dtxApi('pull');
+          if (!fromPush && seq !== _saveSeq) return pullFromCloud(isBackgroundPoll);   // a save happened meanwhile: this copy may be older
           if (!data || !data.ok) {
             if (msgEl && (!data || data.error !== 'auth')) msgEl.textContent = 'Could not pull from cloud.';
             return;
@@ -12989,13 +13085,21 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           applyKill(false);
 
           const S = data.sections || {};
-          dtxRevs = data.revs || {};
           if (data.me) {
             const prev = window.dtxCurrentUser;
             const changedAccess = !prev || prev.role !== data.me.role || JSON.stringify(prev.blocked || []) !== JSON.stringify(data.me.blocked || []);
             window.dtxCurrentUser = Object.assign({}, prev || {}, data.me);
             if (prev && changedAccess && typeof applyRoleRestrictions === 'function') applyRoleRestrictions();
           }
+          const serverStore = S.prowlStore, me = window.dtxCurrentUser;
+          const merged = (_unsentBy && me && me.username === _unsentBy) ? mergeUnsent(S, data.revs || {}, me.role === 'viewer') : { kept: [], lost: [] };
+          if (!merged.kept.length) _unsentBy = '';
+          if (merged.lost.length) {
+            isBackgroundPoll = false;   // redraw everything, so the screen shows what was loaded
+            if (msgEl) msgEl.textContent = 'Someone else saved ' + merged.lost.join(', ') + ' first. Latest loaded; please redo your last change.';
+            if (typeof showToast === 'function') showToast('Someone else saved changes first. Latest data loaded; please redo your last change.', 'error');
+          }
+          dtxRevs = data.revs || {};
           window.__dtxPinRequired = Boolean(data.pinRequired);
           if (Array.isArray(data.notifyUsers)) window.__dtxNotifyUsers = data.notifyUsers;
           if (Array.isArray(S.builds)) gBuilds = S.builds;
@@ -13018,7 +13122,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
             localStorage.setItem(Q_KEY, JSON.stringify(qIssues));
             localStorage.setItem(TV_CFG_KEY, JSON.stringify(tvCfg));
           } catch (e) {}
-          snapshotSynced();
+          snapshotSynced(serverStore, merged.kept.filter(k => k !== 'prowlStore'));
           writeWindowNameState();
           if (!isBackgroundPoll) {
             renderGanttControl();
@@ -13028,7 +13132,8 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
             var _tvSec = document.getElementById('viewShopTv');
             if (!isBackgroundPoll || (_tvSec && !_tvSec.classList.contains('hidden'))) renderShopTv();
           }
-          if (msgEl) msgEl.textContent = 'Pulled latest cloud data.';
+          if (msgEl && !merged.lost.length) msgEl.textContent = 'Pulled latest cloud data.';
+          if (merged.kept.length) { if (fromPush) _pushAgain = true; else pushToCloud(); }   // send what is still waiting
         } catch (e) {
           if (msgEl) msgEl.textContent = 'Could not pull from cloud URL.';
         }
@@ -17445,8 +17550,8 @@ document.getElementById("ganttHeader").innerHTML =
         var fth = document.createElement('th');
         var isHidden = origIdx !== 0 &amp;&amp; prowlHiddenCols.indexOf(origIdx) !== -1;
         fth.style.display = isHidden ? 'none' : '';
-        if (origIdx === 0 || origIdx === 14) {
-          fth.innerHTML = origIdx === 14 ? '&lt;button class="btn btn-xs" style="font-size:10px;padding:1px 5px;" onclick="prowlColFilters={};renderAll();" title="Clear column filters"&gt;✕&lt;/button&gt;' : '';
+        if (origIdx === 0 || origIdx === 11) {   // 11 = Actions: no filter there, only the clear button
+          fth.innerHTML = origIdx === 11 ? '&lt;button class="btn btn-xs" style="font-size:10px;padding:1px 5px;" onclick="clearProwlColFilters()" title="Clear column filters"&gt;✕&lt;/button&gt;' : '';
         } else {
           var inp = document.createElement('input');
           inp.type = 'text';
@@ -17510,6 +17615,10 @@ document.getElementById("ganttHeader").innerHTML =
     });
   }
   setTimeout(applyProwlRibbonUI, 50);
+  // Used by onchange/onclick attributes, which only see window.
+  window.renderAll = renderAll;
+  window.todayISO = todayISO;
+  window.clearProwlColFilters = function() { prowlColFilters = {}; renderAll(); };
   function renderAll() {
     var _k = { t: 0, g: 0, p: 0 };
     try { var _a = document.getElementById('tableScroll'), _g0 = document.getElementById('ganttScroll'); _k = { t: _a ? _a.scrollTop : 0, g: _g0 ? _g0.scrollTop : 0, p: (window.parent &amp;&amp; window.parent !== window) ? window.parent.scrollY : window.scrollY }; } catch (e) {}
@@ -18415,7 +18524,12 @@ document.getElementById("ganttHeader").innerHTML =
 
     if (existingId) {
       var idx = builds.findIndex(function(x) { return x.id === existingId; });
-      if (idx &gt; -1) builds[idx] = payload;
+      if (idx &gt; -1) {
+        var before = builds[idx];
+        // Keep what this window does not edit: activity log, Salesforce marks, serial number, QC results.
+        builds[idx] = Object.assign({}, before, payload);
+        if (before.endDate &amp;&amp; oEsd !== before.esd) builds[idx].endDate = oEsd;
+      }
     } else {
       builds.push(payload);
     }
@@ -20144,7 +20258,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #083 • 2026-12-16</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #084 • 2026-12-16</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20157,9 +20271,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 83;
+    window.DTX_BUILD_NUM = 84;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #083 • 2026-12-16';
+    window.DTX_BUILD_TAG = 'Build #084 • 2026-12-16';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20275,7 +20389,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #076</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #084</span>
         </button>
       </div>
     </div>
