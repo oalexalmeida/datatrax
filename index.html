@@ -388,7 +388,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #080</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #081</span>
               </span>
             </div>
 
@@ -15015,6 +15015,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       &lt;button type="button" class="prowl-rtab" data-rtab="view" onclick="setProwlRibbonTab('view')"&gt;📅 View &amp;amp; Gantt&lt;/button&gt;
       &lt;button type="button" class="prowl-rtab" data-rtab="team" onclick="setProwlRibbonTab('team')"&gt;👷 Team &amp;amp; Setup&lt;/button&gt;
       &lt;button type="button" class="prowl-rtab" data-rtab="data" onclick="setProwlRibbonTab('data')"&gt;📁 Data &amp;amp; Print&lt;/button&gt;
+      &lt;button type="button" class="prowl-rtab" data-rtab="sf" onclick="setProwlRibbonTab('sf')"&gt;☁️ Salesforce&lt;/button&gt;
     &lt;/div&gt;
     &lt;div style="display:flex;align-items:center;gap:6px;"&gt;
       &lt;button class="btn btn-dark btn-xs" id="btnTopAdvisor" onclick="toggleAdvisorDrawer()" title="Smart Advisor &amp; ETA Alerts"&gt;🧠 Advisor &lt;span id="topAdvisorCountBadge" class="advisor-badge zero"&gt;0&lt;/span&gt;&lt;/button&gt;
@@ -15099,6 +15100,16 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       &lt;button class="btn btn-dark btn-xs" onclick="exportCSV()"&gt;⬇ Export CSV&lt;/button&gt;
       &lt;button class="btn btn-dark btn-xs" onclick="document.getElementById('csvFileInput').click()"&gt;⬆ Import Salesforce / CSV&lt;/button&gt;
       &lt;input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="importCSV(event)" /&gt;
+    &lt;/div&gt;
+
+    &lt;div class="prowl-rpanel" id="rpanel-sf"&gt;
+      &lt;button class="btn btn-primary btn-xs" onclick="openSfSyncList()" title="Changed in Prowl but not yet copied to Salesforce"&gt;☁️ Not copied list&lt;/button&gt;
+      &lt;button class="btn btn-dark btn-xs" onclick="sfExportJson()" title="Saves a JSON file Claude can read"&gt;⬇ Export for Claude (JSON)&lt;/button&gt;
+      &lt;button class="btn btn-dark btn-xs" onclick="sfPrintSheet()" title="Printable sheet; choose Save as PDF"&gt;🖨️ Print / PDF sheet&lt;/button&gt;
+      &lt;button class="btn btn-dark btn-xs" onclick="document.getElementById('sfNewInput').click()" title="Adds builds that are in Salesforce but not in Prowl. Existing builds are never changed."&gt;⬆ New builds from Salesforce (CSV)&lt;/button&gt;
+      &lt;input type="file" id="sfNewInput" accept=".csv" style="display:none" onchange="sfImportNew(event)" /&gt;
+      &lt;button class="btn btn-dark btn-xs" onclick="sfMarkAllCopied()" title="Use once, when Salesforce already matches Prowl"&gt;✔ Mark all copied&lt;/button&gt;
+      &lt;button class="btn btn-dark btn-xs" onclick="sfSetInitials()"&gt;✎ Initials&lt;/button&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 
@@ -16493,6 +16504,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       blocks: Array.isArray(b.blocks) ? b.blocks : undefined,
       postBlocks: (b.postBlocks &amp;&amp; typeof b.postBlocks === "object") ? b.postBlocks : undefined,
       notes: String(b.notes || ""),
+      sfSync: (b.sfSync &amp;&amp; typeof b.sfSync === "object") ? b.sfSync : undefined,
       missingPartsEta: String(b.missingPartsEta || ""),
       serialNumber: String(b.serialNumber || ""),
       qc1Pass: Boolean(b.qc1Pass),
@@ -19678,6 +19690,303 @@ document.getElementById("ganttHeader").innerHTML =
     reader.readAsText(file);
   };
 
+  /* ================= Salesforce hand-off (Build #065) =================
+     One-way Prowl -&gt; Salesforce. Prowl never writes to Salesforce itself.
+     It records what was last copied, flags what is not copied yet, and
+     exports files (JSON for Claude, printable sheet / PDF) to copy from.
+     Only exception: builds that exist in Salesforce but not in Prowl can be
+     added (existing builds are never changed by that import). */
+  var SF_INIT_KEY = "prowl_sf_initials_v1";
+  var SF_BASE_KEY = "prowl_sf_baseline_v1";
+  var sfBannerHidden = false;
+
+  function sfInitials() {
+    var v = "";
+    try { v = localStorage.getItem(SF_INIT_KEY) || ""; } catch (e) {}
+    return (v || "AA").toUpperCase();
+  }
+  function sfDMY(iso) { return iso &amp;&amp; /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10).split("-").reverse().join("-") : ""; }
+  function sfStatusWord(pct, done) { return (done || pct &gt;= 100) ? "Complete" : (pct &gt; 0 ? "In Progress" : "Not Started"); }
+  function sfUniq(a) { return a.filter(function(x, i) { return x &amp;&amp; a.indexOf(x) === i; }); }
+
+  /* The 5 Salesforce stages, built from a Prowl build. Stage 3 = every
+     sub-assembly + main assembly. QC1 and QC2 go to stage 4, Packing to 5. */
+  function sfStagesOf(b) {
+    var blocks = ensureBuildBlocks(b) || [];
+    var bk = {}; blocks.forEach(function(x) { bk[x.key] = x; });
+    var subs = Array.isArray(b.subAssemblies) ? b.subAssemblies : [];
+    var isQC = function(s) { return /^qc\s*[12]$/i.test(s.name || ""); };
+    var isPack = function(s) { return /^pack/i.test(s.name || ""); };
+    var live = function(list) { return list.filter(function(s) { return !s.na; }); };
+    var calc = function(list) {
+      var app = live(list), tot = 0, got = 0, n = 0;
+      app.forEach(function(s) {
+        var h = Number(s.hrs) || 1; tot += h;
+        if (s.completedDate) { got += h; n++; }
+        else if (s.progressPct) got += h * (Number(s.progressPct) / 100);
+      });
+      return { pct: tot ? Math.round(got / tot * 100) : null, done: n, total: app.length };
+    };
+    var s3subs = subs.filter(function(s) { return !isQC(s) &amp;&amp; !isPack(s); });
+    var s4subs = subs.filter(isQC), s5subs = subs.filter(isPack);
+    var s3 = calc(s3subs), s4 = calc(s4subs), s5 = calc(s5subs);
+    var blk = function(keys) {
+      var list = keys.map(function(k) { return bk[k]; }).filter(Boolean);
+      var days = 0, w = 0, allDone = list.length &gt; 0, start = "", techs = [];
+      list.forEach(function(x) {
+        var d = Number(x.days) || 1; days += d; w += d * (x.done ? 100 : (Number(x.pct) || 0));
+        if (!x.done) allDone = false;
+        if (x.start &amp;&amp; (!start || x.start &lt; start)) start = x.start;
+        if (x.tech) techs.push(x.tech);
+      });
+      return { pct: days ? Math.round(w / days) : 0, done: allDone, start: start, techs: techs };
+    };
+    var mk = function(n, sfName, keys, sub, subLabel, extraTechs) {
+      var bl = blk(keys);
+      var pct = sub.pct !== null &amp;&amp; sub.total ? sub.pct : bl.pct;
+      var done = (sub.total ? sub.done === sub.total : bl.done) || pct &gt;= 100;
+      var comp = "";
+      if (done &amp;&amp; subs.length) {
+        subs.forEach(function(s) { if (s.completedDate &amp;&amp; String(s.completedDate) &gt; comp) comp = String(s.completedDate); });
+      }
+      var parts = [];
+      if (sub.total) parts.push(subLabel + " " + sub.done + "/" + sub.total + " done");
+      parts.push(pct + "%");
+      var techs = sfUniq(bl.techs.concat(extraTechs || []));
+      if (techs.length) parts.push("Tech: " + techs.join(", "));
+      return { n: n, sfName: sfName, status: sfStatusWord(pct, done), pct: pct, tech: techs.join(", "), start: bl.start, done: done, info: parts.join(" | ") };
+    };
+    var st = [
+      mk(1, "Stage 1 - Build List", ["bom"], { pct: null, total: 0, done: 0 }, "", []),
+      mk(2, "Stage 2 - Parts Picks/Orders", ["pick"], { pct: null, total: 0, done: 0 }, "", []),
+      mk(3, "Stage 3 - Assembly", ["sub", "main"], s3, "Sub-assemblies + main assy", b.subTechs &amp;&amp; b.mainTechs ? [].concat(b.subTechs, b.mainTechs) : []),
+      mk(4, "Stage 4 - QA/QC", ["qc2"], s4, "QC", []),
+      mk(5, "Stage 5 - Packaging", ["pack"], s5, "Packing", [])
+    ];
+    /* Where the build is now, from its Prowl status. Stages before it are
+       complete (a build cannot be in assembly before its BOM and picks are done). */
+    var bs = String(b.buildStatus || "").trim();
+    var at = 0;
+    if (/^complete/i.test(bs)) at = 5;
+    else if (/packag|ready to ship/i.test(bs)) at = 4;
+    else if (/qc/i.test(bs)) at = 3;
+    else if (/sub assy|ready for ma|main assy|\bma\b|resources/i.test(bs)) at = 2;
+    else if (/parts/i.test(bs)) at = 1;
+    st.forEach(function(x, i) {
+      if (i &lt; at || at === 5) { x.status = "Complete"; x.pct = 100; x.done = true; x.info = "Complete" + (x.tech ? " | Tech: " + x.tech : ""); }
+    });
+    var cur = st.filter(function(x) { return !x.done; })[0] || st[4];
+    if (bs) cur.info = "Prowl status: " + bs + " | " + cur.info;
+    if (cur.n === 2 &amp;&amp; b.hasMissingParts) {
+      var mi = (b.missingItems || []).filter(function(m) { return !m.received; });
+      if (mi.length) cur.info += " | Missing: " + mi.map(function(m) { return m.item + (m.eta ? " (ETA " + m.eta + ")" : ""); }).join("; ");
+    }
+    st.forEach(function(x) {
+      x.sig = [x.status, x.pct, x.tech, x.start, x.info].join("~");
+      x.note = sfDMY(todayISO()) + ', "' + sfInitials() + '", ' + x.info;
+    });
+    return st;
+  }
+
+  function sfActive() { return builds.filter(function(b) { return !b.archived; }); }
+  function sfPending(b) {
+    var last = (b.sfSync &amp;&amp; b.sfSync.sig) || {};
+    return sfStagesOf(b).filter(function(s) { return last[s.n] !== s.sig; });
+  }
+  function sfAllPending() {
+    var out = [];
+    sfActive().forEach(function(b) { var p = sfPending(b); if (p.length) out.push({ b: b, stages: p }); });
+    return out;
+  }
+  function sfMarkCopied(b, stageNums) {
+    var sig = Object.assign({}, (b.sfSync &amp;&amp; b.sfSync.sig) || {});
+    sfStagesOf(b).forEach(function(s) { if (!stageNums || stageNums.indexOf(s.n) &gt; -1) sig[s.n] = s.sig; });
+    b.sfSync = { sig: sig, at: new Date().toISOString() };
+  }
+
+  /* ---------- reminder badge + banner ---------- */
+  function sfRefreshBadge() {
+    try {
+      var n = sfAllPending().length;
+      var tab = document.querySelector('[data-rtab="sf"]');
+      if (tab) tab.textContent = "☁️ Salesforce" + (n ? " (" + n + ")" : "");
+      var bar = document.getElementById("sfBanner");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "sfBanner";
+        bar.style.cssText = "display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);gap:8px;align-items:center;";
+        document.body.appendChild(bar);
+      }
+      if (n &amp;&amp; !sfBannerHidden) {
+        var first = !localStorage.getItem(SF_BASE_KEY);
+        bar.innerHTML = "";
+        var t = document.createElement("span");
+        t.textContent = first
+          ? "☁️ Salesforce tracking is new: " + n + " build(s) not marked as copied yet."
+          : "☁️ " + n + " build(s) have changes not copied to Salesforce.";
+        var o = document.createElement("button"); o.className = "btn btn-xs btn-primary"; o.textContent = "Open list"; o.onclick = function() { window.openSfSyncList(); };
+        var x = document.createElement("button"); x.className = "btn btn-xs"; x.textContent = "Later"; x.onclick = function() { sfBannerHidden = true; bar.style.display = "none"; };
+        bar.appendChild(t); bar.appendChild(o); bar.appendChild(x);
+        bar.style.display = "flex";
+      } else { bar.style.display = "none"; }
+    } catch (e) {}
+  }
+  setInterval(sfRefreshBadge, 4000);
+  setTimeout(sfRefreshBadge, 1500);
+
+  /* ---------- sync list (modal) ---------- */
+  window.openSfSyncList = function() {
+    var old = document.getElementById("sfListModal"); if (old) old.remove();
+    var pend = sfAllPending();
+    var wrap = document.createElement("div");
+    wrap.id = "sfListModal";
+    wrap.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;color:#0f172a;border-radius:14px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:16px;font-size:12px;";
+    var h = document.createElement("div");
+    h.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;";
+    h.innerHTML = "&lt;strong style='font-size:15px'&gt;☁️ Not copied to Salesforce (" + pend.length + " build" + (pend.length === 1 ? "" : "s") + ")&lt;/strong&gt;";
+    var cl = document.createElement("button"); cl.className = "btn btn-xs"; cl.textContent = "Close"; cl.onclick = function() { wrap.remove(); };
+    h.appendChild(cl); box.appendChild(h);
+    var hint = document.createElement("div");
+    hint.style.cssText = "color:#475569;margin-bottom:10px;";
+    hint.textContent = "Open the build in Salesforce, paste each stage note into that stage's Notes field, update status/tech, then press Copied.";
+    box.appendChild(hint);
+    if (!pend.length) { var ok = document.createElement("div"); ok.textContent = "✅ Everything is copied."; box.appendChild(ok); }
+    pend.forEach(function(p) {
+      var card = document.createElement("div");
+      card.style.cssText = "border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:8px;";
+      var top = document.createElement("div");
+      top.style.cssText = "display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800;";
+      top.textContent = p.b.buildCode + " — " + (p.b.customer || "");
+      var done = document.createElement("button"); done.className = "btn btn-xs btn-primary"; done.textContent = "✔ Copied (all stages)";
+      done.onclick = function() { sfMarkCopied(p.b); persistState(true); card.remove(); sfRefreshBadge(); };
+      top.appendChild(done); card.appendChild(top);
+      p.stages.forEach(function(s) {
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:6px;align-items:flex-start;margin-top:6px;border-top:1px dashed #e2e8f0;padding-top:6px;";
+        var tx = document.createElement("div"); tx.style.cssText = "flex:1;";
+        tx.innerHTML = "&lt;b&gt;&lt;/b&gt; → &lt;span&gt;&lt;/span&gt;&lt;div style='font-family:ui-monospace,monospace;background:#f1f5f9;border-radius:6px;padding:4px 6px;margin-top:3px;word-break:break-word;'&gt;&lt;/div&gt;";
+        tx.querySelector("b").textContent = s.sfName;
+        tx.querySelector("span").textContent = s.status + (s.tech ? " • " + s.tech : "");
+        tx.querySelector("div").textContent = s.note;
+        var cp = document.createElement("button"); cp.className = "btn btn-xs"; cp.textContent = "Copy note";
+        cp.onclick = function() { try { navigator.clipboard.writeText(s.note); cp.textContent = "Copied!"; } catch (e) { cp.textContent = "Select &amp; copy"; } };
+        var one = document.createElement("button"); one.className = "btn btn-xs"; one.textContent = "✔ Stage done";
+        one.onclick = function() { sfMarkCopied(p.b, [s.n]); persistState(true); row.remove(); sfRefreshBadge(); };
+        row.appendChild(tx); row.appendChild(cp); row.appendChild(one); card.appendChild(row);
+      });
+      box.appendChild(card);
+    });
+    wrap.appendChild(box); document.body.appendChild(wrap);
+  };
+
+  window.sfMarkAllCopied = function() {
+    openConfirmModal("Mark everything as copied", "Tell Prowl that Salesforce already matches Prowl for all " + sfActive().length + " active build(s)? Use this once to set a starting point.", "Mark all copied", "btn-primary", function() {
+      sfActive().forEach(function(b) { sfMarkCopied(b); });
+      try { localStorage.setItem(SF_BASE_KEY, "1"); } catch (e) {}
+      persistState(true); sfRefreshBadge();
+    });
+  };
+
+  window.sfSetInitials = function() {
+    var v = prompt("Initials used in Salesforce notes:", sfInitials());
+    if (v === null) return;
+    v = String(v).trim().toUpperCase().slice(0, 4);
+    if (v) { try { localStorage.setItem(SF_INIT_KEY, v); } catch (e) {} }
+  };
+
+  /* ---------- file exports (Claude reads the JSON; PDF for people) ---------- */
+  function sfDownload(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  window.sfExportJson = function() {
+    var out = {
+      format: "prowl-sf-export-v1",
+      exportedAt: new Date().toISOString(),
+      initials: sfInitials(),
+      note: "One-way Prowl to Salesforce. Stage 3 = all sub-assemblies + main assembly. Stage note format: DD-MM-YYYY, \"initials\", info. Statuses 'Not Started' not yet verified against Salesforce picklists.",
+      builds: sfActive().map(function(b) {
+        var pend = sfPending(b).map(function(s) { return s.n; });
+        return {
+          buildId: b.buildCode, customer: b.customer, type: b.type, qty: b.qty,
+          orderDate: b.orderDate, orderDue: b.orderDue, esd: b.esd,
+          installRequired: !!b.includesInstall, prowlStatus: b.buildStatus, prowlPct: b.pct,
+          notCopiedStages: pend,
+          stages: sfStagesOf(b).map(function(s) {
+            return { stage: s.sfName, status: s.status, pct: s.pct, tech: s.tech, targetStart: s.start, note: s.note, copied: pend.indexOf(s.n) &lt; 0 };
+          })
+        };
+      })
+    };
+    sfDownload("prowl-sf-export-" + todayISO() + ".json", JSON.stringify(out, null, 2), "application/json");
+  };
+  window.sfPrintSheet = function() {
+    var pend = sfAllPending(), esc = escapeHtml;
+    var html = "&lt;html&gt;&lt;head&gt;&lt;title&gt;Prowl to Salesforce " + todayISO() + "&lt;/title&gt;&lt;style&gt;body{font:12px Arial;margin:18px}h1{font-size:16px}table{border-collapse:collapse;width:100%;margin-bottom:12px}td,th{border:1px solid #888;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}.b{font-weight:800;background:#ddd}.box{display:inline-block;width:12px;height:12px;border:1px solid #000;margin-right:4px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;";
+    html += "&lt;h1&gt;Prowl → Salesforce: not copied yet (" + esc(todayISO()) + ", " + pend.length + " builds)&lt;/h1&gt;";
+    pend.forEach(function(p) {
+      html += "&lt;table&gt;&lt;tr&gt;&lt;td class='b' colspan='4'&gt;" + esc(p.b.buildCode) + " — " + esc(p.b.customer || "") + " (" + esc(p.b.type) + " x" + esc(p.b.qty) + ")&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th&gt;Done&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Status / Tech&lt;/th&gt;&lt;th&gt;Note to paste&lt;/th&gt;&lt;/tr&gt;";
+      p.stages.forEach(function(s) {
+        html += "&lt;tr&gt;&lt;td&gt;&lt;span class='box'&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;" + esc(s.sfName) + "&lt;/td&gt;&lt;td&gt;" + esc(s.status) + (s.tech ? "&lt;br&gt;" + esc(s.tech) : "") + "&lt;/td&gt;&lt;td&gt;" + esc(s.note) + "&lt;/td&gt;&lt;/tr&gt;";
+      });
+      html += "&lt;/table&gt;";
+    });
+    if (!pend.length) html += "&lt;p&gt;Everything is copied.&lt;/p&gt;";
+    html += "&lt;/body&gt;&lt;/html&gt;";
+    var w = window.open("", "_blank");
+    if (!w) { alert("Allow pop-ups to print the sheet."); return; }
+    w.document.write(html); w.document.close(); w.focus();
+    setTimeout(function() { w.print(); }, 300);
+  };
+
+  /* ---------- Salesforce -&gt; Prowl: NEW builds only ---------- */
+  window.sfImportNew = function(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var parsed = parseCSV(ev.target.result || "");
+      if (parsed.length &lt; 2) { alert("That file has no rows."); e.target.value = ""; return; }
+      var nh = function(s) { return String(s || "").replace(/^﻿/, "").trim().toLowerCase().replace(/[_\/]+/g, " ").replace(/\s+/g, " "); };
+      var hd = parsed[0].map(nh);
+      var dmy = function(s) {
+        s = String(s || "").trim(); if (!s) return "";
+        var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+        return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : "";
+      };
+      var have = {}; builds.forEach(function(b) { have[String(b.buildCode).toUpperCase()] = 1; });
+      var fresh = [], skipped = 0;
+      for (var r = 1; r &lt; parsed.length; r++) {
+        var c = parsed[r]; if (!c || !c.join("").trim()) continue;
+        var g = function() { for (var a = 0; a &lt; arguments.length; a++) { var i = hd.indexOf(nh(arguments[a])); if (i &gt; -1 &amp;&amp; (c[i] || "").trim()) return c[i].trim(); } return ""; };
+        var code = g("build id", "build", "name").toUpperCase();
+        if (!code) continue;
+        if (have[code]) { skipped++; continue; }
+        if (/^(true|yes|1)$/i.test(g("order complete")) || /^(true|yes|1)$/i.test(g("order shipped"))) { skipped++; continue; }
+        var type = mapImportedProductType(g("equipment type", "product type", "type") || "RRFB");
+        var qty = Math.max(1, Number(g("qty", "quantity")) || 1);
+        var od = dmy(g("order date")) || todayISO();
+        fresh.push(normalizeBuild({
+          id: "sf_" + Date.now() + "_" + r, buildCode: code, customer: g("account", "account name", "customer"),
+          type: type, qty: qty, orderDate: od, orderDue: dmy(g("order due")) || addDaysISO(od, 7),
+          esd: dmy(g("esd")) || "", includesInstall: /^(true|yes|1)$/i.test(g("install required")),
+          notes: g("order notes", "notes"), buildStatus: "Queued"
+        }, r));
+      }
+      e.target.value = "";
+      if (!fresh.length) { alert("No new builds found. " + skipped + " row(s) already in Prowl or already complete were left alone."); return; }
+      openConfirmModal("New builds from Salesforce", "Add " + fresh.length + " new build(s) (" + fresh.map(function(b) { return b.buildCode; }).join(", ") + ")? " + skipped + " existing/complete row(s) will not be touched.", "Add builds", "btn-primary", function() {
+        fresh.forEach(function(nb) { sfMarkCopied(nb); builds.push(nb); });
+        persistState(); populateFilters(); renderAll(); sfRefreshBadge();
+      });
+    };
+    reader.readAsText(file);
+  };
+
   window.resetDemoData = function() {
     builds = createSampleBuilds().map(normalizeBuild);
     techs = DEFAULT_TECHS.slice();
@@ -19833,7 +20142,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #080 • 2026-12-14</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #081 • 2026-12-16</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -19846,9 +20155,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 80;
-    window.DTX_BUILD_DATE = '2026-12-14';
-    window.DTX_BUILD_TAG = 'Build #080 • 2026-12-14';
+    window.DTX_BUILD_NUM = 81;
+    window.DTX_BUILD_DATE = '2026-12-16';
+    window.DTX_BUILD_TAG = 'Build #081 • 2026-12-16';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
