@@ -388,7 +388,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #081</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #082</span>
               </span>
             </div>
 
@@ -19814,8 +19814,9 @@ document.getElementById("ganttHeader").innerHTML =
       if (!bar) {
         bar = document.createElement("div");
         bar.id = "sfBanner";
-        bar.style.cssText = "display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);gap:8px;align-items:center;";
-        document.body.appendChild(bar);
+        bar.style.cssText = "display:none;margin:4px 8px;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;gap:8px;align-items:center;flex-wrap:wrap;";
+        var rb = document.getElementById("prowlRibbonBody");
+        if (rb && rb.parentNode) rb.parentNode.insertBefore(bar, rb.nextSibling); else document.body.insertBefore(bar, document.body.firstChild);
       }
       if (n &amp;&amp; !sfBannerHidden) {
         var first = !localStorage.getItem(SF_BASE_KEY);
@@ -20142,7 +20143,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #081 • 2026-12-16</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #082 • 2026-12-16</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20155,9 +20156,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 81;
+    window.DTX_BUILD_NUM = 82;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #081 • 2026-12-16';
+    window.DTX_BUILD_TAG = 'Build #082 • 2026-12-16';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
