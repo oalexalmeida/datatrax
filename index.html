@@ -388,7 +388,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #084</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #085</span>
               </span>
             </div>
 
@@ -12561,7 +12561,9 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         { src: 'SOMAFM', name: '🛸 SomaFM: DEF CON Radio', url: 'https://ice2.somafm.com/defcon-128-mp3', meta: 'High-focus electronic' }
       ];
       const CA_DEFAULTS = [
-        { src: 'CA', name: '🍁 CKUA Radio Network — Alberta', url: 'https://ais-sa1.streamon.fm/7004_128k.aac', meta: 'Alberta Public Radio' },
+        { src: 'CA', name: '🍁 CKUA Radio Network — Alberta', url: 'https://ais-sa1.streamon.fm/7000_48k.aac', meta: 'Alberta Public Radio' },
+        { src: 'CA', name: '🍁 CBC Radio One — Calgary', url: 'https://cbcradiolive.akamaized.net/hls/live/2041039/ES_R1MCG/master.m3u8', meta: 'News & talk • HLS' },
+        { src: 'CA', name: '🍁 630 CHED — Edmonton', url: 'https://corus.leanstream.co/CHEDAM-MP3', meta: 'News & talk • MP3' },
         { src: 'CA', name: '🎸 Radio Paradise — Rock Mix (HD)', url: 'https://stream.radioparadise.com/rock-192', meta: 'Ad-free Rock • Direct HTTPS MP3' },
         { src: 'CA', name: '🎶 Radio Paradise — Main Mix (HD)', url: 'https://stream.radioparadise.com/mp3-192', meta: 'Ad-free Eclectic • Direct HTTPS MP3' },
         { src: 'CA', name: '☕ Radio Paradise — Mellow Mix (HD)', url: 'https://stream.radioparadise.com/mellow-192', meta: 'Ad-free Chill • Direct HTTPS MP3' }
@@ -12569,7 +12571,9 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
 
       const MH_DEFAULTS = [
         { src: 'MH', name: '📍 CHAT 94.5 Medicine Hat (Country)', url: 'https://stream.jpbgdigital.com/CHAT.m3u8', meta: 'Medicine Hat • HLS 48k AAC' },
-        { src: 'MH', name: '📍 MY 96.1 Medicine Hat (Hits / AC)', url: 'https://stream.jpbgdigital.com/CFMY/HEAAC/48k/playlist.m3u8', meta: 'Medicine Hat • HLS 48k AAC' }
+        { src: 'MH', name: '📍 MY 96.1 Medicine Hat (Hits / AC)', url: 'https://stream.jpbgdigital.com/CFMY/HEAAC/48k/playlist.m3u8', meta: 'Medicine Hat • HLS 48k AAC' },
+        { src: 'MH', name: '📍 CJCY 102.1 Medicine Hat', url: 'https://rogers-hls.leanstream.co/rogers/med1021.stream/playlist.m3u8', meta: 'Medicine Hat • HLS AAC' },
+        { src: 'MH', name: '📍 CKMH 105.3 Rock Medicine Hat', url: 'https://rogers-hls.leanstream.co/rogers/med1053.stream/playlist.m3u8', meta: 'Medicine Hat • HLS AAC' }
       ];
       const MINE_KEY = 'dtx_tv_radio_mine';
       function loadMine() { try { const a = JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.url) : []; } catch (e) { return []; } }
@@ -12658,15 +12662,22 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           try { url = await resolvePlaylist(url); } catch (e) { throw radioErr('playlist', 'This is a playlist file the browser cannot read. Use the real stream address.'); }
         }
         const isHls = /\.m3u8(\?|$)/i.test(url);
-        if (isHls && !audioEl.canPlayType('application/vnd.apple.mpegurl')) {
+        // Prefer hls.js: Chrome's built-in HLS player says it can play these streams but fails on
+        // some stations' AAC segments (CHAT 94.5, MY 96.1). Use the built-in player only when
+        // hls.js cannot load or run (iPhone/iPad Safari).
+        let useHlsJs = false;
+        if (isHls) {
           if (!window.Hls) {
-            await new Promise((resolve, reject) => {
+            await new Promise((resolve) => {
               const sc = document.createElement('script');
-              sc.src = HLS_SRC; sc.onload = resolve; sc.onerror = () => reject(radioErr('hlslib', 'Could not load the HLS player'));
+              sc.src = HLS_SRC; sc.onload = resolve; sc.onerror = resolve;
               document.head.appendChild(sc);
             });
           }
-          if (!(window.Hls && window.Hls.isSupported())) throw radioErr('hls', 'This browser cannot play HLS streams');
+          useHlsJs = !!(window.Hls && window.Hls.isSupported());
+          if (!useHlsJs && !audioEl.canPlayType('application/vnd.apple.mpegurl')) throw radioErr('hlslib', 'Could not load the HLS player');
+        }
+        if (useHlsJs) {
           _hlsInstance = new window.Hls({ lowLatencyMode: false, enableWorker: true });
           _hlsInstance.attachMedia(audioEl);
           _hlsInstance.loadSource(url);
@@ -12680,13 +12691,31 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         } else {
           audioEl.src = url;
         }
-        await audioEl.play();
+        // play() can wait forever if the stream's audio never arrives; give up after 15 seconds.
+        let giveUp;
+        try {
+          await Promise.race([
+            audioEl.play(),
+            new Promise((_, reject) => { giveUp = setTimeout(() => reject(radioErr('timeout', 'The station did not answer')), 15000); })
+          ]);
+        } catch (err) {
+          if (_hlsInstance) { try { _hlsInstance.destroy(); } catch (e) {} _hlsInstance = null; }
+          audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
+          throw err;
+        } finally {
+          clearTimeout(giveUp);
+        }
       }
 
       let _radioWanted = false, _radioRetries = 0, _radioLastUrl = '';
+      // Each play request gets a number; only the newest one may report LIVE or Failed.
+      // Without this, picking a station (which starts playback) and pressing Play while it
+      // was still connecting cut off the first attempt, and its failure showed as "Failed".
+      let _radioReq = 0, _radioConnecting = false;
       async function playSelectedRadio() {
         const val = radioSel.value;
         if (!val) return;
+        const myReq = ++_radioReq;
         const streamUrl = (val === 'custom') ? radioCustom.value.trim() : val;
         if (!streamUrl) { radioStatus.textContent = 'Enter stream URL'; return; }
         if (!/^https?:\/\//i.test(streamUrl)) { radioStatus.textContent = 'URL must start with https://'; return; }
@@ -12701,9 +12730,13 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           candidates.push(streamUrl.replace('ice1.somafm.com', 'ice4.somafm.com'));
         }
         let played = false, lastErr = null;
+        _radioConnecting = true;
         for (const cand of candidates) {
           try { await tryPlayUrl(cand); played = true; break; } catch (err) { lastErr = err; }
+          if (myReq !== _radioReq) break;
         }
+        if (myReq !== _radioReq) return played;   // a newer request took over
+        _radioConnecting = false;
         if (played) {
           _radioWanted = true; _radioRetries = 0;
           radioPlay.textContent = '⏸ Pause';
@@ -12795,6 +12828,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       });
       radioVol.addEventListener('input', () => { audioEl.volume = Number(radioVol.value); });
       radioPlay.addEventListener('click', () => {
+        if (_radioConnecting) return;            // already starting a station
         if (!audioEl.paused) {
           audioEl.pause();
           radioPlay.textContent = '▶ Play';
