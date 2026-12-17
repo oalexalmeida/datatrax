@@ -388,7 +388,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #085</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #086</span>
               </span>
             </div>
 
@@ -12413,47 +12413,39 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         document.getElementById('tvToolboxModal').classList.remove('hidden');
       };
 
-      const DAILY_SAFETY_TALKS = [
-        { cat: 'Shop & Electrical', title: '12V/24V DC Battery & Solar Short-Circuit Prevention', body: 'Always disconnect the negative terminal or inline fuse before wiring solar regulators or flasher controllers. Remove rings, watches, and conductive jewelry when working near AGM or Lithium batteries.' },
-        { cat: 'Health & Wellness', title: 'Hydration & Electrolytes — Drink Before You Feel Thirsty', body: 'Even mild dehydration drops focus and reaction speed by up to 20%. Keep a water bottle at your bench or in the service truck, and replenish electrolytes during warm shop days or outdoor installs.' },
-        { cat: 'Mental Wellness', title: 'Managing Anxiety & Stress on the Floor', body: 'Feeling overwhelmed or anxious increases rushed mistakes. Take a 2-minute breathing reset, break the build into one step at a time, and speak up to your lead or supervisor—you never have to carry it alone.' },
-        { cat: 'Fitness for Duty', title: 'Alcohol Consumption & Next-Day Impairment', body: 'Alcohol stays in your system long after you stop drinking, causing fatigue, poor judgment, and slower reflexes the next morning. Never operate CNC machines, power tools, or company vehicles if you feel hungover or impaired.' },
-        { cat: 'CNC & Fabrication', title: 'CNC Haas & Fiber Laser Eye, Hearing & Chip Safety', body: 'Wear ANSI Z87.1 side-shield safety glasses and hearing protection whenever machines are cycling. Wait for spindles to come to a complete stop before clearing aluminum chips—use a brush, never bare hands.' },
-        { cat: 'Road & Field', title: 'Roadside RRFB & Radar Sign Setup — High-Vis & Buffers', body: 'Wear Class 2/3 high-visibility vests before stepping onto any roadside shoulder. Set cones and amber beacons upstream of your work zone, and always keep an eye on approaching traffic.' },
-        { cat: 'Ergonomics', title: 'Team Lifting Enclosures, Batteries & Telespar Posts', body: 'Never twist your back while lifting 35Ah/100Ah batteries or NEMA enclosures. Bend at the knees, keep loads close to your core, and call a coworker for a two-person lift on heavy assemblies.' },
-        { cat: 'Shop & Electrical', title: 'Crimping, Soldering & Wire Strain Relief', body: 'Verify wire gauge matches your ferrule or terminal before crimping, and perform a gentle tug test on every termination. Use heat-shrink tubing and strain-relief grommets so vibration never wears through insulation.' },
-        { cat: 'Health & Wellness', title: 'Fatigue & Sleep — Watch for Micro-Distractions', body: 'Working on less than 6 hours of sleep impairs coordination similarly to alcohol. If you are exhausted, avoid solo ladder or high-risk cutting tasks and rotate to bench prep or ask for a buddy check.' },
-        { cat: 'CNC & Fabrication', title: 'Deburring Sharp Aluminum & Sheet Metal Edges', body: 'Freshly laser-cut 5052 aluminum backplates and chassis edges can slice skin instantly. Wear cut-resistant gloves when handling raw sheet metal and deburr all edges before sending parts to assembly.' },
-        { cat: 'Mental Wellness', title: 'Checking In With Your Teammates', body: 'A quick "How are you holding up today?" builds a safer, calmer shop. Look out for teammates who seem unusually quiet, rushed, or stressed—mutual support prevents accidents.' },
-        { cat: 'Shop Safety', title: 'Housekeeping, Cords & Clear Aisles', body: 'Coiled air hoses, stray zip-tie clippings, and unreturned carts cause the majority of shop slips and trips. Take 3 minutes before lunch and end-of-shift to sweep your bay and clear walkways.' },
-        { cat: 'Road & Field', title: 'Cold Weather, Windchill & Frostbite Prevention', body: 'During Alberta winter installs, dress in moisture-wicking layers, protect ears and fingers, and watch for numbness or pale skin. Take scheduled warm-up breaks inside the truck cab.' },
-        { cat: 'Shop & Electrical', title: 'ESD & Static Protection for Radar & Controller PCBs', body: 'Touch a grounded metal surface before handling exposed flasher PCBs or K-band radar modules. Store spare boards in anti-static bags—static shocks cause silent field failures weeks later.' },
-        { cat: 'Health & Wellness', title: 'Steady Nutrition & Avoiding Afternoon Crashes', body: 'Heavy sugary drinks and skipped meals cause mid-afternoon energy crashes when most shop mistakes happen. Pair water with protein and steady snacks to keep focus sharp until 5:00 PM.' },
-        { cat: 'Shop Safety', title: 'Hand Tool Inspection — Cutters, Strippers & Torque Drivers', body: 'Inspect insulated handles for cracks and jaws for dullness before starting a build. Dull wire strippers nick copper strands; damaged tools must be tagged out and replaced immediately.' },
-        { cat: 'Road & Field', title: 'Ladder & Bucket-Truck Stability on Uneven Ground', body: 'Verify all four ladder feet or outriggers sit on firm, level ground before climbing to mount lightbars or solar panels. Maintain three points of contact and never overreach past the rails.' },
-        { cat: 'CNC & Fabrication', title: 'Press Brake & Pinch-Point Awareness', body: 'Keep fingers well clear of dies, clamps, and cabinet hinges during forming and assembly. Never bypass two-hand controls or light curtains on shop equipment.' },
-        { cat: 'Fitness for Duty', title: 'Medications, Allergies & Drowsiness Warnings', body: 'Over-the-counter cold, allergy, or pain medications can cause drowsiness or blurred vision. Check labels before operating machinery or driving service trucks, and let your supervisor know if you need light duty.' },
-        { cat: 'Shop Safety', title: 'Fire Extinguisher Readiness & Flammable Storage', body: 'Know the nearest Class A/B/C extinguisher and keep a 36-inch clearance around electrical panels and exits. Store isopropyl alcohol, flux, and spray adhesives in the flammables cabinet after use.' },
-        { cat: 'Health & Wellness', title: 'Sun, UV & Heat Stress on Summer Installs', body: 'UV reflection off aluminum signs and asphalt intensifies sunburn and heat exhaustion. Wear polarized UV safety glasses, apply sunscreen, and take shaded water breaks every 45–60 minutes.' },
-        { cat: 'Ergonomics', title: 'Wrist & Shoulder Stretches Before Wiring & Crimping', body: 'Repetitive crimping, stripping, and screw-driving strains tendons over time. Spend 60 seconds stretching forearms, wrists, and shoulders before starting harness runs, and alternate tasks when possible.' },
-        { cat: 'Road & Field', title: 'Zero Distracted Driving in Company Vehicles', body: 'Set your GPS, radio, and calls before shifting out of Park. Never text or check work messages while driving—pull safely off the highway if an urgent call comes in.' },
-        { cat: 'Shop & Electrical', title: 'Battery Acid, Venting & Swollen Cell Protocol', body: 'Inspect incoming AGM batteries for cracks or bulging before installation. Never charge a visibly swollen or damaged battery, and keep baking soda / eye-wash station locations top of mind.' },
-        { cat: 'Mental Wellness', title: 'Slowing Down Under Rush & Priority Orders', body: 'Priority orders mean tight timelines, never skipped safety steps. If a deadline feels impossible to meet safely, flag it early in Prowl or to your lead so resources can be rebalanced.' },
-        { cat: 'Shop Safety', title: 'Compressed Air & Blow-Gun Discipline', body: 'Never use compressed air to dust off your clothes or skin, and never point an air nozzle toward a coworker. Keep regulator pressure under 30 PSI for bench cleaning with safety glasses on.' },
-        { cat: 'CNC & Fabrication', title: 'Torque & Fastener Security on Pole Mounts', body: 'Use calibrated torque tools and lock-nuts/threadlocker where specified on RRFB and Radar Sign brackets. Loose hardware in the field becomes a falling-object hazard over roadways.' },
-        { cat: 'Health & Wellness', title: 'Respiratory & Fume Extraction During Soldering', body: 'Always switch on the bench fume extractor before soldering harnesses or connectors. Rosin flux smoke irritates lungs and eyes—position the intake hood within 6 inches of your iron.' },
-        { cat: 'Fitness for Duty', title: 'Substance Awareness & Zero-Impairment Culture', body: 'Prescription, cannabis, or alcohol impairment on the shop floor puts every teammate at risk. If you are struggling with substance use or stress, reach out confidentially—getting support is a strength.' },
-        { cat: 'Shop Safety', title: 'Forklift, Pallet Jack & Loading Dock Awareness', body: 'Make eye contact with the operator before crossing near moving pallet jacks or forklifts. Keep loads low, watch blind corners, and never ride on pallet jacks or forks.' },
-        { cat: 'Health & Wellness', title: 'Ear Protection & Long-Term Hearing Conservation', body: 'Hearing loss from impact drivers, grinders, and CNC air blasts is permanent and painless. Keep foam plugs or earmuffs in your pocket and put them on before noisy tasks start.' },
-        { cat: 'Road & Field', title: 'Pre-Trip Service Truck & Trailer Check', body: 'Walk around the truck before leaving the yard: check tire pressure, hitch pin, safety chains, amber strobes, and that all signs and posts are strapped down tight.' },
-        { cat: 'Shop & Electrical', title: 'Multimeter Safety & Live-Circuit Testing', body: 'Inspect test leads for nicked insulation before probing energized 12V/24V or 120V AC enclosures. Confirm the meter is on the right dial setting (Volts vs Amps) before touching probes.' },
-        { cat: 'Mental Wellness', title: 'Work-Life Boundaries & Leaving Work at the Door', body: 'Constant mental replay of shop problems drains recovery overnight. Write down tomorrow’s first task before clocking out so your brain can genuinely rest at home.' },
-        { cat: 'Shop Safety', title: 'Glove Selection — Right Glove for the Job', body: 'Use cut-resistant gloves for aluminum handling, chemical gloves for battery/solvent cleanup, and bare hands or snug mechanics gloves around rotating drills—never loose gloves near spinning bits.' },
-        { cat: 'Health & Wellness', title: 'Seasonal Illness & Staying Home When Sick', body: 'Pushing through a fever or severe flu spreads illness across the whole shop and slows everyone down. Cover coughs, wash hands before eating, and notify your lead early if you need a sick day.' },
-        { cat: 'Shop Safety', title: 'First-Aid Kit & Eye-Wash Station Check', body: 'Know where the nearest first-aid kit, eye-wash station, and AED are located in your bay. Report even minor cuts or eye dust immediately so supplies stay stocked and infections are prevented.' },
-        { cat: 'CNC & Fabrication', title: 'Grinder & Cut-Off Wheel Guard & RPM Check', body: 'Never remove the safety guard from an angle grinder, and verify the wheel RPM rating meets or exceeds the tool’s speed. Stand out of the wheel’s plane of rotation during the first 10 seconds.' },
-        { cat: 'Road & Field', title: 'Underground Utility Locates Before Post Digging', body: 'Never auger or drive ground posts without confirmed utility locates (Alberta One-Call / Click Before You Dig). Hitting buried power or gas lines can be fatal.' },
-        { cat: 'Fitness for Duty', title: 'Morning Warm-Up & Situational Awareness', body: 'Take 30 seconds at the start of your shift to scan your bay for hazards, verify your PPE is ready, and set a steady pace—safe habits beat rushed speed every day.' }
+      const DAILY_SAFETY_TALKS = [   // keep these short and plain: a few words and one or two sentences
+        { cat: 'Road', title: 'Safety cones', body: 'Cones go out before you step onto the road. Set them upstream of your work, every time.' },
+        { cat: 'PPE', title: 'High-vis vest', body: 'Vest on before you leave the truck. Zipped up, not hanging open.' },
+        { cat: 'Shop', title: 'Housekeeping', body: 'Clean as you go. Clear your bench and the aisle before lunch and before you leave.' },
+        { cat: 'Quality', title: 'Quality', body: 'Check your own work before it moves on. If it is not right, stop and say so.' },
+        { cat: 'PPE', title: 'Safety glasses', body: 'Glasses on whenever a tool is running, even for a quick cut.' },
+        { cat: 'PPE', title: 'Hearing protection', body: 'If you have to shout to be heard, wear ear plugs.' },
+        { cat: 'PPE', title: 'Gloves', body: 'Cut gloves for sheet metal. Gloves off near drills and spinning tools.' },
+        { cat: 'Shop', title: 'Lifting', body: 'Bend your knees and keep it close. Heavy or awkward? Ask for a hand.' },
+        { cat: 'Shop', title: 'Ladders', body: 'Three points of contact. Never stand on the top step.' },
+        { cat: 'Electrical', title: 'Lock out', body: 'Lock it and tag it before you open it up.' },
+        { cat: 'Electrical', title: 'Batteries', body: 'Fuse out before you wire. Take off rings and watches.' },
+        { cat: 'Shop', title: 'Power tools', body: 'Check the cord and the guard before you plug in.' },
+        { cat: 'Emergency', title: 'Fire extinguisher', body: 'Know where it is. Keep it clear.' },
+        { cat: 'Emergency', title: 'First aid kit', body: 'Know where it is. Tell the lead if you used something from it.' },
+        { cat: 'Shop', title: 'Slips and trips', body: 'Wipe up spills now. Coil hoses and cords.' },
+        { cat: 'Shop', title: 'Pallet jack', body: 'Look before you move it. Push, do not pull.' },
+        { cat: 'Vehicles', title: 'Seatbelts', body: 'Seatbelt on, every trip, even across town.' },
+        { cat: 'Vehicles', title: 'Phones and driving', body: 'Phone down while you drive. Pull over to call.' },
+        { cat: 'Vehicles', title: 'Winter driving', body: 'Clear all the snow off the truck. Slow down on ice.' },
+        { cat: 'Health', title: 'Cold weather', body: 'Dress in layers. Warm up in the truck between jobs.' },
+        { cat: 'Health', title: 'Water', body: 'Drink water through the day, not just at lunch.' },
+        { cat: 'Health', title: 'Tired?', body: 'Say so. Take the simple job today.' },
+        { cat: 'Shop', title: 'Speak up', body: 'See something unsafe? Say it. Anyone can stop the job.' },
+        { cat: 'Shop', title: 'Near misses', body: 'Almost got hurt? Report it so it does not happen next time.' },
+        { cat: 'Quality', title: 'Labels', body: 'Every part and bin labelled. No label, do not use it.' },
+        { cat: 'Shop', title: 'Chemicals', body: 'Read the label. Put the lid back on.' },
+        { cat: 'Quality', title: 'Sharp edges', body: 'Deburr it before it moves on.' },
+        { cat: 'Shop', title: 'Hand tools', body: 'Right tool for the job. Put it back when you are done.' },
+        { cat: 'Emergency', title: 'Exits', body: 'Know two ways out. Keep the doors clear.' },
+        { cat: 'Electrical', title: 'Soldering', body: 'Iron back in its stand. Fan on for the fumes.' },
+        { cat: 'Shop', title: 'Compressed air', body: 'Never point it at a person or blow off your clothes.' },
+        { cat: 'Quality', title: 'Count it', body: 'Count the parts before you start and before you pack.' }
       ];
 
       function getAutoDailySafetyTalk(dateStr) {
