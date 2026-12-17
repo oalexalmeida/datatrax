@@ -416,6 +416,11 @@ body:not(.light-theme) #viewShopTv .bl-why{color:#FF6B74}
 #viewShopTv .bl-task i{width:.9em;height:.9em;border-radius:.2em;flex:none}
 #viewShopTv .bl-task span{color:var(--faint);font-weight:400}
 #viewShopTv .bl-stopped .bl-cust,#viewShopTv .bl-stopped .bl-lamps,#viewShopTv .bl-stopped .bl-tasks{opacity:.6}
+#viewShopTv .bl-alert{border-radius:.5em;padding-left:.6em !important;padding-right:.6em !important;animation:blAlert 1.2s steps(1) infinite}
+#viewShopTv .bl-alert-parts{--al:var(--stop);--al-bg:rgba(214,31,43,.12)}
+#viewShopTv .bl-alert-sd{--al:var(--amber);--al-bg:rgba(255,194,14,.16)}
+@keyframes blAlert{0%,55%{box-shadow:inset 0 0 0 4px var(--al);background:var(--al-bg)}56%,100%{box-shadow:inset 0 0 0 4px transparent;background:transparent}}
+@media (prefers-reduced-motion:reduce){#viewShopTv .bl-alert{animation:none;box-shadow:inset 0 0 0 4px var(--al);background:var(--al-bg)}}
 #viewShopTv .bl-later{margin-top:.4em;padding-top:.7em;border-top:3px solid var(--line)}
 #viewShopTv .bl-later h3{font-size:1em;font-weight:800;margin:0 0 .3em}
 #viewShopTv .bl-later p{margin:.15em 0;color:var(--faint);cursor:pointer}
@@ -519,7 +524,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #090</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #091</span>
               </span>
             </div>
 
@@ -11363,6 +11368,9 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
           b.isSpecial ? `<span class="bl-tag bl-t-spec">Special${full && b.specialNote ? ': ' + tvEsc(b.specialNote) : ''}</span>` : '',
           (b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '<span class="bl-tag bl-t-sd">Micro-SD card 401-0155</span>' : ''
         ].join('');
+        const tvNeedsSd = (b) => Boolean(b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || ''));
+        // blink the whole build: red for parts problems, amber for the micro-SD card
+        const tvAlertCls = (b) => (b.hasMissingParts || tvIsStopped(b)) ? ' bl-alert bl-alert-parts' : (tvNeedsSd(b) ? ' bl-alert bl-alert-sd' : '');
         const renderTvGroupedBuild = ({ b, tasks }) => {
           const prog = Number(b.pct) || 0;
           const stopped = tvIsStopped(b);
@@ -11372,7 +11380,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
             const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#94A3B8';
             return `<span class="bl-task"><i style="background:${tCol}"></i>${tvEsc(task.tech)}, ${tvEsc(task.stage)} <span>${tvEsc(task.span)}</span></span>`;
           }).join('');
-          return `<article data-tv-build="${tvEsc(b.id)}" class="bl-build${stopped ? ' bl-stopped' : ''}">
+          return `<article data-tv-build="${tvEsc(b.id)}" class="bl-build${stopped ? ' bl-stopped' : ''}${tvAlertCls(b)}">
               <div class="bl-top">
                 <span class="bl-code">${tvEsc(b.buildCode || b.id)}</span>
                 <span class="bl-cust">${tvEsc(b.customer || '—')}</span>
@@ -11388,7 +11396,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
 
         const renderTvFallbackRow = (b) => {
           const tags = tvTags(b, false);
-          return `<p data-tv-build="${tvEsc(b.id)}"><b>${tvEsc(b.buildCode || b.id)}</b> ${tvEsc(b.customer || '—')}, ${tvEsc(b.qty || 1)}× ${tvEsc(b.type || 'Build')}. ${Number(b.pct) || 0}% done. ${tags}</p>`;
+          return `<p data-tv-build="${tvEsc(b.id)}" class="${tvAlertCls(b).trim()}"><b>${tvEsc(b.buildCode || b.id)}</b> ${tvEsc(b.customer || '—')}, ${tvEsc(b.qty || 1)}× ${tvEsc(b.type || 'Build')}. ${Number(b.pct) || 0}% done. ${tags}</p>`;
         };
 
         const tvListEl = document.getElementById('tvWeekBuildsList');
@@ -20497,7 +20505,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #090 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #091 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20510,9 +20518,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 90;
+    window.DTX_BUILD_NUM = 91;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #090 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #091 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20628,7 +20636,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #090</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #091</span>
         </button>
       </div>
     </div>
