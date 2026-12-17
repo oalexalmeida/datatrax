@@ -519,7 +519,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #089</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #090</span>
               </span>
             </div>
 
@@ -11284,6 +11284,12 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
             else if (/^(main\s*)?assembly$/i.test(n)) short = 'Assembly';
             else if (/post\s*wir/i.test(n)) short = 'Wiring';
             else if (/pack/i.test(n)) short = 'Pack';
+            else if (/^qc\s*2$/i.test(n)) short = 'QC';   // supervisor QC: the only QC lamp
+            if (getBuildStageRank(n) === 3) {   // QC1 is part of main assembly: fold it into the Assembly lamp
+              const ma = steps.find(st => st.label === 'Assembly');
+              if (ma) { ma.done = ma.done && Boolean(s.completedDate); return; }
+              short = 'Assembly';
+            }
             steps.push({ label: short, done: Boolean(s.completedDate) });
           });
           const cur = steps.findIndex(st => !st.done);
@@ -11297,7 +11303,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
           d.setDate(d.getDate() + n);
           return d.toISOString().slice(0, 10);
         };
-        const stageShortMap = { bom: 'BOM', pick: 'Pick', sub: 'Sub-Assy', main: 'MA + QC1', qc2: 'QC2', pack: 'Pack', pd: 'Drill', pw: 'Wiring' };
+        const stageShortMap = { bom: 'BOM', pick: 'Pick', sub: 'Sub-Assy', main: 'MA + QC1', qc2: 'QC', pack: 'Pack', pd: 'Drill', pw: 'Wiring' };
         const groupedBuildsToday = [];
         const otherActiveRows = [];
 
@@ -20491,7 +20497,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #089 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #090 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20504,9 +20510,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 89;
+    window.DTX_BUILD_NUM = 90;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #089 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #090 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20622,7 +20628,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #089</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #090</span>
         </button>
       </div>
     </div>
