@@ -305,7 +305,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
   --rule:rgba(255,255,255,.34); --line:rgba(255,255,255,.22); --done:#FFFFFF; --empty:rgba(255,255,255,.4);
   --code-bg:#FFFFFF; --code-ink:#003CA8; --h-line:rgba(255,255,255,.5); --h-on:#FFFFFF; --h-on-ink:#003CA8;
   --band:#000614; --soft:#12224A;
-  --s:clamp(15px,1.12vw,24px);
+  --s:clamp(13px,.86vw,18px);
   background:var(--ground); color:var(--ink);
   font:400 var(--s)/1.3 Overpass,"Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums;
   margin:-8px -16px 0; padding:0 0 0; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
@@ -427,6 +427,32 @@ body:not(.light-theme) #viewShopTv .bl-why{color:#FF6B74}
 #viewShopTv .bl-alert-sd{--al:var(--amber);--al-bg:rgba(255,194,14,.16)}
 @keyframes blAlert{0%,55%{box-shadow:inset 0 0 0 4px var(--al);background:var(--al-bg)}56%,100%{box-shadow:inset 0 0 0 4px transparent;background:transparent}}
 @media (prefers-reduced-motion:reduce){#viewShopTv .bl-alert{animation:none;box-shadow:inset 0 0 0 4px var(--al);background:var(--al-bg)}}
+#viewShopTv #tvTechFilterBar{display:none !important}
+#viewShopTv #tvSafetyBody{display:none !important}
+#viewShopTv #tvSafetyTitle{font-size:1.7em !important;margin:.05em 0 .2em !important}
+#viewShopTv .bl-sign{padding:.7em .9em}
+#viewShopTv h2{font-size:1.2em}
+#viewShopTv .bl-main{gap:.8em}
+#viewShopTv .bl-side{gap:.7em}
+#viewShopTv .bl-head{padding:.4em 1em;margin-bottom:.6em}
+#viewShopTv .bl-now time{font-size:1.7em}
+#viewShopTv .bl-checkin{margin-top:.4em}
+#viewShopTv .bl-gridwrap{overflow-x:auto;margin-top:.5em}
+#viewShopTv .bl-grid{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82em}
+#viewShopTv .bl-grid th,#viewShopTv .bl-grid td{border:1px solid var(--line);padding:.25em .3em;vertical-align:top;text-align:left}
+#viewShopTv .bl-grid thead th{font-weight:600;color:var(--faint);padding:.3em .4em}
+#viewShopTv .bl-grid thead th b{color:var(--ink);font-weight:800}
+#viewShopTv .bl-grid thead th:first-child{width:8.5em;border-top-color:transparent;border-left-color:transparent}
+#viewShopTv .bl-grid tbody th{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewShopTv .bl-grid tbody th i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em}
+#viewShopTv .bl-grid tbody th small{font-weight:400;color:var(--faint)}
+#viewShopTv .bl-grid .bl-off{opacity:.5}
+#viewShopTv .bl-grid .bl-t{background:rgba(255,194,14,.13)}
+#viewShopTv .bl-grid thead .bl-t{box-shadow:inset 0 -3px 0 var(--amber);color:var(--ink)}
+#viewShopTv .bl-chip{display:block;width:100%;text-align:left;border:0;border-radius:.25em;background:var(--soft);padding:.15em .35em .05em;margin:.12em 0;font-weight:800;font-size:1em;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewShopTv .bl-chip span{font-weight:400;color:var(--faint)}
+#viewShopTv .bl-chip.bl-calert{animation:blAlert 1.2s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){#viewShopTv .bl-chip.bl-calert{animation:none;box-shadow:inset 0 0 0 3px var(--al);background:var(--al-bg)}}
 #viewShopTv .bl-later{margin-top:.4em;padding-top:.7em;border-top:3px solid var(--line)}
 #viewShopTv .bl-later h3{font-size:1em;font-weight:800;margin:0 0 .3em}
 #viewShopTv .bl-later p{margin:.15em 0;color:var(--faint);cursor:pointer}
@@ -485,6 +511,8 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
   #viewShopTv .bl-tools{display:none}
   #viewShopTv #tvBottomTickerBar{position:sticky !important;bottom:0;font-size:1em;z-index:30}
   #viewShopTv .bl-crew button{min-height:40px;font-size:.85em;padding:.1em .7em 0}
+  #viewShopTv .bl-grid{min-width:44em}
+  #viewShopTv .bl-grid thead th:first-child{width:6.5em}
   #viewShopTv .bl-task{flex-wrap:wrap}
 }
 @media (max-width:600px){
@@ -530,7 +558,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #092</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #093</span>
               </span>
             </div>
 
@@ -11340,7 +11368,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               const end = addDaysStrTv(blk.start, Math.max(0, (Number(blk.days) || 1) - 1));
               if (inWeek(blk.start, end)) {
                 buildTasksToday.push({
-                  start: blk.start, today: blk.start <= TODAY && TODAY <= end,
+                  start: blk.start, end, today: blk.start <= TODAY && TODAY <= end,
                   stage: stageShortMap[blk.key] || blk.key,
                   tech: blk.tech || 'Unassigned',
                   pct: Number(blk.pct) || 0,
@@ -11356,7 +11384,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               const end = addDaysStrTv(pb.start, Math.max(0, (Number(pb.days) || 1) - 1));
               if (inWeek(pb.start, end)) {
                 buildTasksToday.push({
-                  start: pb.start, today: pb.start <= TODAY && TODAY <= end,
+                  start: pb.start, end, today: pb.start <= TODAY && TODAY <= end,
                   stage: stageShortMap[pk],
                   tech: pb.tech || 'Unassigned',
                   pct: Number(pb.pct) || 0,
@@ -11435,13 +11463,32 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
           const span = `${_md(wkStart)} to ${_md(wkEnd)}${wkOff === 0 ? ', this week' : ''}`;
           shownEl.textContent = _tvTechFilter ? `${span}. Showing ${_tvTechFilter}'s work` : `${span}. ${groupedBuildsToday.length} ${groupedBuildsToday.length === 1 ? 'build' : 'builds'}, ${nTasks} ${nTasks === 1 ? 'task' : 'tasks'}`;
         }
-        if (!groupedBuildsToday.length && !otherActiveRows.length) {
-          tvListEl.innerHTML = _tvTechFilter
-            ? `<p class="bl-empty">${tvEsc(_tvTechFilter)} has nothing scheduled in week ${wkNum}.</p>`
-            : '<p class="bl-empty">No active builds in Prowl yet.</p>';
+        // Tech by day grid: who does what each day of the shown week
+        const wkDays = [0, 1, 2, 3, 4, 5, 6].map(i => addDaysStrTv(wkStart, i));
+        const cells = {};
+        groupedBuildsToday.forEach(({ b, tasks }) => tasks.forEach(t => wkDays.forEach(d => {
+          if (t.start <= d && d <= t.end) {
+            const k = t.tech || 'Unassigned';
+            cells[k] = cells[k] || {};
+            (cells[k][d] = cells[k][d] || []).push({ b, stage: t.stage });
+          }
+        })));
+        const showDays = wkDays.filter((d, i) => i < 5 || Object.values(cells).some(c => c[d]));
+        const techRows = (pTechs || []).map(t => typeof t === 'string' ? { name: t } : t).filter(t => t && t.name);
+        Object.keys(cells).forEach(n => { if (!techRows.some(t => t.name === n)) techRows.push({ name: n, color: '#94A3B8' }); });
+        techRows.sort((x, y) => (x.name === 'Unassigned') - (y.name === 'Unassigned'));
+        const dayHdr = (d) => { const dt = new Date(d + 'T00:00:00'); return `<th class="${d === TODAY ? 'bl-t' : ''}">${dt.toLocaleDateString('en-CA', { weekday: 'short' })} <b>${dt.getDate()}</b></th>`; };
+        const chip = (it) => `<button type="button" class="bl-chip${tvAlertCls(it.b).replace(/ bl-alert /, ' bl-calert ')}" data-tv-build="${tvEsc(it.b.id)}" title="${tvEsc(it.b.customer || '')}">${tvEsc(it.b.buildCode || it.b.id)} <span>${tvEsc(it.stage)}</span></button>`;
+        if (!techRows.length) {
+          tvListEl.innerHTML = '<p class="bl-empty">No techs or scheduled work in Prowl yet.</p>';
         } else {
-          tvListEl.innerHTML = (groupedBuildsToday.length ? groupedBuildsToday.map(renderTvGroupedBuild).join('') : `<p class="bl-empty">Nothing scheduled in week ${wkNum}.</p>`) +
-            (otherActiveRows.length ? `<div class="bl-later"><h3>Not scheduled in week ${wkNum}</h3>${otherActiveRows.map(renderTvFallbackRow).join('')}</div>` : '');
+          tvListEl.innerHTML = `<div class="bl-gridwrap"><table class="bl-grid"><thead><tr><th></th>${showDays.map(dayHdr).join('')}</tr></thead><tbody>` +
+            techRows.map(t => {
+              const off = (t.status && /off|absent|sick/i.test(t.status)) || (Array.isArray(t.offDates) && t.offDates.includes(TODAY));
+              const ext = t.status === 'External Job';
+              return `<tr class="${off ? 'bl-off' : ''}"><th><i style="background:${t.color || '#94A3B8'}"></i>${tvEsc(t.name)}${off ? ' <small>off</small>' : (ext ? ' <small>road</small>' : '')}</th>` +
+                showDays.map(d => `<td class="${d === TODAY ? 'bl-t' : ''}">${((cells[t.name] || {})[d] || []).map(chip).join('')}</td>`).join('') + '</tr>';
+            }).join('') + '</tbody></table></div>';
         }
         // External Services & Tech Summary (Live Google Calendar Agenda)
         const gasBuilds = active.filter(b => (b.type || '').toLowerCase().includes('gas') || b.includesInstall);
@@ -20535,7 +20582,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #092 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #093 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20548,9 +20595,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 92;
+    window.DTX_BUILD_NUM = 93;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #092 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #093 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20666,7 +20713,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #092</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #093</span>
         </button>
       </div>
     </div>
