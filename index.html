@@ -12,7 +12,7 @@
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Overpass:wght@400;600;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -242,14 +242,6 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
     /* Blaster TV Viewport Lock: no outer window scroll, scroll only #tvWeekBuildsList, clear footer */
     #viewShopTv.hidden { display: none !important; }
-    @media (min-width: 1024px) {   /* TV and desktop only: phones and tablets scroll normally */
-      body.dtx-blaster-active { overflow: hidden !important; height: 100vh !important; }
-      #viewShopTv { height: calc(100vh - 68px); overflow: hidden; display: flex; flex-direction: column; padding-bottom: 36px; gap: 10px; }
-      #tvSlide0 { flex: 1; min-height: 0; overflow: hidden; }
-      #tvSlide0 > div:first-child { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-      #tvWeekBuildsList { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
-      #tvBottomTickerBar { flex-shrink: 0; position: relative !important; bottom: auto !important; margin-top: auto; }
-    }
     #tvBottomTickerBar {
       background: #020617;
       border-top: 2px solid #0284c7;
@@ -306,67 +298,194 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important; }
 body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important; }
 @media (max-width: 768px) { body:has(#viewProduction:not(.hidden)) main { padding-bottom: 44px !important; } }
-/* Everything below is sized for a 1080p TV across the shop. On phones and tablets (< 1024px)
-   Blaster uses the normal one-column layout and scrolls. */
-@media (min-width: 1024px) {
-/* Blaster big-screen sizing for a 1080p TV viewed from across the shop */
-#viewShopTv { height: calc((100vh - 68px) / var(--tvz, 1)) !important; padding-bottom: 104px !important; }
-#viewShopTv .text-xs { font-size: 22px !important; line-height: 1.3 !important; }
-#viewShopTv .text-sm { font-size: 26px !important; line-height: 1.3 !important; }
-#viewShopTv .text-base { font-size: 26px !important; line-height: 1.3 !important; }
-#viewShopTv .text-lg { font-size: 30px !important; line-height: 1.25 !important; }
-#viewShopTv .text-xl { font-size: 34px !important; line-height: 1.2 !important; }
-#viewShopTv .text-2xl { font-size: 42px !important; line-height: 1.15 !important; }
-#viewShopTv [class*="text-[9px]"] { font-size: 16px !important; }
-#viewShopTv [class*="text-[10px]"] { font-size: 18px !important; }
-#viewShopTv [class*="text-[11px]"] { font-size: 20px !important; }
-#viewShopTv .tv-task-row { padding-top: 12px !important; padding-bottom: 12px !important; }
-#viewShopTv:not(.hidden) #tvBottomTickerBar { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; margin: 0 !important; border-radius: 0 !important; z-index: 40 !important; zoom: calc(1 / var(--tvz, 1)); }
-#viewShopTv #tvBottomTickerBar > div:first-child { font-size: 30px !important; padding: 18px 28px !important; }
-#viewShopTv #tvTickerTrack { font-size: 36px !important; line-height: 1.2 !important; }
-
-/* --- layout fit for 1920x1080 --- */
-#viewShopTv { display: flex !important; flex-direction: column !important; gap: 10px !important; overflow: hidden !important; padding-bottom: 96px !important; }
-#viewShopTv > div:first-child { flex: 0 0 auto; padding: 6px 10px !important; }
-#viewShopTv > div:first-child .text-xs, #viewShopTv > div:first-child .text-sm, #viewShopTv > div:first-child [class*="text-["] { font-size: 13px !important; line-height: 1.2 !important; }
-#viewShopTv > div:first-child select, #viewShopTv > div:first-child input { font-size: 13px !important; min-width: 180px; }
-#tvSlide0 { flex: 1 1 auto; min-height: 0; grid-template-columns: 1.7fr 1fr !important; }
-#tvSlide0 > div { min-height: 0; overflow: hidden; }
-#tvSlide0 > div:first-child { display: flex; flex-direction: column; }
-#tvSlide0 #tvWeekBuildsList { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-#tvSlide0 #tvWeekBuildsList::-webkit-scrollbar { display: none; }
-#tvSlide0 > div:last-child { overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; }
-#tvSlide0 > div:last-child > * { flex: 0 0 auto; margin: 0 !important; padding: 10px 14px !important; }
-#tvSlide0 > div:last-child .text-xs { font-size: 20px !important; }
-#tvSlide0 > div:last-child .text-sm { font-size: 22px !important; }
-#tvSlide0 > div:last-child .text-lg { font-size: 26px !important; }
-#tvSlide0 > div:last-child .text-base { font-size: 22px !important; }
-#tvSlide0 > div:first-child { grid-column: span 1 / span 1 !important; }
-#tvMorningCheckIn, #tvMorningCheckIn * { font-size: 19px !important; line-height: 1.25 !important; }
-#tvMorningCheckIn { padding: 6px 10px !important; }
-#tvTechFilterBar, #tvTechFilterBar * { font-size: 19px !important; }
-#tvSlide0 > div:first-child { padding: 12px 14px !important; gap: 8px !important; }
-#tvSlide0 > div:first-child h3 { font-size: 28px !important; }
-#tvWeekBuildsList > * { flex-shrink: 0 !important; }
-#viewShopTv > div:first-child { align-items: center !important; }
-#viewShopTv > div:first-child > div:nth-child(n+2) { zoom: .85; }
-#tvSlide0 > div:last-child .text-2xl, #tvSlide0 > div:last-child [class*="text-3xl"] { font-size: 32px !important; }
-/* --- calendar: fill the free sidebar space and enlarge the text --- */
-#tvSlide0 > div:last-child > div:has(#tvGasSummaryList) { flex: 1 1 0 !important; min-height: 200px; display: flex; flex-direction: column; }
-#tvGasSummaryList { max-height: none !important; overflow: visible !important; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-#tvGasItems { flex: 0 0 auto; }
-#tvGcalFrameWrap { flex: 1 1 auto !important; height: auto !important; min-height: 150px; position: relative; }
-#tvGcalIframe { position: absolute !important; top: 0; left: 0; width: calc(100% / 1.55) !important; height: calc(100% / 1.55) !important; transform: scale(1.55) !important; transform-origin: 0 0 !important; }
-#tvSafetyBody { font-size: 20px !important; line-height: 1.35 !important; }
-#tvSafetyTitle { font-size: 26px !important; }
-#tvToolboxBtn { display: flex !important; font-size: 18px !important; padding: 8px 12px !important; line-height: 1.2 !important; }
-#tvToolboxBtn span { font-size: 18px !important; }
+/* ===== Blaster board v2: Fox highway-sign look (Build #088) ===== */
+#viewShopTv{
+  --fox:#003CA8; --amber:#FFC20E; --stop:#D61F2B;
+  --ground:#040B1F; --panel:#0A1633; --head:#040B1F; --ink:#FFFFFF; --faint:rgba(255,255,255,.72);
+  --rule:rgba(255,255,255,.34); --line:rgba(255,255,255,.22); --done:#FFFFFF; --empty:rgba(255,255,255,.4);
+  --code-bg:#FFFFFF; --code-ink:#003CA8; --h-line:rgba(255,255,255,.5); --h-on:#FFFFFF; --h-on-ink:#003CA8;
+  --band:#000614; --soft:#12224A;
+  --s:clamp(15px,1.12vw,24px);
+  background:var(--ground); color:var(--ink);
+  font:400 var(--s)/1.3 Overpass,"Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums;
+  margin:-8px -16px 0; padding:0 0 0; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
 }
-#tvSafetyBody:empty { display: none !important; }
-@media (max-width: 1023px) {   /* phones and tablets */
-  #tvRadioSelect { flex: 1 1 10rem !important; min-width: 10rem !important; max-width: none !important; }
-  #tvBottomTickerBar > div:first-child { font-size: 14px !important; padding: 8px 12px !important; }
-  #tvTickerTrack { font-size: 16px !important; }
+body.light-theme #viewShopTv{
+  --ground:#FFFFFF; --panel:#FFFFFF; --head:#FFFFFF; --ink:#0B1A3D; --faint:#4A5878; --rule:#003CA8; --line:#BCC6DC;
+  --done:#003CA8; --empty:#9AA7C4; --code-bg:#003CA8; --code-ink:#FFFFFF; --h-line:#9AA7C4; --h-on:#003CA8; --h-on-ink:#FFFFFF;
+  --band:#0B1A3D; --soft:#E8EDF7;
+}
+#viewShopTv.hidden{display:none !important}
+#viewShopTv .hidden{display:none !important}
+body:has(#viewShopTv:not(.hidden)):not(.light-theme){background-color:#040B1F !important}
+body.light-theme:has(#viewShopTv:not(.hidden)){background-color:#FFFFFF !important}
+#viewShopTv *{box-sizing:border-box;min-width:0}
+#viewShopTv button,#viewShopTv select,#viewShopTv input{font:inherit;color:inherit}
+#viewShopTv :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+#viewShopTv h2{font-size:1.4em;font-weight:800;line-height:1.05;margin:0;color:inherit}
+
+/* header */
+#viewShopTv .bl-head{background:var(--head);color:var(--ink);border-bottom:.22em solid var(--fox);display:flex;align-items:center;gap:.8em 1.2em;padding:.55em 1.2em;flex-wrap:wrap;margin-bottom:.9em}
+body:not(.light-theme) #viewShopTv .bl-head{border-bottom-color:rgba(255,255,255,.18)}
+#viewShopTv .bl-brand{display:flex;align-items:center;gap:.8em}
+#viewShopTv .bl-brand img{display:block;height:2.4em;width:auto;background:#fff;border-radius:.35em;padding:.28em .5em}
+#viewShopTv .bl-brand b{display:block;font-weight:800;font-size:1.6em;line-height:1}
+#viewShopTv .bl-brand span{opacity:.78;font-size:.95em}
+#viewShopTv .bl-now{display:flex;align-items:baseline;gap:.6em;margin-inline-start:auto}
+#viewShopTv .bl-now time{font-weight:800;font-size:2em;line-height:1;white-space:nowrap}
+#viewShopTv .bl-now span{opacity:.78}
+#viewShopTv .bl-wx{display:flex;flex-direction:column;line-height:1.15}
+#viewShopTv .bl-wx b{font-size:1.45em;font-weight:800}
+#viewShopTv .bl-wx span{opacity:.78;font-size:.88em}
+#viewShopTv .bl-tools{display:flex;gap:.4em}
+#viewShopTv .bl-tools button{border:2px solid var(--h-line);background:transparent;border-radius:99px;padding:.2em .8em .05em;font-size:.72em;font-weight:600;cursor:pointer;min-height:36px}
+
+/* radio */
+#viewShopTv .bl-radio{display:flex;flex-direction:column;gap:.3em;border-inline-start:2px solid var(--h-line);padding-inline-start:1em;flex:1 1 22em;max-width:32em}
+#viewShopTv .bl-radio-row{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+#viewShopTv .bl-rbtn{min-width:44px;min-height:44px;border-radius:99px;border:2px solid var(--h-line);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0 .3em;line-height:1}
+#viewShopTv .bl-rbtn.bl-sm{min-width:36px;min-height:36px;font-size:.85em}
+#viewShopTv .bl-rbtn.bl-txt{padding:0 .9em;font-weight:700;font-size:.8em;min-height:36px}
+#viewShopTv .bl-rplay{min-height:48px;padding:.15em 1.1em 0;border-radius:99px;border:2px solid var(--h-on);background:var(--h-on);color:var(--h-on-ink) !important;font-weight:800;cursor:pointer;white-space:nowrap}
+#viewShopTv .bl-rsel{flex:1 1 9em;background:transparent;border:0;border-bottom:2px solid var(--h-line);font-weight:800;padding:.1em 0;min-height:40px;cursor:pointer;max-width:100%}
+#viewShopTv .bl-rfilter{flex:0 1 auto;max-width:9em;background:transparent;border:0;border-bottom:2px solid var(--h-line);font-size:.75em;font-weight:600;min-height:36px;cursor:pointer;opacity:.85}
+#viewShopTv .bl-radio select option,#viewShopTv .bl-radio select optgroup{color:#0B1A3D;background:#fff}
+#viewShopTv .bl-rin{background:transparent;border:2px solid var(--h-line);border-radius:.4em;padding:.2em .5em;font-size:.8em;min-height:36px}
+#viewShopTv .bl-grow{flex:1 1 12em}
+#viewShopTv .bl-rmsg{font-size:.75em;color:var(--amber);font-weight:700}
+#viewShopTv .bl-rst{font-size:.78em;flex-wrap:nowrap}
+#viewShopTv .bl-rnow{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+#viewShopTv .bl-rstatus{white-space:nowrap;font-weight:700}
+#viewShopTv #tvRadioVol{width:5.5em;accent-color:var(--h-on);height:28px;flex:none}
+#viewShopTv .bl-eq{display:none;gap:2px;align-items:flex-end;height:.9em;flex:none}
+#viewShopTv .bl-eq i{width:3px;background:var(--amber);animation:blEq .9s ease-in-out infinite}
+#viewShopTv .bl-eq i:nth-child(2){animation-delay:-.3s}#viewShopTv .bl-eq i:nth-child(3){animation-delay:-.6s}
+#viewShopTv .bl-radio.bl-playing .bl-eq{display:flex}
+@keyframes blEq{0%,100%{height:30%}50%{height:100%}}
+
+/* main grid and signs */
+#viewShopTv .bl-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.1em;padding:0 1.2em 1em;min-height:0}
+#viewShopTv .bl-sign{background:var(--panel);border-radius:.9em;box-shadow:inset 0 0 0 .18em var(--panel),inset 0 0 0 .32em var(--rule);padding:1em 1.15em}
+#viewShopTv .bl-today{display:flex;flex-direction:column;min-height:0}
+#viewShopTv .bl-head-row{display:flex;align-items:baseline;gap:.4em 1em;flex-wrap:wrap}
+#viewShopTv .bl-head-row p{margin:0;color:var(--faint);font-size:.85em}
+#viewShopTv .bl-link{margin-inline-start:auto;background:transparent;border:0;color:var(--faint);text-decoration:underline;font-size:.75em;cursor:pointer;min-height:32px}
+#viewShopTv .bl-checkin{display:flex;flex-wrap:wrap;align-items:center;gap:.35em;margin-top:.6em;font-size:.72em;color:var(--faint)}
+#viewShopTv .bl-checkin b{font-weight:700;margin-inline-end:.2em}
+#viewShopTv #tvMorningCheckIn{background:transparent !important;border:0 !important;padding:0 !important;color:var(--faint) !important}
+#viewShopTv .bl-checkin button{display:flex;align-items:center;gap:.4em;min-height:32px;padding:.1em .7em 0;border-radius:99px;border:2px solid var(--line) !important;background:transparent !important;cursor:pointer;font-weight:600;color:var(--ink) !important}
+#viewShopTv .bl-checkin button.off-day{opacity:.55;text-decoration:line-through}
+#viewShopTv .bl-checkin i,#viewShopTv .bl-crew i{width:.75em;height:.75em;border-radius:50%;flex:none;display:inline-block}
+#viewShopTv .bl-crew{display:flex;flex-wrap:wrap;gap:.45em;margin:.6em 0 .7em}
+#viewShopTv .bl-crew button{display:flex;align-items:center;gap:.45em;min-height:44px;padding:.15em .8em .05em;border-radius:99px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+#viewShopTv .bl-crew button[aria-pressed=true]{background:var(--code-bg);color:var(--code-ink);border-color:var(--code-bg)}
+#viewShopTv .bl-crew small{font-size:.8em;font-weight:400;opacity:.8}
+#viewShopTv .bl-crew .off{opacity:.5}
+#viewShopTv .bl-list{display:flex;flex-direction:column}
+
+/* build cards */
+#viewShopTv .bl-build{padding:.7em .2em .8em;border-top:3px dashed var(--line);cursor:pointer}
+#viewShopTv .bl-build:first-child{border-top:0;padding-top:.15em}
+#viewShopTv .bl-build:hover .bl-cust{text-decoration:underline}
+#viewShopTv .bl-top{display:flex;align-items:baseline;gap:.4em .7em;flex-wrap:wrap}
+#viewShopTv .bl-code{font-weight:800;background:var(--code-bg);color:var(--code-ink);border-radius:.25em;padding:.12em .4em 0;font-size:.95em}
+#viewShopTv .bl-cust{font-weight:800;font-size:1.3em;line-height:1.1}
+#viewShopTv .bl-what{color:var(--faint)}
+#viewShopTv .bl-pct{margin-inline-start:auto;font-weight:800;font-size:1.3em}
+#viewShopTv .bl-tags{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.35em}
+#viewShopTv .bl-tag{font-weight:800;font-size:.8em;border-radius:.25em;padding:.18em .45em .05em}
+#viewShopTv .bl-t-pri,#viewShopTv .bl-t-stop{background:var(--stop);color:#fff}
+#viewShopTv .bl-t-spec{background:var(--amber);color:#111}
+#viewShopTv .bl-t-sd{box-shadow:inset 0 0 0 2px var(--done)}
+#viewShopTv .bl-why{color:var(--stop);margin-top:.35em;font-weight:800}
+body:not(.light-theme) #viewShopTv .bl-why{color:#FF6B74}
+#viewShopTv .bl-lamps{list-style:none;display:flex;margin:.65em 0 .45em;padding:0}
+#viewShopTv .bl-lamps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3em;position:relative;font-size:.78em;color:var(--faint);text-align:center;line-height:1.1}
+#viewShopTv .bl-lamps li::before{content:"";position:absolute;top:.62em;left:-50%;width:100%;height:3px;background:var(--empty);z-index:0}
+#viewShopTv .bl-lamps li:first-child::before{display:none}
+#viewShopTv .bl-lamps .d::before,#viewShopTv .bl-lamps .c::before{background:var(--done)}
+#viewShopTv .bl-lamp{width:1.55em;height:1.55em;border-radius:50%;border:3px solid var(--empty);background:var(--panel);position:relative;z-index:1}
+#viewShopTv .bl-lamps .d{color:var(--ink)}
+#viewShopTv .bl-lamps .d .bl-lamp{background:var(--done);border-color:var(--done)}
+#viewShopTv .bl-lamps .c{color:var(--ink);font-weight:800}
+#viewShopTv .bl-lamps .c .bl-lamp{background:var(--amber);border-color:var(--amber);animation:blRrfb 1.6s steps(1) infinite}
+#viewShopTv .bl-stopped .bl-lamps .c .bl-lamp{background:var(--stop);border-color:var(--stop);animation:none}
+@keyframes blRrfb{0%,18%{opacity:1;box-shadow:0 0 0 .3em rgba(255,194,14,.4),0 0 1.4em .3em rgba(255,194,14,.65)}9%,27%,60%{opacity:.25;box-shadow:none}}
+#viewShopTv .bl-tasks{display:flex;flex-wrap:wrap;gap:.35em 1.4em}
+#viewShopTv .bl-task{display:flex;align-items:center;gap:.5em;font-weight:600}
+#viewShopTv .bl-task i{width:.9em;height:.9em;border-radius:.2em;flex:none}
+#viewShopTv .bl-task span{color:var(--faint);font-weight:400}
+#viewShopTv .bl-stopped .bl-cust,#viewShopTv .bl-stopped .bl-lamps,#viewShopTv .bl-stopped .bl-tasks{opacity:.6}
+#viewShopTv .bl-later{margin-top:.4em;padding-top:.7em;border-top:3px solid var(--line)}
+#viewShopTv .bl-later h3{font-size:1em;font-weight:800;margin:0 0 .3em}
+#viewShopTv .bl-later p{margin:.15em 0;color:var(--faint);cursor:pointer}
+#viewShopTv .bl-later b{color:var(--ink)}
+#viewShopTv .bl-empty{color:var(--faint);padding:1em 0}
+
+/* side */
+#viewShopTv .bl-side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:1em;min-height:0}
+#viewShopTv .bl-dist dl{margin:.5em 0 0;display:grid;grid-template-columns:1fr auto 1fr auto;column-gap:1em;row-gap:.1em}
+#viewShopTv .bl-dist dt{font-weight:600}
+#viewShopTv .bl-dist dd{margin:0;font-weight:800;font-size:1.2em;text-align:right;line-height:1.1}
+#viewShopTv .bl-dist .hot{color:var(--stop)}
+body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
+#viewShopTv .bl-safety{background:var(--amber);color:#111;box-shadow:inset 0 0 0 .18em var(--amber),inset 0 0 0 .32em #111}
+#viewShopTv .bl-safety-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+#viewShopTv .bl-safety-top p{margin:0;font-weight:600;font-size:.82em}
+#viewShopTv #tvSafetyCatBadge{font-size:.8em;font-weight:800;border:2px solid #111;border-radius:.25em;padding:.05em .35em 0;margin-inline-start:.3em}
+#viewShopTv .bl-safety-btns{display:flex;gap:.8em}
+#viewShopTv .bl-safety-btns button{background:transparent;border:0;text-decoration:underline;font-size:.72em;font-weight:600;cursor:pointer;color:#111;min-height:32px}
+#viewShopTv #tvSafetyTitle{font-size:2.1em;margin:.12em 0 .3em;color:#111}
+#viewShopTv #tvSafetyBody{margin:0 0 .4em;line-height:1.3;font-size:.95em;color:#111}
+#viewShopTv #tvSafetyBody:empty{display:none}
+#viewShopTv #tvToolboxBtn{background:#111;color:var(--amber);border:0;border-radius:.4em;padding:.35em .8em .2em;font-weight:800;font-size:.75em;cursor:pointer;min-height:36px}
+#viewShopTv .bl-cal{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#viewShopTv #tvGasSummaryList{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-top:.5em}
+#viewShopTv #tvGasItems{list-style:none;margin:0;padding:0}
+#viewShopTv #tvGasItems li{padding:.35em 0 .3em .6em;border-top:2px solid var(--line);border-inline-start:.35em solid var(--c,var(--done));font-weight:600}
+#viewShopTv #tvGasItems li:first-child{border-top:0}
+#viewShopTv #tvGasItems li span{display:block;color:var(--faint);font-weight:400;font-size:.85em}
+#viewShopTv #tvGcalFrameWrap{flex:1 1 auto;min-height:6em;position:relative;margin-top:.5em;border-radius:.5em;overflow:hidden;background:#fff;border:0}
+#viewShopTv #tvGcalIframe{position:absolute !important;inset:0;width:100% !important;height:100% !important;transform:none !important;border:0}
+
+/* ticker */
+#viewShopTv #tvBottomTickerBar{display:flex !important;align-items:stretch;background:var(--band) !important;color:#fff !important;font-size:1.25em;overflow:hidden;border:0 !important;border-radius:0 !important;position:static !important;box-shadow:none !important}
+#viewShopTv .bl-live{background:var(--stop);padding:.55em .9em .4em;font-weight:800;flex:none;display:flex;align-items:center;gap:.5em;text-transform:uppercase}
+#viewShopTv .bl-live::before{content:"";width:.5em;height:.5em;border-radius:50%;background:#fff}
+#viewShopTv .tv-ticker-wrap{padding:.55em 0 .4em}
+#viewShopTv #tvTickerTrack{font-size:1em !important;font-weight:600}
+#viewShopTv #tvTickerTrack strong{color:var(--amber) !important;font-weight:800;text-transform:none;letter-spacing:0}
+#viewShopTv #tvTickerTrack span{color:#fff !important}
+#viewShopTv #tvTickerTrack span.text-slate-500{color:rgba(255,255,255,.35) !important}
+
+/* TV: lock the board to one screen; only the build list and the calendar scroll */
+@media (min-width:1024px){
+  body:has(#viewShopTv:not(.hidden)){overflow:hidden !important}
+  body:has(#viewShopTv:not(.hidden)) footer.mt-auto{display:none !important}
+  #viewShopTv{height:calc((100vh - var(--dtx-top, 60px)) / var(--tvz, 1))}
+  #viewShopTv .bl-today .bl-list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+  #viewShopTv .bl-today .bl-list::-webkit-scrollbar{display:none}
+}
+/* phones and tablets: one column, page scrolls */
+@media (max-width:1023px){
+  #viewShopTv{--s:16px;margin:-8px -8px 0}
+  #viewShopTv .bl-main{grid-template-columns:minmax(0,1fr);padding:0 .6em 1em}
+  #viewShopTv .bl-radio{border:0;padding:0;max-width:none;flex:1 1 100%}
+  #viewShopTv .bl-tools{display:none}
+  #viewShopTv #tvBottomTickerBar{position:sticky !important;bottom:0;font-size:1em;z-index:30}
+  #viewShopTv .bl-crew button{min-height:40px;font-size:.85em;padding:.1em .7em 0}
+  #viewShopTv .bl-task{flex-wrap:wrap}
+}
+@media (max-width:600px){
+  #viewShopTv .bl-head{gap:.7em;padding:.55em .7em}
+  #viewShopTv .bl-now{margin-inline-start:0}
+  #viewShopTv .bl-lamps li{font-size:.72em}
+  #viewShopTv .bl-lamps li:not(.c) .bl-ll{visibility:hidden}
+  #viewShopTv .bl-pct{margin-inline-start:0}
+  #viewShopTv .bl-dist dl{grid-template-columns:1fr auto}
+}
+@media (prefers-reduced-motion:reduce){
+  #viewShopTv .bl-lamps .c .bl-lamp,#viewShopTv .bl-eq i{animation:none}
 }
 </style>
 <style id="dtx-err-readable">
@@ -400,7 +519,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #087</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #088</span>
               </span>
             </div>
 
@@ -1084,120 +1203,107 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
     </section>
 
     <!-- VIEW: BLASTER SHOP TV & RADIO DISPLAY -->
-    <section id="viewShopTv" class="hidden space-y-4">
-      <!-- TV Control & Online Radio Bar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <span class="px-2.5 py-1 rounded-md bg-orange-950 text-orange-300 border border-orange-700/60 text-xs font-mono font-bold">📺 SHOP TV</span>
-          <button id="tvZoomBtn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-600/60" title="Scale Shop TV text size">🔍 TV Size: 100%</button>
-          <button id="tvFullscreenBtn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">⛶ Fullscreen</button>
+    <section id="viewShopTv" class="hidden bl-board">
+      <!-- Blaster header: brand, radio, clock, weather -->
+      <header class="bl-head">
+        <div class="bl-brand">
+          <img src="logo.png" alt="Fox Canada" width="221" height="64">
+          <div><b>Blaster</b><span>E&amp;I shop board</span></div>
         </div>
 
-        <!-- Upgraded Shop Radio Console -->
-        <div class="flex flex-col gap-1.5 bg-slate-950/85 border border-cyan-500/40 rounded-2xl px-4 py-2.5 text-xs w-full xl:w-[640px] xl:max-w-[640px] overflow-hidden shrink-0 shadow-md">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-extrabold text-cyan-300 whitespace-nowrap shrink-0">📻 SHOP RADIO</span>
-            <select id="tvRadioSourceFilter" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-[11px] font-bold shrink-0">
-              <option value="ALL">All Stations (SomaFM + Canada)</option>
-              <option value="MH">📍 Medicine Hat &amp; Alberta</option>
-              <option value="MY">⭐ My stations</option>
-              <option value="SOMAFM">🎵 SomaFM (Ad-Free HD)</option>
-              <option value="CA">🍁 Alberta &amp; Canada</option>
-            </select>
-            <select id="tvRadioSelect" class="flex-1 min-w-0 max-w-[230px] truncate px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-xs font-semibold">
+        <div class="bl-radio" id="tvRadioBox">
+          <div class="bl-radio-row">
+            <button type="button" id="tvRadioPrevBtn" class="bl-rbtn" title="Previous station" aria-label="Previous station">⏮</button>
+            <button type="button" id="tvRadioPlayBtn" class="bl-rplay">▶ Play</button>
+            <button type="button" id="tvRadioNextBtn" class="bl-rbtn" title="Next station" aria-label="Next station">⏭</button>
+            <select id="tvRadioSelect" class="bl-rsel" aria-label="Station">
               <option value="">Loading stations...</option>
               <option value="custom">Custom Stream URL...</option>
             </select>
-            <input id="tvRadioCustom" type="url" placeholder="Paste https:// stream URL..." class="hidden px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 w-44 text-xs" />
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" id="tvRadioPrevBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold" title="Previous Station">⏮</button>
-              <button type="button" id="tvRadioPlayBtn" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold whitespace-nowrap">▶ Play</button>
-              <button type="button" id="tvRadioNextBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold" title="Next Station">⏭</button>
-            </div>
-            <input id="tvRadioVol" type="range" min="0" max="1" step="0.05" value="0.25" class="w-16 accent-cyan-400 shrink-0" title="Volume" />
-            <button type="button" id="tvRadioAddBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold shrink-0" title="Add my own station">➕</button>
-            <button type="button" id="tvRadioDelBtn" class="hidden px-2 py-1 rounded-lg bg-rose-900 hover:bg-rose-700 text-white font-bold shrink-0" title="Remove this station from My stations">🗑</button>
+            <select id="tvRadioSourceFilter" class="bl-rfilter" aria-label="Station list">
+              <option value="ALL">All stations</option>
+              <option value="MH">📍 Medicine Hat &amp; Alberta</option>
+              <option value="MY">⭐ My stations</option>
+              <option value="SOMAFM">🎵 SomaFM (ad-free)</option>
+              <option value="CA">🍁 Alberta &amp; Canada</option>
+            </select>
           </div>
-          <div id="tvRadioAddRow" class="hidden flex flex-wrap items-center gap-1.5 border-t border-slate-800/80 pt-1.5">
-            <input id="tvRadioAddName" type="text" placeholder="Station name" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 w-36 text-xs" />
-            <input id="tvRadioAddUrl" type="url" placeholder="Stream URL (https://… .mp3 / .aac / .m3u8)" class="flex-1 min-w-[160px] px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-xs" />
-            <button type="button" id="tvRadioAddTest" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">Test</button>
-            <button type="button" id="tvRadioAddSave" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Save</button>
-            <span id="tvRadioAddMsg" class="text-[11px] text-amber-300 font-semibold"></span>
+          <input id="tvRadioCustom" type="url" placeholder="Paste https:// stream URL..." class="hidden bl-rin" />
+          <div id="tvRadioAddRow" class="hidden bl-radio-row">
+            <input id="tvRadioAddName" type="text" placeholder="Station name" class="bl-rin" />
+            <input id="tvRadioAddUrl" type="url" placeholder="Stream URL (https://… .mp3 / .aac / .m3u8)" class="bl-rin bl-grow" />
+            <button type="button" id="tvRadioAddTest" class="bl-rbtn bl-txt">Test</button>
+            <button type="button" id="tvRadioAddSave" class="bl-rbtn bl-txt">Save</button>
+            <span id="tvRadioAddMsg" class="bl-rmsg"></span>
           </div>
-          <div class="flex items-center justify-between gap-2 text-[11px] border-t border-slate-800/80 pt-1">
-            <span id="tvRadioNowPlaying" class="text-amber-300 font-semibold truncate min-w-0 flex-1">Select a station and press Play (Ad-free SomaFM &amp; Canadian streams)</span>
-            <span id="tvRadioStatus" class="text-slate-400 font-mono shrink-0">Ready</span>
+          <div class="bl-radio-row bl-rst">
+            <span class="bl-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="tvRadioNowPlaying" class="bl-rnow">Pick a station and press Play</span>
+            <span id="tvRadioStatus" class="bl-rstatus">Ready</span>
+            <input id="tvRadioVol" type="range" min="0" max="1" step="0.05" value="0.25" title="Volume" aria-label="Volume" />
+            <button type="button" id="tvRadioAddBtn" class="bl-rbtn bl-sm" title="Add my own station" aria-label="Add my own station">＋</button>
+            <button type="button" id="tvRadioDelBtn" class="hidden bl-rbtn bl-sm" title="Remove this station from My stations" aria-label="Remove this station">🗑</button>
           </div>
           <audio id="tvAudioEl"></audio>
         </div>
+
+        <div class="bl-now"><time id="tvBlClock">--:--</time><span id="tvBlDate"></span></div>
+        <div class="bl-wx"><b id="tvBlWxTemp">--°C</b><span id="tvBlWxSub">Medicine Hat</span></div>
+        <div class="bl-tools">
+          <button id="tvZoomBtn" type="button" title="Make the board text bigger">🔍 TV Size: 100%</button>
+          <button id="tvFullscreenBtn" type="button">⛶ Fullscreen</button>
+        </div>
+      </header>
+
+      <div id="tvSlide0" class="bl-main">
+        <section class="bl-sign bl-today" aria-labelledby="tvBlTodayH">
+          <div class="bl-head-row">
+            <h2 id="tvBlTodayH">On the floor today</h2>
+            <p id="tvBlShown"></p>
+            <button id="tvJumpProwlBtn" type="button" class="bl-link">Edit in Prowl</button>
+          </div>
+          <div id="tvMorningCheckIn" class="bl-checkin"></div>
+          <div id="tvTechFilterBar" class="bl-crew" role="group" aria-label="Show one tech's work"></div>
+          <div id="tvWeekBuildsList" class="bl-list"></div>
+        </section>
+
+        <aside class="bl-side">
+          <section class="bl-sign bl-dist" aria-labelledby="tvBlShopH">
+            <h2 id="tvBlShopH">Shop right now</h2>
+            <dl id="tvShopPulseWidget">
+              <dt>Open NCRs</dt><dd id="tvOpenNcrCount">0</dd>
+            </dl>
+          </section>
+
+          <section class="bl-sign bl-safety" aria-labelledby="tvSafetyTitle">
+            <div class="bl-safety-top">
+              <p>Today's safety topic <span id="tvSafetyCatBadge">DAILY</span></p>
+              <span class="bl-safety-btns">
+                <button type="button" id="tvNextSafetyBtn">Next topic</button>
+                <button type="button" id="tvEditSafetyBtn">Change</button>
+              </span>
+            </div>
+            <h2 id="tvSafetyTitle"></h2>
+            <p id="tvSafetyBody"></p>
+            <button type="button" id="tvToolboxBtn" onclick="openToolboxMeetingGenerator()"><span>📋 Print toolbox meeting</span></button>
+          </section>
+
+          <section class="bl-sign bl-cal" aria-labelledby="tvBlCalH">
+            <div class="bl-head-row">
+              <h2 id="tvBlCalH">External jobs</h2>
+              <button id="tvConfigGcalBtn" type="button" class="bl-link">Calendar settings</button>
+            </div>
+            <div id="tvGasSummaryList"></div>
+          </section>
+        </aside>
       </div>
 
-      <!-- SLIDE 0: OVERVIEW (THIS WEEK BUILDS + SAFETY TOPIC + GAS SCHEDULE + TECHS) -->
-      <div id="tvSlide0" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-extrabold text-white uppercase tracking-wider">🔨 This Week's Builds &amp; Active Work Orders</h3>
-            <button id="tvJumpProwlBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">🎯 Edit in PROWL</button>
-          </div>
-          <div id="tvMorningCheckIn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300 dark:border-slate-700/80 flex flex-wrap items-center gap-1.5 text-xs"></div>
-          <div id="tvTechFilterBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
-          <div id="tvWeekBuildsList" class="flex flex-col gap-2"></div>
-        </div>
-
-        <div class="space-y-4">
-
-
-          <!-- Shop Capacity & Priority Pulse -->
-          <div id="tvShopPulseWidget" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[11px]"></div>
-
-          <!-- Daily Safety Topic -->
-          <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
-                <h3 class="text-base font-extrabold text-amber-300 uppercase tracking-wider">🦺 Daily Safety Topic</h3>
-                <span id="tvSafetyCatBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">DAILY</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <button type="button" id="tvNextSafetyBtn" class="text-[11px] font-semibold text-amber-300 hover:text-amber-200 hover:underline">🔀 Next Topic</button>
-                <button type="button" id="tvEditSafetyBtn" class="text-[11px] font-semibold text-cyan-400 hover:underline">Change / Edit</button>
-              </div>
-            </div>
-            <div id="tvSafetyTitle" class="text-lg font-extrabold text-white"></div>
-            <p id="tvSafetyBody" class="text-sm font-semibold text-slate-200 leading-relaxed"></p>
-            <div class="pt-1">
-              <button type="button" id="tvToolboxBtn" onclick="openToolboxMeetingGenerator()" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
-                <span>📋 Generate Daily E&amp;I Toolbox Meeting (Print-Ready)</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Gas Jobs & Techs Summary -->
-          <div class="bg-slate-900 border border-orange-500/40 rounded-2xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-extrabold text-orange-300 uppercase tracking-wider">🔧 External Services &amp; Techs</h3>
-              <button id="tvConfigGcalBtn" class="text-[11px] text-cyan-400 hover:underline">⚙️ Gmail Calendar</button>
-            </div>
-            <div id="tvGasSummaryList" class="space-y-1.5 text-xs"></div>
-          </div>
-
-          <!-- Quality & Stock Snapshot -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between text-xs">
-            <div><div class="text-slate-400">F24091 Enclosures</div><div class="text-base font-bold font-mono text-cyan-300">30 left</div></div>
-            <div><div class="text-slate-400">Open NCRs (Ratchet)</div><div id="tvOpenNcrCount" class="text-base font-bold font-mono text-rose-400">0</div></div>
-          </div>
-        </div>
-      </div>
-
-<!-- Broadcast-Style Bottom Rolling News, Roads, Winter & Weather Ticker -->
-      <div id="tvBottomTickerBar" class="sticky bottom-0 z-30 rounded-xl shadow-lg flex items-center overflow-hidden border border-slate-600">
-        <div class="px-5 py-3.5 bg-rose-600 text-white font-black text-base sm:text-lg tracking-wider uppercase shrink-0 flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-white animate-pulse"></span>
-          <span>LIVE • AB</span>
-        </div>
-        <div class="tv-ticker-wrap py-3 px-3">
-          <div id="tvTickerTrack" class="tv-ticker-track text-xl sm:text-2xl font-bold">
-            <span class="mx-6 text-cyan-300">Loading Medicine Hat Weather, 511 Alberta Road Conditions, Winter Advisory &amp; CBC News...</span>
+      <!-- Rolling weather, roads and news ticker -->
+      <div id="tvBottomTickerBar" class="bl-ticker">
+        <b class="bl-live">Live</b>
+        <div class="tv-ticker-wrap">
+          <div id="tvTickerTrack" class="tv-ticker-track">
+            <span>Loading Medicine Hat weather, 511 Alberta roads and news...</span>
           </div>
         </div>
       </div>
@@ -10826,6 +10932,11 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           const c = s.label.includes('Closure') ? 'text-emerald-300' : (s.label.includes('Market') ? 'text-amber-300' : 'text-sky-300');
           items.push({ tag: s.label, cls: c, txt: `${s.headline}${s.detail ? ' (' + s.detail + ')' : ''}` });
         });
+        try {
+          const w = window._tvWxNow, tEl = document.getElementById('tvBlWxTemp'), sEl = document.getElementById('tvBlWxSub');
+          if (w && tEl) tEl.textContent = w.temp + '°C';
+          if (w && sEl) sEl.textContent = 'Feels ' + w.feels + '°C, Medicine Hat';
+        } catch (e) {}
         if (!items.length) return;
         const chunkHtml = items.map(it =>
           `<span class="inline-flex items-center gap-1.5 mx-6"><strong class="${it.cls} uppercase tracking-wide">${it.tag}:</strong><span class="text-slate-100">${it.txt}</span><span class="text-slate-500 ml-4">◆</span></span>`
@@ -10867,6 +10978,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
             const lo1 = d.daily?.temperature_2m_min ? Math.round(d.daily.temperature_2m_min[1]) : '--';
             const pop1 = d.daily?.precipitation_probability_max ? Math.round(d.daily.precipitation_probability_max[1]) : 0;
 
+            window._tvWxNow = { temp, feels };
             _tvWeatherSlides = [
               { title: `${icon} MEDICINE HAT NOW`, icon, main: `${temp}°C (Feels ${feels}°C)`, meta: `H: ${hi}° / L: ${lo}° • Wind ${wind} km/h (Gusts ${gusts} km/h) • Humidity ${hum}%`, sub: '' },
               { title: '📆 TOMORROW', icon: '⛅', main: `${hi1}° / ${lo1}°C`, meta: `Precip Chance: ${pop1}% • Today Precip ${pop0}% (${psum0} mm / Snow ${snow0} cm)`, sub: '' }
@@ -11027,19 +11139,17 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         const tvTodayEl = document.getElementById('tvLiveTodayBadge');
         if (tvTodayEl) tvTodayEl.textContent = 'Today: ' + toDMY(TODAY);
         const active = pBuilds.filter(b => !b.archived).slice().sort((a, b) => (b.isPriority ? 1 : 0) - (a.isPriority ? 1 : 0));
+        const blEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const pulseEl = document.getElementById('tvShopPulseWidget');
         if (pulseEl) {
           const priCnt = active.filter(b => b.isPriority).length;
           const instCnt = active.filter(b => b.includesInstall).length;
           const holdCnt = active.filter(b => /^Waiting on /.test(window.dtxNormStatus(b.buildStatus))).length;
           const missCnt = active.filter(b => b.hasMissingParts || window.dtxNormStatus(b.buildStatus) === 'Waiting on Parts').length;
-          pulseEl.innerHTML = `
-            <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-700"><div class="text-2xl font-black font-mono text-cyan-400">${active.length}</div><div class="text-xs font-extrabold">Active</div></div>
-            <div class="p-2 rounded-lg bg-rose-950/50 border border-rose-500/50"><div class="text-2xl font-black font-mono text-rose-400">${priCnt}</div><div class="text-xs font-extrabold text-rose-500">🔥 Priority</div></div>
-            <div class="p-2 rounded-lg bg-purple-950/50 border border-purple-500/50"><div class="text-2xl font-black font-mono text-purple-400">${instCnt}</div><div class="text-xs font-extrabold text-purple-500">🔧 Install</div></div>
-            <div class="p-2 rounded-lg bg-orange-950/50 border border-orange-500/50"><div class="text-2xl font-black font-mono text-orange-400">${holdCnt}</div><div class="text-xs font-extrabold text-orange-500">⏳ Waiting</div></div>
-            <div class="p-2 rounded-lg bg-amber-950/50 border border-amber-500/50"><div class="text-2xl font-black font-mono text-amber-400">${missCnt}</div><div class="text-xs font-extrabold text-amber-500">⚠ Parts</div></div>
-          `;
+          pulseEl.innerHTML = [
+            ['Active', active.length], ['Priority', priCnt, true], ['Install', instCnt], ['Waiting', holdCnt],
+            ['Missing parts', missCnt, true], ['Open NCRs', openNcr, true, 'tvOpenNcrCount'], ['F24091 enclosures', '30']
+          ].map(([l, v, hot, id]) => `<dt>${l}</dt><dd${id ? ` id="${id}"` : ''} class="${hot && Number(v) ? 'hot' : ''}">${v}</dd>`).join('');
         }
         const stageNames = { 1: 'S1 Build List', 2: 'S2 Parts', 3: 'S3 Assembly', 4: 'S4 QA/QC', 5: 'S5 Packaging' };
 
@@ -11077,11 +11187,11 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
             const offArr = (tObj && Array.isArray(tObj.offDates)) ? tObj.offDates : [];
             const isOff = st === 'Off Today' || offArr.includes(TODAY);
             const isExt = st === 'External Job';
-            const stTag = isOff ? ' (Off)' : (isExt ? ' (Ext)' : '');
+            const lbl = isOff ? 'off today' : (isExt ? 'on the road' : 'in shop');
             const act = _tvTechFilter === name;
-            return `<button type="button" data-tv-tf="${name}" class="px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${act ? 'bg-blue-600 border-blue-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-cyan-500'}"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${col}"></span>${name}<span class="text-[10px] ${isOff ? 'text-rose-300' : (isExt ? 'text-amber-300' : 'text-emerald-300')}">${stTag}</span></button>`;
+            return `<button type="button" data-tv-tf="${blEsc(name)}" aria-pressed="${act}" class="${isOff ? 'off' : ''}"><i style="background:${col}"></i>${blEsc(name)} <small>${lbl}</small></button>`;
           }).join('');
-          tfBar.innerHTML = `<button type="button" data-tv-tf="" class="px-2.5 py-1 rounded-full text-xs font-bold border ${!_tvTechFilter ? 'bg-blue-600 border-blue-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-300'}">All Techs</button>` + pills;
+          tfBar.innerHTML = `<button type="button" data-tv-tf="" aria-pressed="${!_tvTechFilter}">All techs</button>` + pills;
           tfBar.querySelectorAll('[data-tv-tf]').forEach(btn => btn.onclick = () => {
             const val = btn.getAttribute('data-tv-tf');
             window._tvTechFilter = (_tvTechFilter === val && val !== '') ? '' : val;
@@ -11097,14 +11207,12 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         const checkInEl = document.getElementById('tvMorningCheckIn');
         if (checkInEl) {
           if (!pTechs.length) {
-            checkInEl.innerHTML = '<span class="font-bold text-amber-300">☀️ Morning Check-In:</span> <span class="text-slate-400">No technicians added yet. Add techs in PROWL → 👷 Techs.</span>';
+            checkInEl.innerHTML = '<b>No techs yet.</b> Add them in Prowl, Techs.';
           } else {
-            checkInEl.innerHTML = '<span class="font-extrabold text-amber-500 mr-1">☀️ Morning Check-In (' + toDMY(TODAY) + '):</span>' +
+            checkInEl.innerHTML = '<b>Check-in:</b>' +
               pTechs.map((t, ti) => {
                 const isOff = (t.status && /off|absent|sick/i.test(t.status)) || (Array.isArray(t.offDates) && t.offDates.includes(TODAY));
-                return `<button type="button" onclick="toggleTvTechCheckIn(${ti})" class="tv-morning-pill ${isOff ? 'off-day' : 'in-shop'} px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1.5" title="Click to toggle In Shop / Off Today">` +
-                  `<span class="w-2.5 h-2.5 rounded-full" style="background:${t.color || '#3b82f6'}"></span>` +
-                  `<span>${t.name}: ${isOff ? '🔴 Off' : '🟢 In Shop'}</span></button>`;
+                return `<button type="button" onclick="toggleTvTechCheckIn(${ti})" class="tv-morning-pill ${isOff ? 'off-day' : 'in-shop'}" title="Tap to switch between In shop and Off today"><i style="background:${t.color || '#3b82f6'}"></i>${blEsc(t.name)}: ${isOff ? 'off' : 'in'}</button>`;
               }).join('');
           }
         }
@@ -11168,31 +11276,20 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           if (!subs.length) return '';
           const subGroup = subs.filter(s => getBuildStageRank(s.name) === 0);
           const steps = [];
-          if (subGroup.length) {
-            const allSubDone = subGroup.every(s => Boolean(s.completedDate));
-            const nextSub = subGroup.find(s => !s.completedDate);
-            steps.push({ label: allSubDone ? '✓ Subs' : (nextSub ? nextSub.name : 'Subs'), done: allSubDone });
-          }
+          if (subGroup.length) steps.push({ label: 'Subs', done: subGroup.every(s => Boolean(s.completedDate)) });
           subs.filter(s => getBuildStageRank(s.name) > 0).forEach(s => {
             const n = s.name || '';
             let short = n;
-            if (/post\s*drill/i.test(n)) short = '🪧 Drill';
-            else if (/^(main\s*)?assembly$/i.test(n)) short = 'MA';
-            else if (/post\s*wir/i.test(n)) short = 'PW';
-            else if (/pack/i.test(n)) short = '📦 Pack';
-            steps.push({ label: s.completedDate ? ('✓ ' + short) : short, done: Boolean(s.completedDate) });
+            if (/post\s*drill/i.test(n)) short = 'Drill';
+            else if (/^(main\s*)?assembly$/i.test(n)) short = 'Assembly';
+            else if (/post\s*wir/i.test(n)) short = 'Wiring';
+            else if (/pack/i.test(n)) short = 'Pack';
+            steps.push({ label: short, done: Boolean(s.completedDate) });
           });
-          let foundNext = false;
-          return steps.map(st => {
-            if (st.done) {
-              return `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-600 text-white">${st.label}</span>`;
-            }
-            if (!foundNext) {
-              foundNext = true;
-              return `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950 ring-2 ring-amber-300">▶ ${st.label}</span>`;
-            }
-            return `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">${st.label}</span>`;
-          }).join('<span class="text-slate-500 text-[9px] font-bold">→</span>');
+          const cur = steps.findIndex(st => !st.done);
+          return '<ol class="bl-lamps" aria-label="Stages">' + steps.map((st, i) =>
+            `<li class="${st.done ? 'd' : (i === cur ? 'c' : '')}"${i === cur ? ' aria-current="step"' : ''}><span class="bl-lamp"></span><span class="bl-ll">${blEsc(st.label)}</span></li>`
+          ).join('') + '</ol>';
         };
 
                 const addDaysStrTv = (iso, n) => {
@@ -11253,67 +11350,62 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           if ((b.hasMissingParts || tvIsStopped(b)) && det) out += '<span class="text-[11px] font-bold" style="color:#ef4444;">' + det + '</span>';
           return out;
         };
+        const tvTags = (b, full) => [
+          b.isPriority ? '<span class="bl-tag bl-t-pri">Priority</span>' : '',
+          tvIsStopped(b) ? '<span class="bl-tag bl-t-stop">Stopped, waiting on parts</span>' : '',
+          b.hasMissingParts ? '<span class="bl-tag bl-t-stop tv-miss-blink">Missing parts</span>' : '',
+          b.isSpecial ? `<span class="bl-tag bl-t-spec">Special${full && b.specialNote ? ': ' + tvEsc(b.specialNote) : ''}</span>` : '',
+          (b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '<span class="bl-tag bl-t-sd">Micro-SD card 401-0155</span>' : ''
+        ].join('');
         const renderTvGroupedBuild = ({ b, tasks }) => {
-          const safeId = String(b.id || '').replace(/'/g, "\\'");
           const prog = Number(b.pct) || 0;
+          const stopped = tvIsStopped(b);
+          const det = tvEsc(b.missingPartsDetail || '').trim();
+          const tags = tvTags(b, true);
           const tasksHtml = tasks.map(task => {
-            const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#475569';
-            return `
-              <div class="tv-task-row px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-t border-slate-200 dark:border-slate-800" style="border-left: 7px solid ${tCol}; background: ${tCol}1C;">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded font-mono text-xs font-extrabold text-white shadow-sm" style="background:${tCol}">${b.buildCode || b.id} - ${task.stage} - ${task.tech}</span>
-                </div>
-                <span class="font-mono text-xs tv-muted">${task.span}</span>
-              </div>`;
+            const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#94A3B8';
+            return `<span class="bl-task"><i style="background:${tCol}"></i>${tvEsc(task.tech)}, ${tvEsc(task.stage)} <span>${tvEsc(task.span)}</span></span>`;
           }).join('');
-          return `
-            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="tv-build-group rounded-xl overflow-hidden shadow-sm hover:border-blue-500 transition cursor-pointer">
-              <div class="tv-build-group-hdr px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded bg-blue-600 text-white">${b.buildCode || b.id}</span>
-                  <span class="font-extrabold text-sm truncate">${b.customer || '—'}</span>
-                  <span class="text-xs tv-muted">(${b.qty || 1}× ${b.type || 'Build'})</span>
-                  ${b.isPriority ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">🔥 PRIORITY</span>' : ''}
-                  ${(b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-cyan-600 text-white animate-pulse" title="Micro-SD Card Required (401-0155)">💾 MICRO-SD</span>' : ''}
-                  ${b.isSpecial ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-slate-950" title="${(b.specialNote || '').replace(/"/g,'&quot;')}">⚠️ SPECIAL${b.specialNote ? ': ' + b.specialNote : ''}</span>` : ''}
-                  ${tvMissingBadges(b)}
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-900 text-white" style="${tvIsStopped(b) ? 'opacity:.45;' : ''}">${prog}%</span>
+          return `<article data-tv-build="${tvEsc(b.id)}" class="bl-build${stopped ? ' bl-stopped' : ''}">
+              <div class="bl-top">
+                <span class="bl-code">${tvEsc(b.buildCode || b.id)}</span>
+                <span class="bl-cust">${tvEsc(b.customer || '—')}</span>
+                <span class="bl-what">${tvEsc(b.qty || 1)}× ${tvEsc(b.type || 'Build')}</span>
+                <span class="bl-pct">${prog}%</span>
               </div>
-              <div>${tasksHtml}</div>
-            </div>`;
+              ${tags ? `<div class="bl-tags">${tags}</div>` : ''}
+              ${(stopped || b.hasMissingParts) && det ? `<div class="bl-why">Missing ${det}</div>` : ''}
+              ${buildVisualPipeline(b)}
+              <div class="bl-tasks">${tasksHtml}</div>
+            </article>`;
         };
 
         const renderTvFallbackRow = (b) => {
-          const safeId = String(b.id || '').replace(/'/g, "\\'");
-          const prog = Number(b.pct) || 0;
-          return `
-            <div data-tv-build="${b.id}" onclick="window.openTvBuildModal && window.openTvBuildModal('${safeId}')" class="tv-build-group p-2.5 rounded-xl hover:border-slate-500 transition cursor-pointer flex items-center justify-between gap-2 opacity-80" style="border-left: 6px solid #64748b;">
-              <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
-                <span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-700 text-white">${b.buildCode || b.id}</span>
-                <span class="font-bold truncate">${b.customer || '—'}</span>
-                <span class="tv-muted">(${b.qty || 1}× ${b.type || 'Build'}) • Upcoming / Not Scheduled Today</span>
-                ${b.isSpecial ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-slate-950">⚠️ SPECIAL</span>' : ''}
-                ${(b.hasDataCollection || /rrfb[-\s]*pro|r3[-\s]*pro|micro-?sd/i.test(b.type || '')) ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-cyan-600 text-white animate-pulse" title="Micro-SD Card Required (401-0155)">💾 MICRO-SD</span>' : ''}
-                ${tvMissingBadges(b)}
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-white" style="${tvIsStopped(b) ? 'opacity:.45;' : ''}">${prog}%</span>
-            </div>`;
+          const tags = tvTags(b, false);
+          return `<p data-tv-build="${tvEsc(b.id)}"><b>${tvEsc(b.buildCode || b.id)}</b> ${tvEsc(b.customer || '—')}, ${tvEsc(b.qty || 1)}× ${tvEsc(b.type || 'Build')}. ${Number(b.pct) || 0}% done. ${tags}</p>`;
         };
 
         const tvListEl = document.getElementById('tvWeekBuildsList');
+        const shownEl = document.getElementById('tvBlShown');
+        if (shownEl) {
+          const nTasks = groupedBuildsToday.reduce((n, g) => n + g.tasks.length, 0);
+          shownEl.textContent = _tvTechFilter ? `Showing ${_tvTechFilter}'s work` : `${groupedBuildsToday.length} builds, ${nTasks} tasks`;
+        }
         if (!groupedBuildsToday.length && !otherActiveRows.length) {
-          tvListEl.innerHTML = '<div class="p-6 text-center text-sm tv-muted border border-dashed border-slate-400 rounded-xl">No active builds scheduled in PROWL yet.</div>';
+          tvListEl.innerHTML = _tvTechFilter
+            ? `<p class="bl-empty">${tvEsc(_tvTechFilter)} has nothing on the floor today.</p>`
+            : '<p class="bl-empty">No active builds in Prowl yet.</p>';
         } else {
-          tvListEl.innerHTML = groupedBuildsToday.map(renderTvGroupedBuild).join('') + otherActiveRows.map(renderTvFallbackRow).join('');
+          tvListEl.innerHTML = groupedBuildsToday.map(renderTvGroupedBuild).join('') +
+            (otherActiveRows.length ? `<div class="bl-later"><h3>Not on the floor today</h3>${otherActiveRows.map(renderTvFallbackRow).join('')}</div>` : '');
         }
         // External Services & Tech Summary (Live Google Calendar Agenda)
         const gasBuilds = active.filter(b => (b.type || '').toLowerCase().includes('gas') || b.includesInstall);
         const todaySlots = gDayHours[TODAY] || {};
-        let gasHtml = gasBuilds.map(b => `<div class="p-2 rounded-lg bg-orange-950/40 border border-orange-700/50 text-orange-200 font-semibold">${b.includesInstall ? '🔧 ' : '⛽ '}${b.buildCode} • ${b.customer} (${b.type})</div>`).join('');
+        let gasHtml = gasBuilds.map(b => `<li data-tv-build="${tvEsc(b.id)}" style="--c:#FFC20E">${tvEsc(b.buildCode)} ${tvEsc(b.customer)}<span>${b.includesInstall ? 'Install' : 'Gas'}, ${tvEsc(b.type)}</span></li>`).join('');
         Object.keys(todaySlots).forEach(tech => {
           const hrs = Object.entries(todaySlots[tech]);
-          if (hrs.length) gasHtml += `<div class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"><strong class="text-cyan-300">${tech}:</strong> ${hrs.map(([h, v]) => `${h} ${v.buildId}`).join(', ')}</div>`;
+          if (hrs.length) gasHtml += `<li style="--c:${techColorMap[String(tech).toLowerCase()] || '#94A3B8'}">${tvEsc(tech)}<span>${hrs.map(([h, v]) => `${tvEsc(h)} ${tvEsc(v.buildId)}`).join(', ')}</span></li>`;
         });
         const agendaUrl = (tvCfg.gcalUrl || 'https://calendar.google.com/calendar/embed?src=ei.department.calendar%40gmail.com&ctz=America%2FEdmonton&mode=AGENDA').replace(/mode=WEEK/i, 'mode=AGENDA').replace(/mode=MONTH/i, 'mode=AGENDA');
         const agendaSrc = agendaUrl.includes('mode=') ? agendaUrl : (agendaUrl + (agendaUrl.includes('?') ? '&' : '?') + 'mode=AGENDA');
@@ -11322,7 +11414,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
           let itemsBox = document.getElementById('tvGasItems');
           let calWrap = document.getElementById('tvGcalFrameWrap');
           if (!itemsBox || !calWrap) {
-            gasContainer.innerHTML = '<div id="tvGasItems" class="space-y-1.5"></div><div id="tvGcalFrameWrap" class="rounded-xl overflow-hidden border border-slate-700 bg-white mt-2" style="height:240px;"><iframe id="tvGcalIframe" style="border:0;width:118%;height:284px;transform:scale(0.847);transform-origin:0 0;" frameborder="0" scrolling="yes"></iframe></div>';
+            gasContainer.innerHTML = '<ul id="tvGasItems"></ul><div id="tvGcalFrameWrap"><iframe id="tvGcalIframe" title="E&amp;I department calendar" frameborder="0" scrolling="yes"></iframe></div>';
             itemsBox = document.getElementById('tvGasItems');
             calWrap = document.getElementById('tvGcalFrameWrap');
           }
@@ -20297,7 +20389,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #087 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #088 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20310,9 +20402,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 84;
+    window.DTX_BUILD_NUM = 88;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #087 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #088 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20428,7 +20520,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #087</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #088</span>
         </button>
       </div>
     </div>
@@ -20451,6 +20543,21 @@ document.getElementById("ganttHeader").innerHTML =
       }
     })();
   </script>
+<script id="dtx-blaster-clock">
+(function(){
+  function tick(){
+    var v=document.getElementById('viewShopTv'); if(!v||v.classList.contains('hidden')) return;
+    var now=new Date(), c=document.getElementById('tvBlClock'), d=document.getElementById('tvBlDate');
+    if(c) c.textContent=now.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});
+    if(d) d.textContent=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+    var top=Math.round(v.getBoundingClientRect().top+window.scrollY);
+    document.documentElement.style.setProperty('--dtx-top',top+'px');
+    var a=document.getElementById('tvAudioEl'), box=document.getElementById('tvRadioBox');
+    if(a&&box) box.classList.toggle('bl-playing', !a.paused && a.readyState>2);
+  }
+  setInterval(tick,1000); document.addEventListener('DOMContentLoaded',tick);
+})();
+</script>
 <script id="dtx-tv-autoscroll">
 (function(){
   var PX_PER_SEC=45, EDGE_PAUSE=4000, USER_PAUSE=30000;
