@@ -298,7 +298,7 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important; }
 body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important; }
 @media (max-width: 768px) { body:has(#viewProduction:not(.hidden)) main { padding-bottom: 44px !important; } }
-/* ===== Blaster board v2: Fox highway-sign look (Build #088) ===== */
+/* ===== Blaster board v2: Fox highway-sign look ===== */
 #viewShopTv{
   --fox:#003CA8; --amber:#FFC20E; --stop:#D61F2B;
   --ground:#040B1F; --panel:#0A1633; --head:#040B1F; --ink:#FFFFFF; --faint:rgba(255,255,255,.72);
@@ -519,7 +519,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #088</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #089</span>
               </span>
             </div>
 
@@ -13970,6 +13970,106 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
       }
     })();
   </script>
+  <script type="text/plain" id="dtxProwlSkin">
+/* Prowl skin: Fox highway-sign look, matches Blaster (Build #089) */
+html body{
+  --fox:#003CA8; --amber:#FFC20E; --stop:#D61F2B;
+  --bg:#EEF2F8; --surface:#FFFFFF; --surface-alt:#F6F8FC; --border:#D5DCEA; --border-strong:#BCC6DC;
+  --text:#0B1A3D; --text-muted:#4A5878; --text-light:#7A87A6;
+  --primary:#003CA8; --primary-hover:#002F86; --primary-soft:#E8EDF7; --danger:#D61F2B;
+  --band:#FFFFFF; --band-ink:#0B1A3D; --plate:#003CA8; --plate-ink:#FFFFFF; --rule:#003CA8;
+  font-family:Overpass,"Segoe UI",Arial,sans-serif !important; font-variant-numeric:tabular-nums;
+}
+html body.dark-theme{
+  --bg:#040B1F; --surface:#0A1633; --surface-alt:#0E1C40; --border:#22335C; --border-strong:#33467A;
+  --text:#FFFFFF; --text-muted:#A9B5D3; --text-light:#7F8CAD; --primary-soft:#12224A;
+  --band:#040B1F; --band-ink:#FFFFFF; --plate:#FFFFFF; --plate-ink:#003CA8; --rule:rgba(255,255,255,.34);
+  background:#040B1F !important; color:#FFFFFF !important;
+}
+html body button,html body input,html body select,html body textarea{font-family:inherit}
+html body :focus-visible{outline:3px solid var(--amber) !important;outline-offset:2px}
+
+/* top band */
+html body .prowl-ribbon-tabs{background:var(--band) !important;color:var(--band-ink) !important;border-bottom:4px solid var(--fox) !important;padding:6px 14px !important}
+html body.dark-theme .prowl-ribbon-tabs{border-bottom-color:rgba(255,255,255,.18) !important}
+html body .prowl-ribbon-left::before{content:"";display:inline-block;width:92px;height:30px;margin-right:6px;background:#fff url(logo.png) center/84px auto no-repeat;border-radius:5px;flex:none}
+html body.dark-theme .prowl-ribbon-left::before{box-shadow:none}
+html body .prowl-ribbon-tabs .brand-badge{background:var(--plate) !important;color:var(--plate-ink) !important;font-size:15px !important;font-weight:800 !important;letter-spacing:.02em !important;padding:4px 10px 1px !important;border-radius:4px !important}
+html body .prowl-ribbon-tabs .storage-pill{background:transparent !important;color:var(--text-muted) !important;border:2px solid var(--border-strong);padding:2px 9px 0 !important}
+html body .prowl-rtab{color:var(--band-ink) !important;font-size:13px !important;font-weight:600 !important;border:0 !important;border-radius:99px !important;padding:6px 13px 4px !important;opacity:.85}
+html body .prowl-rtab:hover{background:var(--primary-soft) !important;opacity:1}
+html body .prowl-rtab.active{background:var(--plate) !important;color:var(--plate-ink) !important;opacity:1;font-weight:800 !important}
+html body .prowl-ribbon-tabs .btn-dark{background:transparent !important;color:var(--band-ink) !important;border:2px solid var(--border-strong) !important;border-radius:99px !important}
+html body .prowl-ribbon-tabs .btn-dark:hover{border-color:var(--band-ink) !important}
+html body .prowl-ribbon-tabs .btn-primary{border-radius:99px !important}
+
+/* buttons */
+html body .btn{border-radius:6px;font-weight:700}
+html body .btn-primary,html body.dark-theme .btn-primary{background:var(--plate) !important;color:var(--plate-ink) !important;border-color:var(--plate) !important}
+html body .btn-primary:hover{filter:brightness(1.12)}
+
+/* counts row: the shop sign */
+html body .prowl-ribbon-body{background:var(--bg) !important;border-bottom:0 !important;padding:10px 14px 8px !important}
+html body #rpanel-home .kpi-bar{background:var(--surface) !important;border-radius:12px !important;box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 5px var(--rule) !important;padding:10px 16px !important;gap:0 !important}
+html body .kpi-card,html body.dark-theme .kpi-card{background:transparent !important;border:0 !important;border-left:2px solid var(--border) !important;border-radius:0 !important;padding:2px 16px !important}
+html body .kpi-card:first-child{border-left:0 !important;padding-left:4px !important}
+html body .kpi-card.active-filter{box-shadow:inset 0 -4px 0 var(--fox) !important}
+html body.dark-theme .kpi-card.active-filter{box-shadow:inset 0 -4px 0 #FFFFFF !important}
+html body .kpi-label{font-size:13px !important;font-weight:600 !important;color:var(--text) !important}
+html body .kpi-val,html body .kpi-value{font-size:24px !important;font-weight:800 !important;line-height:1 !important}
+html body .kpi-card.danger .kpi-val{color:var(--stop) !important}
+html body.dark-theme .kpi-card.danger .kpi-val{color:#FF6B74 !important}
+html body .kpi-card.ok .kpi-val{color:var(--text) !important}
+html body .kpi-card.warn .kpi-val{color:#A15C00 !important}
+html body.dark-theme .kpi-card.warn .kpi-val{color:var(--amber) !important}
+
+/* panes and table */
+html body.dark-theme .workspace,html body.dark-theme .left-pane,html body.dark-theme .right-pane,
+html body.dark-theme .table-scroll,html body.dark-theme .gantt-scroll,html body.dark-theme .gantt-header,
+html body.dark-theme .gantt-month-row,html body.dark-theme .gantt-day-row,html body.dark-theme .gantt-canvas,
+html body.dark-theme .gantt-body,html body.dark-theme .toolbar,html body.dark-theme .kpi-strip,html body.dark-theme .topbar{background:#0A1633 !important;border-color:#22335C !important}
+html body.dark-theme .modal,html body.dark-theme .modal-body,html body.dark-theme .popover{background:#0A1633 !important;border-color:#33467A !important}
+html body.dark-theme .modal-hdr,html body.dark-theme .modal-ftr{background:#0E1C40 !important;border-color:#33467A !important}
+html body.dark-theme .splitter{background:#22335C !important}
+html body.dark-theme .input,html body.dark-theme .select,html body.dark-theme .date-wrap,html body.dark-theme .date-text,
+html body.dark-theme .btn,html body.dark-theme .stage-select,html body.dark-theme .subassy-btn,html body.dark-theme .notes-trigger,
+html body.dark-theme .subassy-item,html body.dark-theme .subassy-box,html body.dark-theme .zoom-box,html body.dark-theme .tech-trigger,
+html body.dark-theme .step-btn,html body.dark-theme .tech-pill-opt{background:#12224A !important;color:#FFFFFF !important;border-color:#33467A !important}
+html body.dark-theme .btn-primary,html body.dark-theme .step-btn.active{background:#FFFFFF !important;color:#003CA8 !important;border-color:#FFFFFF !important}
+html body table.build-table thead th,html body thead th.sticky-col-0,html body thead th.sticky-col-1,html body thead th.sticky-col-2{
+  background:var(--surface) !important;color:var(--text) !important;text-transform:none !important;letter-spacing:0 !important;
+  font-size:13px !important;font-weight:800 !important;border-bottom:3px solid var(--fox) !important}
+html body.dark-theme table.build-table thead th,html body.dark-theme thead th.sticky-col-0,html body.dark-theme thead th.sticky-col-1,html body.dark-theme thead th.sticky-col-2{border-bottom-color:rgba(255,255,255,.34) !important;border-right-color:#22335C !important}
+html body.dark-theme table.build-table tbody tr,html body.dark-theme table.build-table tbody td,
+html body.dark-theme table.build-table tbody td.sticky-col-0,html body.dark-theme table.build-table tbody td.sticky-col-1,
+html body.dark-theme table.build-table tbody td.sticky-col-2{background:#0A1633 !important;border-color:#22335C !important;color:#FFFFFF !important}
+html body.dark-theme table.build-table tbody tr:hover td,html body.dark-theme table.build-table tbody tr:hover td.sticky-col-0,
+html body.dark-theme table.build-table tbody tr:hover td.sticky-col-1,html body.dark-theme table.build-table tbody tr:hover td.sticky-col-2{background:#12224A !important}
+html body table.build-table tbody td{font-size:14px}
+html body .customer-cell{font-weight:700;font-size:14px}
+html body .customer-cell:hover{color:var(--fox)}
+html body.dark-theme .customer-cell:hover{color:var(--amber)}
+html body .build-id-pill,html body.dark-theme .build-id-pill{font-family:inherit !important;font-weight:800 !important;font-size:13px !important;
+  background:var(--plate) !important;color:var(--plate-ink) !important;border-radius:4px !important;padding:3px 7px 1px !important}
+html body .prowl-th-label:hover{color:var(--fox)}
+html body.dark-theme .prowl-th-label:hover{color:var(--amber)}
+
+/* gantt: today is the amber lamp */
+html body .gantt-month-cell,html body.dark-theme .gantt-month-cell{font-weight:800 !important;font-size:12px !important;color:var(--text) !important;border-color:var(--border-strong) !important}
+html body .gantt-day-cell{font-size:11px !important}
+html body.dark-theme .gantt-day-cell{background:#0A1633 !important;color:#A9B5D3 !important;border-color:#22335C !important}
+html body .gantt-day-cell.weekend{background:var(--surface-alt) !important;color:var(--text-light) !important}
+html body.dark-theme .gantt-day-cell.weekend{background:#0E1C40 !important;color:#7F8CAD !important}
+html body .gantt-day-cell.today,html body.dark-theme .gantt-day-cell.today{background:var(--amber) !important;color:#111 !important;font-weight:800 !important}
+html body .gantt-today-line{background:rgba(255,194,14,.14) !important;border-left:2px solid var(--amber) !important;border-right:0 !important}
+html body.dark-theme .gantt-grid-col{border-color:#18264B !important}
+html body.dark-theme .gantt-grid-col.weekend{background:rgba(14,28,64,.7) !important}
+html body.dark-theme .gantt-row{border-color:#22335C !important}
+html body .gantt-bar{border-radius:5px}
+html body .prog-cell input[type="range"]{accent-color:var(--fox)}
+html body.dark-theme .prog-cell input[type="range"]{accent-color:#FFFFFF;filter:none}
+html body.dark-theme .cal-btn{background:#12224A !important;color:#FFFFFF !important;border-color:#33467A !important}
+</script>
   <textarea id="prowlHtmlSource" class="hidden">&lt;!DOCTYPE html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
@@ -20346,7 +20446,9 @@ document.getElementById("ganttHeader").innerHTML =
           try { frame.contentWindow.postMessage({ type: 'DTX_THEME', mode: m }, '*'); } catch (e) {}
         };
         const mobileFix = '<style id="dtxMobileFix80">@media (max-width:768px){html,body{overflow:hidden!important;height:100%!important}html body .app{height:100vh!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}html body .workspace{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}html body .left-pane{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}html body .table-scroll{flex:none!important;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}html body .right-pane{height:420px!important;min-height:0!important;flex:none!important}html body .gantt-scroll{flex:1 1 0!important;min-height:0!important;overflow:auto!important}html body .kpi-bar{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;padding:4px 6px!important}html body .kpi-card{padding:4px 6px!important;min-height:0!important}html body .kpi-card *{font-size:11px!important;line-height:1.2!important}html body .advisor-toast-banner{font-size:11px!important;padding:6px 8px!important}}</style>';
-        frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript + mobileFix);
+        const skinEl = document.getElementById('dtxProwlSkin');
+        const skin = skinEl ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"><style id="dtx-prowl-skin">' + skinEl.textContent + '</style>' : '';
+        frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript + mobileFix).replace('</head>', skin + '</head>');
         frame.setAttribute('data-loaded', '1');
       }
     };
@@ -20389,7 +20491,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #088 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #089 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20402,9 +20504,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 88;
+    window.DTX_BUILD_NUM = 89;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #088 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #089 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20520,7 +20622,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #088</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #089</span>
         </button>
       </div>
     </div>
