@@ -241,13 +241,15 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
     }
 
     /* Blaster TV Viewport Lock: no outer window scroll, scroll only #tvWeekBuildsList, clear footer */
-    body.dtx-blaster-active { overflow: hidden !important; height: 100vh !important; }
-    #viewShopTv { height: calc(100vh - 68px); overflow: hidden; display: flex; flex-direction: column; padding-bottom: 36px; gap: 10px; }
     #viewShopTv.hidden { display: none !important; }
-    #tvSlide0 { flex: 1; min-height: 0; overflow: hidden; }
-    #tvSlide0 > div:first-child { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-    #tvWeekBuildsList { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
-    #tvBottomTickerBar { flex-shrink: 0; position: relative !important; bottom: auto !important; margin-top: auto; }
+    @media (min-width: 1024px) {   /* TV and desktop only: phones and tablets scroll normally */
+      body.dtx-blaster-active { overflow: hidden !important; height: 100vh !important; }
+      #viewShopTv { height: calc(100vh - 68px); overflow: hidden; display: flex; flex-direction: column; padding-bottom: 36px; gap: 10px; }
+      #tvSlide0 { flex: 1; min-height: 0; overflow: hidden; }
+      #tvSlide0 > div:first-child { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+      #tvWeekBuildsList { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+      #tvBottomTickerBar { flex-shrink: 0; position: relative !important; bottom: auto !important; margin-top: auto; }
+    }
     #tvBottomTickerBar {
       background: #020617;
       border-top: 2px solid #0284c7;
@@ -297,6 +299,16 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 
   </style>
 <style id="dtx-tv-bigscreen">
+#tvBuildTaskModal .text-xs { font-size: 12px !important; } #tvBuildTaskModal .text-sm { font-size: 14px !important; } #tvBuildTaskModal .text-base { font-size: 16px !important; }
+#tvBuildTaskModal .text-lg { font-size: 18px !important; } #tvBuildTaskModal .text-xl { font-size: 20px !important; } #tvBuildTaskModal .text-2xl { font-size: 24px !important; }
+#tvBuildTaskModal [class*="text-[9px]"] { font-size: 9px !important; } #tvBuildTaskModal [class*="text-[10px]"] { font-size: 10px !important; } #tvBuildTaskModal [class*="text-[11px]"] { font-size: 11px !important; }
+#tvBuildTaskModal .tv-task-row { padding-top: 8px !important; padding-bottom: 8px !important; }
+body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important; }
+body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important; }
+@media (max-width: 768px) { body:has(#viewProduction:not(.hidden)) main { padding-bottom: 44px !important; } }
+/* Everything below is sized for a 1080p TV across the shop. On phones and tablets (< 1024px)
+   Blaster uses the normal one-column layout and scrolls. */
+@media (min-width: 1024px) {
 /* Blaster big-screen sizing for a 1080p TV viewed from across the shop */
 #viewShopTv { height: calc((100vh - 68px) / var(--tvz, 1)) !important; padding-bottom: 104px !important; }
 #viewShopTv .text-xs { font-size: 22px !important; line-height: 1.3 !important; }
@@ -309,18 +321,11 @@ body.light-theme .bg-amber-400, body.light-theme .bg-amber-400 * { color: #0f172
 #viewShopTv [class*="text-[10px]"] { font-size: 18px !important; }
 #viewShopTv [class*="text-[11px]"] { font-size: 20px !important; }
 #viewShopTv .tv-task-row { padding-top: 12px !important; padding-bottom: 12px !important; }
-#tvBuildTaskModal .text-xs { font-size: 12px !important; } #tvBuildTaskModal .text-sm { font-size: 14px !important; } #tvBuildTaskModal .text-base { font-size: 16px !important; }
-#tvBuildTaskModal .text-lg { font-size: 18px !important; } #tvBuildTaskModal .text-xl { font-size: 20px !important; } #tvBuildTaskModal .text-2xl { font-size: 24px !important; }
-#tvBuildTaskModal [class*="text-[9px]"] { font-size: 9px !important; } #tvBuildTaskModal [class*="text-[10px]"] { font-size: 10px !important; } #tvBuildTaskModal [class*="text-[11px]"] { font-size: 11px !important; }
-#tvBuildTaskModal .tv-task-row { padding-top: 8px !important; padding-bottom: 8px !important; }
 #viewShopTv:not(.hidden) #tvBottomTickerBar { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; margin: 0 !important; border-radius: 0 !important; z-index: 40 !important; zoom: calc(1 / var(--tvz, 1)); }
 #viewShopTv #tvBottomTickerBar > div:first-child { font-size: 30px !important; padding: 18px 28px !important; }
 #viewShopTv #tvTickerTrack { font-size: 36px !important; line-height: 1.2 !important; }
 
 /* --- layout fit for 1920x1080 --- */
-body:has(#viewShopTv:not(.hidden)) #dtxActiveUsersBar { display: none !important; }
-body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important; }
-@media (max-width: 768px) { body:has(#viewProduction:not(.hidden)) main { padding-bottom: 44px !important; } }
 #viewShopTv { display: flex !important; flex-direction: column !important; gap: 10px !important; overflow: hidden !important; padding-bottom: 96px !important; }
 #viewShopTv > div:first-child { flex: 0 0 auto; padding: 6px 10px !important; }
 #viewShopTv > div:first-child .text-xs, #viewShopTv > div:first-child .text-sm, #viewShopTv > div:first-child [class*="text-["] { font-size: 13px !important; line-height: 1.2 !important; }
@@ -356,6 +361,13 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
 #tvSafetyTitle { font-size: 26px !important; }
 #tvToolboxBtn { display: flex !important; font-size: 18px !important; padding: 8px 12px !important; line-height: 1.2 !important; }
 #tvToolboxBtn span { font-size: 18px !important; }
+}
+#tvSafetyBody:empty { display: none !important; }
+@media (max-width: 1023px) {   /* phones and tablets */
+  #tvRadioSelect { flex: 1 1 10rem !important; min-width: 10rem !important; max-width: none !important; }
+  #tvBottomTickerBar > div:first-child { font-size: 14px !important; padding: 8px 12px !important; }
+  #tvTickerTrack { font-size: 16px !important; }
+}
 </style>
 <style id="dtx-err-readable">
 #dtxPwError, #dtxLoginError { background:#fef2f2 !important; border:1px solid #ef4444 !important; color:#7f1d1d !important; font-size:13px !important; font-weight:600 !important; line-height:1.35 !important; }
@@ -388,7 +400,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #086</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #087</span>
               </span>
             </div>
 
@@ -12413,39 +12425,39 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
         document.getElementById('tvToolboxModal').classList.remove('hidden');
       };
 
-      const DAILY_SAFETY_TALKS = [   // keep these short and plain: a few words and one or two sentences
-        { cat: 'Road', title: 'Safety cones', body: 'Cones go out before you step onto the road. Set them upstream of your work, every time.' },
-        { cat: 'PPE', title: 'High-vis vest', body: 'Vest on before you leave the truck. Zipped up, not hanging open.' },
-        { cat: 'Shop', title: 'Housekeeping', body: 'Clean as you go. Clear your bench and the aisle before lunch and before you leave.' },
-        { cat: 'Quality', title: 'Quality', body: 'Check your own work before it moves on. If it is not right, stop and say so.' },
-        { cat: 'PPE', title: 'Safety glasses', body: 'Glasses on whenever a tool is running, even for a quick cut.' },
-        { cat: 'PPE', title: 'Hearing protection', body: 'If you have to shout to be heard, wear ear plugs.' },
-        { cat: 'PPE', title: 'Gloves', body: 'Cut gloves for sheet metal. Gloves off near drills and spinning tools.' },
-        { cat: 'Shop', title: 'Lifting', body: 'Bend your knees and keep it close. Heavy or awkward? Ask for a hand.' },
-        { cat: 'Shop', title: 'Ladders', body: 'Three points of contact. Never stand on the top step.' },
-        { cat: 'Electrical', title: 'Lock out', body: 'Lock it and tag it before you open it up.' },
-        { cat: 'Electrical', title: 'Batteries', body: 'Fuse out before you wire. Take off rings and watches.' },
-        { cat: 'Shop', title: 'Power tools', body: 'Check the cord and the guard before you plug in.' },
-        { cat: 'Emergency', title: 'Fire extinguisher', body: 'Know where it is. Keep it clear.' },
-        { cat: 'Emergency', title: 'First aid kit', body: 'Know where it is. Tell the lead if you used something from it.' },
-        { cat: 'Shop', title: 'Slips and trips', body: 'Wipe up spills now. Coil hoses and cords.' },
-        { cat: 'Shop', title: 'Pallet jack', body: 'Look before you move it. Push, do not pull.' },
-        { cat: 'Vehicles', title: 'Seatbelts', body: 'Seatbelt on, every trip, even across town.' },
-        { cat: 'Vehicles', title: 'Phones and driving', body: 'Phone down while you drive. Pull over to call.' },
-        { cat: 'Vehicles', title: 'Winter driving', body: 'Clear all the snow off the truck. Slow down on ice.' },
-        { cat: 'Health', title: 'Cold weather', body: 'Dress in layers. Warm up in the truck between jobs.' },
-        { cat: 'Health', title: 'Water', body: 'Drink water through the day, not just at lunch.' },
-        { cat: 'Health', title: 'Tired?', body: 'Say so. Take the simple job today.' },
-        { cat: 'Shop', title: 'Speak up', body: 'See something unsafe? Say it. Anyone can stop the job.' },
-        { cat: 'Shop', title: 'Near misses', body: 'Almost got hurt? Report it so it does not happen next time.' },
-        { cat: 'Quality', title: 'Labels', body: 'Every part and bin labelled. No label, do not use it.' },
-        { cat: 'Shop', title: 'Chemicals', body: 'Read the label. Put the lid back on.' },
-        { cat: 'Quality', title: 'Sharp edges', body: 'Deburr it before it moves on.' },
-        { cat: 'Shop', title: 'Hand tools', body: 'Right tool for the job. Put it back when you are done.' },
-        { cat: 'Emergency', title: 'Exits', body: 'Know two ways out. Keep the doors clear.' },
-        { cat: 'Electrical', title: 'Soldering', body: 'Iron back in its stand. Fan on for the fumes.' },
-        { cat: 'Shop', title: 'Compressed air', body: 'Never point it at a person or blow off your clothes.' },
-        { cat: 'Quality', title: 'Count it', body: 'Count the parts before you start and before you pack.' }
+      const DAILY_SAFETY_TALKS = [   // just the key idea: a few words, no description (body stays empty)
+        { cat: 'Road', title: 'Safety cones', body: '' },
+        { cat: 'PPE', title: 'High-vis vest', body: '' },
+        { cat: 'Shop', title: 'Housekeeping', body: '' },
+        { cat: 'Quality', title: 'Quality', body: '' },
+        { cat: 'PPE', title: 'Safety glasses', body: '' },
+        { cat: 'PPE', title: 'Hearing protection', body: '' },
+        { cat: 'PPE', title: 'Gloves', body: '' },
+        { cat: 'Shop', title: 'Lifting', body: '' },
+        { cat: 'Shop', title: 'Ladders', body: '' },
+        { cat: 'Electrical', title: 'Lock out', body: '' },
+        { cat: 'Electrical', title: 'Batteries', body: '' },
+        { cat: 'Shop', title: 'Power tools', body: '' },
+        { cat: 'Emergency', title: 'Fire extinguisher', body: '' },
+        { cat: 'Emergency', title: 'First aid kit', body: '' },
+        { cat: 'Shop', title: 'Slips and trips', body: '' },
+        { cat: 'Shop', title: 'Pallet jack', body: '' },
+        { cat: 'Vehicles', title: 'Seatbelts', body: '' },
+        { cat: 'Vehicles', title: 'Phones and driving', body: '' },
+        { cat: 'Vehicles', title: 'Winter driving', body: '' },
+        { cat: 'Health', title: 'Cold weather', body: '' },
+        { cat: 'Health', title: 'Water', body: '' },
+        { cat: 'Health', title: 'Tired?', body: '' },
+        { cat: 'Shop', title: 'Speak up', body: '' },
+        { cat: 'Shop', title: 'Near misses', body: '' },
+        { cat: 'Quality', title: 'Labels', body: '' },
+        { cat: 'Shop', title: 'Chemicals', body: '' },
+        { cat: 'Quality', title: 'Sharp edges', body: '' },
+        { cat: 'Shop', title: 'Hand tools', body: '' },
+        { cat: 'Emergency', title: 'Exits', body: '' },
+        { cat: 'Electrical', title: 'Soldering', body: '' },
+        { cat: 'Shop', title: 'Compressed air', body: '' },
+        { cat: 'Quality', title: 'Count it', body: '' }
       ];
 
       function getAutoDailySafetyTalk(dateStr) {
@@ -12594,6 +12606,7 @@ body:has(#viewProduction:not(.hidden)) footer.mt-auto { display: none !important
       async function loadAllRadioStations() {
         radioStatus.textContent = 'Loading...';
         let list = [...mineStations(), ...MH_DEFAULTS, ...SOMAFM_DEFAULTS, ...CA_DEFAULTS];
+        ALL_RADIO_STATIONS = list.slice();   // show the built-in stations now; the online directory adds more later
         renderRadioDropdown();
         try {
           const sfRes = await fetch('https://api.somafm.com/channels.json');
@@ -20284,7 +20297,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #084 • 2026-12-16</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #087 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20299,7 +20312,7 @@ document.getElementById("ganttHeader").innerHTML =
   <script>
     window.DTX_BUILD_NUM = 84;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #084 • 2026-12-16';
+    window.DTX_BUILD_TAG = 'Build #087 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20415,7 +20428,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #084</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #087</span>
         </button>
       </div>
     </div>
