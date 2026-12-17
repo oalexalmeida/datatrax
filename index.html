@@ -369,6 +369,12 @@ body:not(.light-theme) #viewShopTv .bl-head{border-bottom-color:rgba(255,255,255
 #viewShopTv .bl-today{display:flex;flex-direction:column;min-height:0}
 #viewShopTv .bl-head-row{display:flex;align-items:baseline;gap:.4em 1em;flex-wrap:wrap}
 #viewShopTv .bl-head-row p{margin:0;color:var(--faint);font-size:.85em}
+#viewShopTv .bl-wk{display:flex;align-items:center;gap:.4em}
+#viewShopTv .bl-wk button{min-width:44px;min-height:44px;border-radius:99px;border:2px solid var(--line);background:transparent;font-size:1.3em;font-weight:800;line-height:1;cursor:pointer;padding:0 .3em}
+#viewShopTv .bl-wk button:hover{border-color:var(--ink)}
+#viewShopTv #tvWkNow{font-size:.75em;font-weight:700;padding:0 .9em;background:var(--code-bg);color:var(--code-ink);border-color:var(--code-bg)}
+#viewShopTv .bl-task.bl-now{font-weight:800}
+#viewShopTv .bl-task.bl-now span{color:var(--ink);font-weight:600}
 #viewShopTv .bl-link{margin-inline-start:auto;background:transparent;border:0;color:var(--faint);text-decoration:underline;font-size:.75em;cursor:pointer;min-height:32px}
 #viewShopTv .bl-checkin{display:flex;flex-wrap:wrap;align-items:center;gap:.35em;margin-top:.6em;font-size:.72em;color:var(--faint)}
 #viewShopTv .bl-checkin b{font-weight:700;margin-inline-end:.2em}
@@ -524,7 +530,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #091</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #092</span>
               </span>
             </div>
 
@@ -1263,7 +1269,12 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
       <div id="tvSlide0" class="bl-main">
         <section class="bl-sign bl-today" aria-labelledby="tvBlTodayH">
           <div class="bl-head-row">
-            <h2 id="tvBlTodayH">On the floor today</h2>
+            <span class="bl-wk">
+              <button type="button" id="tvWkPrev" aria-label="Previous week">‹</button>
+              <h2 id="tvBlTodayH" aria-live="polite">This week</h2>
+              <button type="button" id="tvWkNext" aria-label="Next week">›</button>
+              <button type="button" id="tvWkNow" class="hidden">Back to this week</button>
+            </span>
             <p id="tvBlShown"></p>
             <button id="tvJumpProwlBtn" type="button" class="bl-link">Edit in Prowl</button>
           </div>
@@ -11311,6 +11322,15 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
         const stageShortMap = { bom: 'BOM', pick: 'Pick', sub: 'Sub-Assy', main: 'MA + QC1', qc2: 'QC', pack: 'Pack', pd: 'Drill', pw: 'Wiring' };
         const groupedBuildsToday = [];
         const otherActiveRows = [];
+        // Week shown on the board: Monday to Sunday, moved with the ‹ › buttons
+        const wkOff = Number(window._tvWeekOffset) || 0;
+        const _t0 = new Date(TODAY + 'T00:00:00');
+        const wkStart = addDaysStrTv(TODAY, -((_t0.getDay() + 6) % 7) + wkOff * 7);
+        const wkEnd = addDaysStrTv(wkStart, 6);
+        const _thu = new Date(addDaysStrTv(wkStart, 3) + 'T00:00:00');
+        const _jan4 = new Date(_thu.getFullYear(), 0, 4);
+        const wkNum = 1 + Math.round(((_thu - _jan4) / 86400000 - 3 + ((_jan4.getDay() + 6) % 7)) / 7);
+        const inWeek = (start, end) => start <= wkEnd && end >= wkStart;
 
         tvShownBuilds.forEach(b => {
           const buildTasksToday = [];
@@ -11318,8 +11338,9 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
             b.blocks.forEach(blk => {
               if (!blk || blk.done || !blk.start) return;
               const end = addDaysStrTv(blk.start, Math.max(0, (Number(blk.days) || 1) - 1));
-              if (blk.start <= TODAY && TODAY <= end) {
+              if (inWeek(blk.start, end)) {
                 buildTasksToday.push({
+                  start: blk.start, today: blk.start <= TODAY && TODAY <= end,
                   stage: stageShortMap[blk.key] || blk.key,
                   tech: blk.tech || 'Unassigned',
                   pct: Number(blk.pct) || 0,
@@ -11333,8 +11354,9 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               const pb = b.postBlocks[pk];
               if (!pb || pb.na || pb.done || !pb.start) return;
               const end = addDaysStrTv(pb.start, Math.max(0, (Number(pb.days) || 1) - 1));
-              if (pb.start <= TODAY && TODAY <= end) {
+              if (inWeek(pb.start, end)) {
                 buildTasksToday.push({
+                  start: pb.start, today: pb.start <= TODAY && TODAY <= end,
                   stage: stageShortMap[pk],
                   tech: pb.tech || 'Unassigned',
                   pct: Number(pb.pct) || 0,
@@ -11345,7 +11367,8 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
           }
           const filteredTasks = _tvTechFilter ? buildTasksToday.filter(t => t.tech === _tvTechFilter) : buildTasksToday;
           if (filteredTasks.length) {
-            groupedBuildsToday.push({ b, tasks: filteredTasks });
+            filteredTasks.sort((x, y) => x.start < y.start ? -1 : (x.start > y.start ? 1 : 0));
+            groupedBuildsToday.push({ b, tasks: filteredTasks, first: filteredTasks[0].start });
           } else if (!_tvTechFilter) {
             otherActiveRows.push(b);
           }
@@ -11378,7 +11401,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
           const tags = tvTags(b, true);
           const tasksHtml = tasks.map(task => {
             const tCol = (task.tech && techColorMap[task.tech.toLowerCase()]) ? techColorMap[task.tech.toLowerCase()] : '#94A3B8';
-            return `<span class="bl-task"><i style="background:${tCol}"></i>${tvEsc(task.tech)}, ${tvEsc(task.stage)} <span>${tvEsc(task.span)}</span></span>`;
+            return `<span class="bl-task${task.today && wkOff === 0 ? ' bl-now' : ''}"><i style="background:${tCol}"></i>${tvEsc(task.tech)}, ${tvEsc(task.stage)} <span>${tvEsc(task.span)}</span></span>`;
           }).join('');
           return `<article data-tv-build="${tvEsc(b.id)}" class="bl-build${stopped ? ' bl-stopped' : ''}${tvAlertCls(b)}">
               <div class="bl-top">
@@ -11401,17 +11424,24 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
 
         const tvListEl = document.getElementById('tvWeekBuildsList');
         const shownEl = document.getElementById('tvBlShown');
+        groupedBuildsToday.sort((x, y) => ((y.b.isPriority ? 1 : 0) - (x.b.isPriority ? 1 : 0)) || (x.first < y.first ? -1 : (x.first > y.first ? 1 : 0)));
+        const wkH = document.getElementById('tvBlTodayH');
+        if (wkH) wkH.textContent = 'Week ' + wkNum;
+        const wkNow = document.getElementById('tvWkNow');
+        if (wkNow) wkNow.classList.toggle('hidden', wkOff === 0);
+        const _md = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
         if (shownEl) {
           const nTasks = groupedBuildsToday.reduce((n, g) => n + g.tasks.length, 0);
-          shownEl.textContent = _tvTechFilter ? `Showing ${_tvTechFilter}'s work` : `${groupedBuildsToday.length} builds, ${nTasks} tasks`;
+          const span = `${_md(wkStart)} to ${_md(wkEnd)}${wkOff === 0 ? ', this week' : ''}`;
+          shownEl.textContent = _tvTechFilter ? `${span}. Showing ${_tvTechFilter}'s work` : `${span}. ${groupedBuildsToday.length} ${groupedBuildsToday.length === 1 ? 'build' : 'builds'}, ${nTasks} ${nTasks === 1 ? 'task' : 'tasks'}`;
         }
         if (!groupedBuildsToday.length && !otherActiveRows.length) {
           tvListEl.innerHTML = _tvTechFilter
-            ? `<p class="bl-empty">${tvEsc(_tvTechFilter)} has nothing on the floor today.</p>`
+            ? `<p class="bl-empty">${tvEsc(_tvTechFilter)} has nothing scheduled in week ${wkNum}.</p>`
             : '<p class="bl-empty">No active builds in Prowl yet.</p>';
         } else {
-          tvListEl.innerHTML = groupedBuildsToday.map(renderTvGroupedBuild).join('') +
-            (otherActiveRows.length ? `<div class="bl-later"><h3>Not on the floor today</h3>${otherActiveRows.map(renderTvFallbackRow).join('')}</div>` : '');
+          tvListEl.innerHTML = (groupedBuildsToday.length ? groupedBuildsToday.map(renderTvGroupedBuild).join('') : `<p class="bl-empty">Nothing scheduled in week ${wkNum}.</p>`) +
+            (otherActiveRows.length ? `<div class="bl-later"><h3>Not scheduled in week ${wkNum}</h3>${otherActiveRows.map(renderTvFallbackRow).join('')}</div>` : '');
         }
         // External Services & Tech Summary (Live Google Calendar Agenda)
         const gasBuilds = active.filter(b => (b.type || '').toLowerCase().includes('gas') || b.includesInstall);
@@ -20505,7 +20535,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #091 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #092 • 2026-12-17</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20518,9 +20548,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 91;
+    window.DTX_BUILD_NUM = 92;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #091 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #092 • 2026-12-17';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20636,7 +20666,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #091</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #092</span>
         </button>
       </div>
     </div>
@@ -20674,26 +20704,17 @@ document.getElementById("ganttHeader").innerHTML =
   setInterval(tick,1000); document.addEventListener('DOMContentLoaded',tick);
 })();
 </script>
-<script id="dtx-tv-autoscroll">
+<script id="dtx-tv-weeknav">
 (function(){
-  var PX_PER_SEC=45, EDGE_PAUSE=4000, USER_PAUSE=30000;
-  var pos=0, holdUntil=0, last=performance.now(), dir=1;
-  function list(){return document.getElementById('tvWeekBuildsList');}
-  function tvVisible(){var v=document.getElementById('viewShopTv');return v&&!v.classList.contains('hidden');}
-  function modalOpen(){var m=document.getElementById('tvBuildTaskModal');return m&&!m.classList.contains('hidden');}
-  ['pointerdown','touchstart','wheel','keydown'].forEach(function(ev){
-    document.addEventListener(ev,function(e){var l=list();if(l&&e.target&&l.contains(e.target)){holdUntil=Date.now()+USER_PAUSE;pos=l.scrollTop;}},{passive:true,capture:true});
+  var IDLE_MS=120000, lastTouch=Date.now();
+  function go(d){ window._tvWeekOffset = d === 0 ? 0 : (Number(window._tvWeekOffset)||0) + d; if (window.renderShopTv) window.renderShopTv(); var l=document.getElementById('tvWeekBuildsList'); if(l) l.scrollTop=0; }
+  document.addEventListener('click', function(e){
+    var t=e.target.closest && e.target.closest('#tvWkPrev,#tvWkNext,#tvWkNow'); if(!t) return;
+    go(t.id==='tvWkPrev' ? -1 : (t.id==='tvWkNext' ? 1 : 0));
   });
-  setInterval(function(){
-    var now=performance.now(), dt=(now-last)/1000; last=now;
-    var l=list(); if(!l||!tvVisible()||modalOpen()) return;
-    var max=l.scrollHeight-l.clientHeight; if(max<=4){l.scrollTop=0;return;}
-    if(Date.now()<holdUntil){pos=l.scrollTop;return;}
-    pos+=dir*PX_PER_SEC*dt;
-    if(pos>=max){pos=max;dir=-1;holdUntil=Date.now()+EDGE_PAUSE;}
-    else if(pos<=0){pos=0;dir=1;holdUntil=Date.now()+EDGE_PAUSE;}
-    l.scrollTop=pos;
-  },50);
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(){ lastTouch=Date.now(); },{passive:true,capture:true}); });
+  // nobody touched the board for 2 minutes: go back to this week
+  setInterval(function(){ if ((Number(window._tvWeekOffset)||0)!==0 && Date.now()-lastTouch>IDLE_MS) go(0); }, 10000);
 })();
 </script>
 </body>
