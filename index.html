@@ -316,6 +316,8 @@ body.light-theme #viewShopTv{
   --band:#0B1A3D; --soft:#E8EDF7;
 }
 #viewShopTv.hidden{display:none !important}
+main > section[id^="view"]{scroll-margin-top:80px}
+@media (min-width:1024px){body:has(#viewShopTv:not(.hidden)) main{padding-bottom:0 !important}}
 #viewShopTv .hidden{display:none !important}
 body:has(#viewShopTv:not(.hidden)):not(.light-theme){background-color:#040B1F !important}
 body.light-theme:has(#viewShopTv:not(.hidden)){background-color:#FFFFFF !important}
@@ -558,7 +560,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #093</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #094</span>
               </span>
             </div>
 
@@ -20539,7 +20541,9 @@ document.getElementById("ganttHeader").innerHTML =
         const mobileFix = '<style id="dtxMobileFix80">@media (max-width:768px){html,body{overflow:hidden!important;height:100%!important}html body .app{height:100vh!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}html body .workspace{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}html body .left-pane{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}html body .table-scroll{flex:none!important;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}html body .right-pane{height:420px!important;min-height:0!important;flex:none!important}html body .gantt-scroll{flex:1 1 0!important;min-height:0!important;overflow:auto!important}html body .kpi-bar{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;padding:4px 6px!important}html body .kpi-card{padding:4px 6px!important;min-height:0!important}html body .kpi-card *{font-size:11px!important;line-height:1.2!important}html body .advisor-toast-banner{font-size:11px!important;padding:6px 8px!important}}</style>';
         const skinEl = document.getElementById('dtxProwlSkin');
         const skin = skinEl ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"><style id="dtx-prowl-skin">' + skinEl.textContent + '</style>' : '';
-        frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript + mobileFix).replace('</head>', skin + '</head>');
+        // size the two top scrollbars to their panes (Prowl looked for a missing #buildTable, so the left one never showed)
+        const fitBars = '<script>(function(){function fit(){try{var t=document.getElementById("tableScroll"),ti=document.getElementById("topTableHInner"),g=document.getElementById("ganttCanvas"),gi=document.getElementById("topGanttHInner");if(t&&ti)ti.style.width=t.scrollWidth+"px";if(g&&gi)gi.style.width=g.scrollWidth+"px";}catch(e){}}addEventListener("load",fit);addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setInterval(fit,1500);})();<\/script>';
+        frame.srcdoc = srcEl.value.replace('<head>', '<head>' + initScript + mobileFix).replace('</head>', skin + fitBars + '</head>');
         frame.setAttribute('data-loaded', '1');
       }
     };
@@ -20582,7 +20586,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #093 • 2026-12-17</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #094 • 2026-12-18</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20595,9 +20599,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 93;
+    window.DTX_BUILD_NUM = 94;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #093 • 2026-12-17';
+    window.DTX_BUILD_TAG = 'Build #094 • 2026-12-18';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20713,7 +20717,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #093</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #094</span>
         </button>
       </div>
     </div>
@@ -20743,6 +20747,7 @@ document.getElementById("ganttHeader").innerHTML =
     var now=new Date(), c=document.getElementById('tvBlClock'), d=document.getElementById('tvBlDate');
     if(c) c.textContent=now.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});
     if(d) d.textContent=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+    if(window.innerWidth>=1024 && window.scrollY>0) window.scrollTo(0,0);   // the TV board never scrolls the page
     var top=Math.round(v.getBoundingClientRect().top+window.scrollY);
     document.documentElement.style.setProperty('--dtx-top',top+'px');
     var a=document.getElementById('tvAudioEl'), box=document.getElementById('tvRadioBox');
