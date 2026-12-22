@@ -456,6 +456,12 @@ body:not(.light-theme) #viewShopTv .bl-why{color:#FF6B74}
 #viewShopTv .bl-chip b{flex:none;font-weight:800}
 #viewShopTv .bl-chip i{order:3;flex:0 0 100%;min-width:0;font-style:normal;font-weight:600;font-size:.9em;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #viewShopTv .bl-chip span{flex:1 1 auto;min-width:0;text-align:right;font-weight:400;color:var(--faint);font-size:.88em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewShopTv .bl-gridwrap{container-type:inline-size}
+@container (min-width:760px){
+  #viewShopTv .bl-chip{flex-wrap:nowrap}
+  #viewShopTv .bl-chip i{order:0;flex:1 1 auto;font-size:.95em}
+  #viewShopTv .bl-chip span{flex:none}
+}
 #viewShopTv .bl-chip.bl-calert{animation:blAlert 1.2s steps(1) infinite}
 @media (prefers-reduced-motion:reduce){#viewShopTv .bl-chip.bl-calert{animation:none;box-shadow:inset 0 0 0 3px var(--al);background:var(--al-bg)}}
 #viewShopTv .bl-later{margin-top:.4em;padding-top:.7em;border-top:3px solid var(--line)}
@@ -516,7 +522,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
   #viewShopTv .bl-tools{display:none}
   #viewShopTv #tvBottomTickerBar{position:sticky !important;bottom:0;font-size:1em;z-index:30}
   #viewShopTv .bl-crew button{min-height:40px;font-size:.85em;padding:.1em .7em 0}
-  #viewShopTv .bl-grid{min-width:44em}
+  #viewShopTv .bl-grid{min-width:24em}
   #viewShopTv .bl-grid thead th:first-child{width:6.5em}
   #viewShopTv .bl-task{flex-wrap:wrap}
 }
@@ -1316,10 +1322,10 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
         <section class="bl-sign bl-today" aria-labelledby="tvBlTodayH">
           <div class="bl-head-row">
             <span class="bl-wk">
-              <button type="button" id="tvWkPrev" aria-label="Previous week">‹</button>
-              <h2 id="tvBlTodayH" aria-live="polite">This week</h2>
-              <button type="button" id="tvWkNext" aria-label="Next week">›</button>
-              <button type="button" id="tvWkNow" class="hidden">Back to this week</button>
+              <button type="button" id="tvWkPrev" aria-label="Previous day">‹</button>
+              <h2 id="tvBlTodayH" aria-live="polite">Today</h2>
+              <button type="button" id="tvWkNext" aria-label="Next day">›</button>
+              <button type="button" id="tvWkNow" class="hidden">Back to today</button>
             </span>
             <p id="tvBlShown"></p>
             <button id="tvJumpProwlBtn" type="button" class="bl-link">Edit in Prowl</button>
@@ -11368,12 +11374,18 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
         const stageShortMap = { bom: 'BOM', pick: 'Pick', sub: 'Sub-Assy', main: 'MA + QC1', qc2: 'QC', pack: 'Pack', pd: 'Drill', pw: 'Wiring' };
         const groupedBuildsToday = [];
         const otherActiveRows = [];
-        // Week shown on the board: Monday to Sunday, moved with the ‹ › buttons
+        // Days shown on the board: yesterday, today, tomorrow (working days, Mon-Fri).
+        // The ‹ › buttons move the middle day one working day at a time.
         const wkOff = Number(window._tvWeekOffset) || 0;
-        const _t0 = new Date(TODAY + 'T00:00:00');
-        const wkStart = addDaysStrTv(TODAY, -((_t0.getDay() + 6) % 7) + wkOff * 7);
-        const wkEnd = addDaysStrTv(wkStart, 6);
-        const _thu = new Date(addDaysStrTv(wkStart, 3) + 'T00:00:00');
+        const _isWk = (iso) => { const g = new Date(iso + 'T00:00:00').getDay(); return g > 0 && g < 6; };
+        const _stepWork = (iso, dir) => { let d = addDaysStrTv(iso, dir); while (!_isWk(d)) d = addDaysStrTv(d, dir); return d; };
+        let _mid = _isWk(TODAY) ? TODAY : _stepWork(TODAY, 1);
+        for (let i = 0; i < Math.abs(wkOff); i++) _mid = _stepWork(_mid, wkOff > 0 ? 1 : -1);
+        const tvDays3 = [_stepWork(_mid, -1), _mid, _stepWork(_mid, 1)];
+        const wkStart = tvDays3[0];
+        const wkEnd = tvDays3[2];
+        const _t0 = new Date(_mid + 'T00:00:00');
+        const _thu = new Date(addDaysStrTv(_mid, 3 - ((_t0.getDay() + 6) % 7)) + 'T00:00:00');
         const _jan4 = new Date(_thu.getFullYear(), 0, 4);
         const wkNum = 1 + Math.round(((_thu - _jan4) / 86400000 - 3 + ((_jan4.getDay() + 6) % 7)) / 7);
         const inWeek = (start, end) => start <= wkEnd && end >= wkStart;
@@ -11472,17 +11484,17 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
         const shownEl = document.getElementById('tvBlShown');
         groupedBuildsToday.sort((x, y) => ((y.b.isPriority ? 1 : 0) - (x.b.isPriority ? 1 : 0)) || (x.first < y.first ? -1 : (x.first > y.first ? 1 : 0)));
         const wkH = document.getElementById('tvBlTodayH');
-        if (wkH) wkH.textContent = 'Week ' + wkNum;
+        if (wkH) wkH.textContent = _mid === TODAY ? 'Today' : new Date(_mid + 'T00:00:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
         const wkNow = document.getElementById('tvWkNow');
         if (wkNow) wkNow.classList.toggle('hidden', wkOff === 0);
         const _md = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
         if (shownEl) {
           const nTasks = groupedBuildsToday.reduce((n, g) => n + g.tasks.length, 0);
-          const span = `${_md(wkStart)} to ${_md(wkEnd)}${wkOff === 0 ? ', this week' : ''}`;
+          const span = `Week ${wkNum}, ${_md(wkStart)} to ${_md(wkEnd)}`;
           shownEl.textContent = _tvTechFilter ? `${span}. Showing ${_tvTechFilter}'s work` : `${span}. ${groupedBuildsToday.length} ${groupedBuildsToday.length === 1 ? 'build' : 'builds'}, ${nTasks} ${nTasks === 1 ? 'task' : 'tasks'}`;
         }
         // Tech by day grid: who does what each day of the shown week
-        const wkDays = [0, 1, 2, 3, 4, 5, 6].map(i => addDaysStrTv(wkStart, i));
+        const wkDays = tvDays3;
         const cells = {};
         groupedBuildsToday.forEach(({ b, tasks }) => tasks.forEach(t => wkDays.forEach(d => {
           if (t.start <= d && d <= t.end) {
@@ -11491,11 +11503,12 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
             (cells[k][d] = cells[k][d] || []).push({ b, stage: t.stage });
           }
         })));
-        const showDays = wkDays.filter((d, i) => i < 5 || Object.values(cells).some(c => c[d]));
+        const showDays = wkDays;
         const techRows = (pTechs || []).map(t => typeof t === 'string' ? { name: t } : t).filter(t => t && t.name);
         Object.keys(cells).forEach(n => { if (!techRows.some(t => t.name === n)) techRows.push({ name: n, color: '#94A3B8' }); });
         techRows.sort((x, y) => (x.name === 'Unassigned') - (y.name === 'Unassigned'));
-        const dayHdr = (d) => { const dt = new Date(d + 'T00:00:00'); return `<th class="${d === TODAY ? 'bl-t' : ''}">${dt.toLocaleDateString('en-CA', { weekday: 'short' })} <b>${dt.getDate()}</b></th>`; };
+        const _rel = { [_stepWork(TODAY, -1)]: 'Yesterday', [TODAY]: 'Today', [_stepWork(TODAY, 1)]: 'Tomorrow' };
+        const dayHdr = (d) => { const dt = new Date(d + 'T00:00:00'); return `<th class="${d === TODAY ? 'bl-t' : ''}">${_rel[d] ? _rel[d] + ' · ' : ''}${dt.toLocaleDateString('en-CA', { weekday: 'short' })} <b>${dt.getDate()}</b></th>`; };
         const chip = (it) => `<button type="button" class="bl-chip${tvAlertCls(it.b).replace(/ bl-alert /, ' bl-calert ')}" data-tv-build="${tvEsc(it.b.id)}" title="${tvEsc((it.b.buildCode || it.b.id) + ' — ' + (it.b.customer || '') + ' — ' + it.stage)}"><b>${tvEsc(it.b.buildCode || it.b.id)}</b><i>${tvEsc(it.b.customer || '')}</i><span>${tvEsc(it.stage)}</span></button>`;
         if (!techRows.length) {
           tvListEl.innerHTML = '<p class="bl-empty">No techs or scheduled work in Prowl yet.</p>';
