@@ -573,7 +573,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">DATATRAX</span>
               <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #095</span>
+                <span class="dtx-hdr-long">Master Intranet Operating System •&nbsp;</span><span id="dtxHeaderBuildTag" class="font-mono font-bold text-cyan-300 ml-1">Build #096</span>
               </span>
             </div>
 
@@ -20233,13 +20233,63 @@ document.getElementById("ganttHeader").innerHTML =
     if (bs) cur.info = "Prowl status: " + bs + " | " + cur.info;
     if (cur.n === 2 &amp;&amp; b.hasMissingParts) {
       var mi = (b.missingItems || []).filter(function(m) { return !m.received; });
-      if (mi.length) cur.info += " | Missing: " + mi.map(function(m) { return m.item + (m.eta ? " (ETA " + m.eta + ")" : ""); }).join("; ");
+      if (mi.length) {
+        cur.missing = "Missing: " + mi.map(function(m) { return m.item + (m.eta ? " (ETA " + m.eta + ")" : ""); }).join("; ");
+        cur.info += " | " + cur.missing;
+      }
     }
+    /* Salesforce note, same layout the team types by hand:
+       DD/MM/YY (AA) - POD / one status line / (stage 3: sub-assembly list) / dashes */
+    var head = sfDMYshort(todayISO()) + " (" + sfInitials() + ") - POD";
+    var subLines = sfSubLines(b);
+    var mainSub = subs.filter(function(s) { return /^(main\s*)?ass(y|embly)$/i.test(String(s.name || "").trim()); })[0];
+    var mainBlk = bk.main || {};
     st.forEach(function(x) {
-      x.sig = [x.status, x.pct, x.tech, x.start, x.info].join("~");
-      x.note = sfDMY(todayISO()) + ', "' + sfInitials() + '", ' + x.info;
+      x.sig = [x.status, x.pct, x.tech, x.start, x.info, x.n === 3 ? subLines.join("|") : ""].join("~");
+      var who = x.tech ? " Tech: " + x.tech + "." : "";
+      var lines = [head];
+      if (x.n === 3) {
+        var line;
+        if (x.done || (mainSub &amp;&amp; mainSub.completedDate) || mainBlk.done) line = "Main assy complete.";
+        else if ((mainSub &amp;&amp; Number(mainSub.progressPct) &gt; 0) || Number(mainBlk.pct) &gt; 0) line = "Main assy in progress.";
+        else if (x.pct &gt; 0) line = "Sub assys in progress.";
+        else line = "Assembly not started.";
+        lines.push(line + who, "", "Sub-assembly status:", "");
+        lines = lines.concat(subLines);
+      } else {
+        var word = x.done ? "Complete." : (x.pct &gt; 0 ? "In progress (" + x.pct + "%)." : "Not started.");
+        lines.push(word + who);
+        if (x.missing) lines.push(x.missing);
+      }
+      lines.push(SF_DASH);
+      x.note = lines.join("\n");
     });
     return st;
+  }
+  var SF_DASH = "--------------------------------";
+  function sfDMYshort(iso) { return iso &amp;&amp; /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(2, 4) : ""; }
+  /* Fixed Salesforce sub-assembly list, in its order. Qty = build qty x per-unit count; 00 = not used. */
+  var SF_SUB_LIST = [
+    ["Lightbars", /^light\s*bars?$/i], ["Solar panels", /^solar/i], ["Enclosures", /^enclos/i],
+    ["Cables kit", /^cabl/i], ["Signs", /^signs?$/i], ["Post drilling", /^post\s*drill/i]
+  ];
+  function sfPad2(n) { n = Math.max(0, Math.round(Number(n) || 0)); return n &lt; 10 ? "0" + n : String(n); }
+  function sfSubWord(s) { return s.na ? "N/A" : (s.completedDate ? "Complete" : (Number(s.progressPct) &gt; 0 ? "In progress" : "Pending")); }
+  function sfSubLines(b) {
+    var subs = Array.isArray(b.subAssemblies) ? b.subAssemblies : [];
+    var used = [], out = [];
+    var qtyOf = function(s) { return sfPad2((Number(b.qty) || 0) * (Number(s.mult) || 1)); };
+    SF_SUB_LIST.forEach(function(d) {
+      var s = subs.filter(function(x) { return d[1].test(String(x.name || "").trim()); })[0];
+      if (s) used.push(s);
+      out.push(!s || s.na ? "00 " + d[0] + " - N/A" : qtyOf(s) + " " + d[0] + " - " + sfSubWord(s));
+    });
+    subs.forEach(function(s) {
+      var nm = String(s.name || "").trim();
+      if (used.indexOf(s) &gt; -1 || /^((main\s*)?ass(y|embly)|qc\s*[12]|pack.*|post\s*wiring)$/i.test(nm)) return;
+      out.push((s.na ? "00" : qtyOf(s)) + " " + nm + " - " + sfSubWord(s));
+    });
+    return out;
   }
 
   function sfActive() { return builds.filter(function(b) { return !b.archived; }); }
@@ -20321,7 +20371,7 @@ document.getElementById("ganttHeader").innerHTML =
         var row = document.createElement("div");
         row.style.cssText = "display:flex;gap:6px;align-items:flex-start;margin-top:6px;border-top:1px dashed #e2e8f0;padding-top:6px;";
         var tx = document.createElement("div"); tx.style.cssText = "flex:1;";
-        tx.innerHTML = "&lt;b&gt;&lt;/b&gt; → &lt;span&gt;&lt;/span&gt;&lt;div style='font-family:ui-monospace,monospace;background:#f1f5f9;border-radius:6px;padding:4px 6px;margin-top:3px;word-break:break-word;'&gt;&lt;/div&gt;";
+        tx.innerHTML = "&lt;b&gt;&lt;/b&gt; → &lt;span&gt;&lt;/span&gt;&lt;div style='font-family:ui-monospace,monospace;background:#f1f5f9;border-radius:6px;padding:4px 6px;margin-top:3px;word-break:break-word;white-space:pre-wrap;'&gt;&lt;/div&gt;";
         tx.querySelector("b").textContent = s.sfName;
         tx.querySelector("span").textContent = s.status + (s.tech ? " • " + s.tech : "");
         tx.querySelector("div").textContent = s.note;
@@ -20364,7 +20414,7 @@ document.getElementById("ganttHeader").innerHTML =
       format: "prowl-sf-export-v1",
       exportedAt: new Date().toISOString(),
       initials: sfInitials(),
-      note: "One-way Prowl to Salesforce. Stage 3 = all sub-assemblies + main assembly. Stage note format: DD-MM-YYYY, \"initials\", info. Statuses 'Not Started' not yet verified against Salesforce picklists.",
+      note: "One-way Prowl to Salesforce. Stage 3 = all sub-assemblies + main assembly. Stage note format: DD/MM/YY (initials) - POD, status line, stage 3 sub-assembly list, dashes. Statuses 'Not Started' not yet verified against Salesforce picklists.",
       builds: sfActive().map(function(b) {
         var pend = sfPending(b).map(function(s) { return s.n; });
         return {
@@ -20387,7 +20437,7 @@ document.getElementById("ganttHeader").innerHTML =
     pend.forEach(function(p) {
       html += "&lt;table&gt;&lt;tr&gt;&lt;td class='b' colspan='4'&gt;" + esc(p.b.buildCode) + " — " + esc(p.b.customer || "") + " (" + esc(p.b.type) + " x" + esc(p.b.qty) + ")&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th&gt;Done&lt;/th&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Status / Tech&lt;/th&gt;&lt;th&gt;Note to paste&lt;/th&gt;&lt;/tr&gt;";
       p.stages.forEach(function(s) {
-        html += "&lt;tr&gt;&lt;td&gt;&lt;span class='box'&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;" + esc(s.sfName) + "&lt;/td&gt;&lt;td&gt;" + esc(s.status) + (s.tech ? "&lt;br&gt;" + esc(s.tech) : "") + "&lt;/td&gt;&lt;td&gt;" + esc(s.note) + "&lt;/td&gt;&lt;/tr&gt;";
+        html += "&lt;tr&gt;&lt;td&gt;&lt;span class='box'&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;" + esc(s.sfName) + "&lt;/td&gt;&lt;td&gt;" + esc(s.status) + (s.tech ? "&lt;br&gt;" + esc(s.tech) : "") + "&lt;/td&gt;&lt;td style='white-space:pre-wrap'&gt;" + esc(s.note) + "&lt;/td&gt;&lt;/tr&gt;";
       });
       html += "&lt;/table&gt;";
     });
@@ -20601,7 +20651,7 @@ document.getElementById("ganttHeader").innerHTML =
       <div id="dtxActiveUsersList" class="flex items-center gap-2"></div>
     </div>
     <div class="flex items-center gap-2 ml-3">
-      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #095 • 2026-12-22</button>
+      <button id="dtxBuildBadge" type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 whitespace-nowrap transition cursor-pointer" title="Click to check GitHub for a newer build">Build #096 • 2026-12-22</button>
       <span id="dtxLastSavedNote" class="text-[10px] font-mono text-slate-400 whitespace-nowrap">Auto-save active</span>
     </div>
   </div>
@@ -20614,9 +20664,9 @@ document.getElementById("ganttHeader").innerHTML =
 
 
   <script>
-    window.DTX_BUILD_NUM = 95;
+    window.DTX_BUILD_NUM = 96;
     window.DTX_BUILD_DATE = '2026-12-16';
-    window.DTX_BUILD_TAG = 'Build #095 • 2026-12-22';
+    window.DTX_BUILD_TAG = 'Build #096 • 2026-12-22';
     try { var _hb = document.getElementById('dtxHeaderBuildTag'); if (_hb) _hb.textContent = 'Build #' + String(window.DTX_BUILD_NUM).padStart(3, '0'); var _bb = document.getElementById('dtxBuildBadge'); if (_bb) _bb.textContent = window.DTX_BUILD_TAG; } catch (e) {}
     window.checkDatatraxVersion = async function (manual) {
       const badge = document.getElementById('dtxBuildBadge');
@@ -20732,7 +20782,7 @@ document.getElementById("ganttHeader").innerHTML =
         </button>
         <button type="button" onclick="window.checkDatatraxVersion && window.checkDatatraxVersion(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 transition">
           <span>🔄 Check GitHub Release Update</span>
-          <span class="text-[11px] font-mono text-cyan-700">Build #095</span>
+          <span class="text-[11px] font-mono text-cyan-700">Build #096</span>
         </button>
       </div>
     </div>
