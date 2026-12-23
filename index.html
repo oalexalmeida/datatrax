@@ -12443,6 +12443,8 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
         }
       };
       window.openToolboxMeetingGenerator = function () {
+        const _nd = new Date();
+        const TODAY = _nd.getFullYear() + '-' + String(_nd.getMonth() + 1).padStart(2, '0') + '-' + String(_nd.getDate()).padStart(2, '0');
         const pBuilds = (typeof getLiveProwlBuilds === 'function') ? getLiveProwlBuilds() : [];
         const active = pBuilds.filter(b => !b.archived);
         const taskLines = [];
@@ -12461,12 +12463,13 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
             const b = active.find(x => x.id === bid || x.buildCode === bid);
             const stagesTxt = Array.from(byBuild[bid]).join(', ') || 'Assigned';
             const label = b ? `${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'})` : bid;
-            taskLines.push(`${label} — Today: ${stagesTxt} [${tech}]${b && b.isPriority ? ' 🔥 PRIORITY' : ''}`);
+            taskLines.push(`${label} — ${stagesTxt}: ${tech}${b && b.isPriority ? ' 🔥 PRIORITY' : ''}`);
             seenToday.add(bid);
           });
         });
         // Also include builds whose 5-Block Stage Timeline, Post Blocks, or build window covers TODAY
-        const blockNames = ['BOM & Pick/Order', 'Sub-Assemblies', 'Main Assembly + QC1', 'QC2 Sign-Off', 'Packaging'];
+        // Stage names by block key (Prowl has 6 blocks: bom, pick, sub, main, qc2, pack)
+        const blockNames = { bom: 'BOM', pick: 'Parts Pick/Order', sub: 'Sub-Assemblies', main: 'Main Assembly + QC1', qc2: 'QC2 Sign-Off', pack: 'Packaging' };
         const addDaysStr = (iso, n) => {
           const d = new Date(iso + 'T00:00:00');
           let rem = Math.max(0, n);
@@ -12481,11 +12484,11 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
           if (seenToday.has(b.id) || seenToday.has(b.buildCode)) return;
           const todayStages = [];
           if (Array.isArray(b.blocks)) {
-            b.blocks.forEach((blk, bi) => {
+            b.blocks.forEach((blk) => {
               if (!blk || blk.done || !blk.start) return;
               const spanEnd = addDaysStr(blk.start, Math.max(0, (Number(blk.days) || 1) - 1));
               if (blk.start <= TODAY && TODAY <= spanEnd) {
-                todayStages.push(`${blockNames[bi] || blk.key} [${blk.tech || 'Unassigned'}]`);
+                todayStages.push(`${blockNames[blk.key] || blk.key}: ${blk.tech || 'Unassigned'}`);
               }
             });
           }
@@ -12495,7 +12498,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
               if (!pb || pb.na || pb.done || !pb.start) return;
               const spanEnd = addDaysStr(pb.start, Math.max(0, (Number(pb.days) || 1) - 1));
               if (pb.start <= TODAY && TODAY <= spanEnd) {
-                todayStages.push(`${pk === 'pd' ? 'Post Drilling' : 'Post Wiring'} [${pb.tech || 'Unassigned'}]`);
+                todayStages.push(`${pk === 'pd' ? 'Post Drilling' : 'Post Wiring'}: ${pb.tech || 'Unassigned'}`);
               }
             });
           }
@@ -12509,7 +12512,7 @@ body:not(.light-theme) #viewShopTv .bl-dist .hot{color:#FF6B74}
             const mainT = Array.isArray(b.mainTechs) && b.mainTechs.length ? b.mainTechs.join(', ') : (Array.isArray(b.subTechs) && b.subTechs.length ? b.subTechs.join(', ') : 'Unassigned');
             const nxt = (typeof getNextTaskForBuild === 'function') ? getNextTaskForBuild(b) : (b.buildStatus || 'In Progress');
             const stName = todayStage ? (todayStage.name || todayStage.code || nxt) : nxt;
-            taskLines.push(`${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}) — ${stName} [${mainT}]${b.isPriority ? ' 🔥 PRIORITY' : ''}`);
+            taskLines.push(`${b.buildCode || b.id} (${b.customer || '—'} • ${b.qty || 1}× ${b.type || 'Build'}) — ${stName}: ${mainT}${b.isPriority ? ' 🔥 PRIORITY' : ''}`);
             seenToday.add(b.id);
           }
         });
@@ -20839,6 +20842,13 @@ document.getElementById("ganttHeader").innerHTML =
     })();
   </script>
 <script id="dtx-blaster-clock">
+  // The app works out "today" once, when the page loads. A TV left on overnight would keep
+  // yesterday's tasks, so reload once the date changes while Blaster is on screen.
+  var dtxLoadDay = new Date().toDateString();
+  setInterval(function(){
+    var tv = document.getElementById('viewShopTv');
+    if (new Date().toDateString() !== dtxLoadDay && tv && !tv.classList.contains('hidden')) location.reload();
+  }, 60000);
 (function(){
   function tick(){
     var v=document.getElementById('viewShopTv'); if(!v||v.classList.contains('hidden')) return;
